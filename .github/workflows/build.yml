@@ -8,6 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q vexbot-control-source.zip
+      # Minecraft 1.21.11 moved NativeImage into net.minecraft.client.texture.
+      - name: Apply Minecraft 1.21.11 NativeImage package fix
+        run: |
+          sed -i 's/com.mojang.blaze3d.platform.NativeImage/net.minecraft.client.texture.NativeImage/g' \
+            vexbot-control/src/main/java/dev/vexcontrol/compat/Mc.java \
+            vexbot-control/src/main/java/dev/vexcontrol/compat/Heads.java
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
