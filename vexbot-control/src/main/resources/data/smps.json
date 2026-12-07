@@ -1,0 +1,242 @@
+{
+ "smps": [
+  {
+   "id": "lifesteal",
+   "name": "Lifesteal SMP",
+   "icon": "totem_of_undying",
+   "desc": "PvP-focused creator SMP (6 seasons). Fights decide who keeps hearts.",
+   "members": [
+    {
+     "name": "Clownpierce",
+     "mc": "Clownpierce",
+     "tier": 5,
+     "note": "Known as one of the best PvPers (sword + crystal)"
+    },
+    {
+     "name": "Mapicc",
+     "mc": "Mapicc",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Spoke",
+     "mc": "Spoke",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Terrain",
+     "mc": "Terrain",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Branzy",
+     "mc": "Branzy",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "rekrap2",
+     "mc": "rekrap2",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "roshambogames",
+     "mc": "roshambogames",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Reddoons",
+     "mc": "Reddoons",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Ashswag",
+     "mc": "Ashswag",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Midmysticx",
+     "mc": "Midmysticx",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Princezam",
+     "mc": "Princezam",
+     "tier": 3,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "dream",
+   "name": "Dream SMP",
+   "icon": "dragon_head",
+   "desc": "The roleplay SMP that started the MCYT boom (2020-2023).",
+   "members": [
+    {
+     "name": "Dream",
+     "mc": "Dream",
+     "tier": 4,
+     "note": ""
+    },
+    {
+     "name": "Sapnap",
+     "mc": "Sapnap",
+     "tier": 4,
+     "note": ""
+    },
+    {
+     "name": "GeorgeNotFound",
+     "mc": "GeorgeNotFound",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "BadBoyHalo",
+     "mc": "BadBoyHalo",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Skeppy",
+     "mc": "Skeppy",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "TommyInnit",
+     "mc": "TommyInnit",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Ranboo",
+     "mc": "Ranboo",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Jschlatt",
+     "mc": "Jschlatt",
+     "tier": 2,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "empires",
+   "name": "Empires SMP",
+   "icon": "golden_helmet",
+   "desc": "Creators each rule an empire (started June 2021).",
+   "members": [
+    {
+     "name": "fWhip",
+     "mc": "fWhip",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Pixlriffs",
+     "mc": "Pixlriffs",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "SolidarityGaming",
+     "mc": "SolidarityGaming",
+     "tier": 3,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "sdmp",
+   "name": "Sleep Deprived SMP",
+   "icon": "clock",
+   "desc": "Large creator server (SDMP) with 30+ members.",
+   "members": [
+    {
+     "name": "Jschlatt",
+     "mc": "Jschlatt",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "CaptainSparklez",
+     "mc": "CaptainSparklez",
+     "tier": 3,
+     "note": ""
+    },
+    {
+     "name": "Aztrosist",
+     "mc": "Aztrosist",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Mikasacus",
+     "mc": "Mikasacus",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Apandah",
+     "mc": "Apandah",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "SwaggerSouls",
+     "mc": "SwaggerSouls",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Jawsh",
+     "mc": "Jawsh",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "RubberRoss",
+     "mc": "RubberRoss",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "Fitz",
+     "mc": "Fitz",
+     "tier": 2,
+     "note": ""
+    },
+    {
+     "name": "AntVenom",
+     "mc": "AntVenom",
+     "tier": 2,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "my",
+   "name": "My SMP",
+   "icon": "grass_block",
+   "desc": "Your own friends. Add members below and rate them.",
+   "members": [
+    {
+     "name": "mugm_",
+     "mc": "mugm_",
+     "tier": 4,
+     "note": "Rated Expert (you said they are really good)"
+    }
+   ]
+  }
+ ]
+}

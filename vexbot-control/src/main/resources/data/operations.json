@@ -1,0 +1,2008 @@
+[
+ {
+  "tab": "bots",
+  "label": "Spawn bot",
+  "desc": "Spawn one bot with an automatic name.",
+  "template": "vexbot spawn",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Spawn bot"
+ },
+ {
+  "tab": "bots",
+  "label": "Spawn named bot",
+  "desc": "Spawn a bot with a chosen name.",
+  "template": "vexbot spawn {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Spawn named bot"
+ },
+ {
+  "tab": "bots",
+  "label": "Spawn at position",
+  "desc": "Spawn a named bot at coordinates.",
+  "template": "vexbot spawn {name} {pos}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Spawn at position"
+ },
+ {
+  "tab": "bots",
+  "label": "Spawn with kit and team",
+  "desc": "Spawn a bot at a position with a kit and team.",
+  "template": "vexbot spawn {name} {pos} {kit} {team}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   },
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   },
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Spawn with kit and team"
+ },
+ {
+  "tab": "bots",
+  "label": "Mass spawn",
+  "desc": "Spawn many bots at once (1-1000).",
+  "template": "vexbot mass_spawn {count}",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "default": "5"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Mass spawn"
+ },
+ {
+  "tab": "bots",
+  "label": "Mass spawn with random gear",
+  "desc": "Mass spawn with randomly generated gear.",
+  "template": "vexbot mass_spawn {count} randomgear",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "default": "5"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Mass spawn with random gear"
+ },
+ {
+  "tab": "bots",
+  "label": "List bots",
+  "desc": "Print every active bot in chat.",
+  "template": "vexbot list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:List bots"
+ },
+ {
+  "tab": "bots",
+  "label": "Remove bot",
+  "desc": "Remove one bot.",
+  "template": "vexbot kill {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Remove bot"
+ },
+ {
+  "tab": "bots",
+  "label": "Remove all bots",
+  "desc": "Remove every bot.",
+  "template": "vexbot kill",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Remove all bots"
+ },
+ {
+  "tab": "bots",
+  "label": "Hide bot",
+  "desc": "Bot drinks invisibility and removes armour.",
+  "template": "vexbot hide {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Unhide bot",
+  "id": "bots:Hide bot"
+ },
+ {
+  "tab": "bots",
+  "label": "Unhide bot",
+  "desc": "Stop hiding.",
+  "template": "vexbot hide {bot} stop",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Unhide bot"
+ },
+ {
+  "tab": "bots",
+  "label": "Bot ping",
+  "desc": "Show/set simulated bot ping in ms (0-5000).",
+  "template": "vexbot settings bot ping {ms}",
+  "params": [
+   {
+    "name": "ms",
+    "type": "int",
+    "default": "0"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Bot ping"
+ },
+ {
+  "tab": "bots",
+  "label": "Show spawn area",
+  "desc": "Show the configured spawn area.",
+  "template": "vexbot spawnarea show",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Show spawn area"
+ },
+ {
+  "tab": "bots",
+  "label": "Set spawn area (radius)",
+  "desc": "Spawn area around you.",
+  "template": "vexbot spawnarea here {radius}",
+  "params": [
+   {
+    "name": "radius",
+    "type": "int",
+    "default": "32"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Set spawn area (radius)"
+ },
+ {
+  "tab": "bots",
+  "label": "Clear spawn area",
+  "desc": "Remove the spawn area restriction.",
+  "template": "vexbot spawnarea clear",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Clear spawn area"
+ },
+ {
+  "tab": "bots",
+  "label": "Tags on",
+  "desc": "Enable bot tags.",
+  "template": "vexbot tag on",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "Tags off",
+  "id": "bots:Tags on"
+ },
+ {
+  "tab": "bots",
+  "label": "Tags off",
+  "desc": "Disable bot tags.",
+  "template": "vexbot tag off",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "bots:Tags off"
+ },
+ {
+  "tab": "teams",
+  "label": "List teams",
+  "desc": "Print all teams.",
+  "template": "vexbot team list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:List teams"
+ },
+ {
+  "tab": "teams",
+  "label": "Create team",
+  "desc": "Create an empty team.",
+  "template": "vexbot team create {team}",
+  "params": [
+   {
+    "name": "team",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Create team"
+ },
+ {
+  "tab": "teams",
+  "label": "Delete team",
+  "desc": "Delete a team (confirmation GUI/command).",
+  "template": "vexbot team delete {team}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Delete team"
+ },
+ {
+  "tab": "teams",
+  "label": "Delete team (confirmed)",
+  "desc": "Delete without the GUI prompt.",
+  "template": "vexbot team delete {team} confirm",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Delete team (confirmed)"
+ },
+ {
+  "tab": "teams",
+  "label": "Show members",
+  "desc": "List a team roster.",
+  "template": "vexbot team {team} members list",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Show members"
+ },
+ {
+  "tab": "teams",
+  "label": "Add bots/players",
+  "desc": "Add targets to a team.",
+  "template": "vexbot team {team} members add {targets}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "targets",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Add bots/players"
+ },
+ {
+  "tab": "teams",
+  "label": "Add all bots",
+  "desc": "Add every bot to a team.",
+  "template": "vexbot team {team} members addall",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Add all bots"
+ },
+ {
+  "tab": "teams",
+  "label": "Add bots near me",
+  "desc": "Add bots within a radius.",
+  "template": "vexbot team {team} members addnear {radius}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "radius",
+    "type": "int",
+    "default": "20"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Add bots near me"
+ },
+ {
+  "tab": "teams",
+  "label": "Remove from team",
+  "desc": "Remove targets from a team.",
+  "template": "vexbot team {team} members remove {targets}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "targets",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Remove from team"
+ },
+ {
+  "tab": "teams",
+  "label": "Clear members",
+  "desc": "Empty a team.",
+  "template": "vexbot team {team} members clear",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Clear members"
+ },
+ {
+  "tab": "teams",
+  "label": "Spawn bot into team",
+  "desc": "Spawn a named bot straight into a team.",
+  "template": "vexbot team {team} spawn {name}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Spawn bot into team"
+ },
+ {
+  "tab": "teams",
+  "label": "Team mass spawn",
+  "desc": "Spawn N bots into a team.",
+  "template": "vexbot team {team} massspawn {amount}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "amount",
+    "type": "int",
+    "default": "4"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Team mass spawn"
+ },
+ {
+  "tab": "teams",
+  "label": "Join team",
+  "desc": "Join a team yourself.",
+  "template": "vexbot team join {team}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Join team"
+ },
+ {
+  "tab": "teams",
+  "label": "Leave team",
+  "desc": "Leave your team.",
+  "template": "vexbot team leave",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Leave team"
+ },
+ {
+  "tab": "teams",
+  "label": "Add ally team",
+  "desc": "Make two teams allies.",
+  "template": "vexbot team {team} allies add {other}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "other",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Add ally team"
+ },
+ {
+  "tab": "teams",
+  "label": "Remove ally team",
+  "desc": "End an alliance.",
+  "template": "vexbot team {team} allies remove {other}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "other",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Remove ally team"
+ },
+ {
+  "tab": "teams",
+  "label": "Team hide",
+  "desc": "Hide a whole team.",
+  "template": "vexbot team {team} hide",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "Team unhide",
+  "id": "teams:Team hide"
+ },
+ {
+  "tab": "teams",
+  "label": "Team unhide",
+  "desc": "Stop hiding.",
+  "template": "vexbot team {team} hide stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Team unhide"
+ },
+ {
+  "tab": "teams",
+  "label": "Team teleport",
+  "desc": "Teleport a team to coordinates.",
+  "template": "vexbot team {team} tp {pos}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "teams:Team teleport"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Difficulty preset (global)",
+  "desc": "easy / medium / hard / expert / perfect.",
+  "template": "vexbot difficulty preset {level}",
+  "params": [
+   {
+    "name": "level",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "easy",
+     "medium",
+     "hard",
+     "expert",
+     "perfect"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Difficulty preset (global)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Difficulty preset (bot)",
+  "desc": "Preset for one bot.",
+  "template": "vexbot difficulty player {bot} preset {level}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "level",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "easy",
+     "medium",
+     "hard",
+     "expert",
+     "perfect"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Difficulty preset (bot)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Difficulty preset (team)",
+  "desc": "Preset for a team.",
+  "template": "vexbot teamdifficulty {team} preset {level}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "level",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "easy",
+     "medium",
+     "hard",
+     "expert",
+     "perfect"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Difficulty preset (team)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Difficulty knob (global)",
+  "desc": "Set one knob to a number.",
+  "template": "vexbot difficulty {knob} {value}",
+  "params": [
+   {
+    "name": "knob",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "misschance",
+     "accuracy",
+     "clutch",
+     "reaction",
+     "shielddisablespeed",
+     "shieldcharge",
+     "strafe",
+     "crittiming",
+     "anchorspeed",
+     "stunslam",
+     "potspeed",
+     "webdrainspeed",
+     "webescapespeed",
+     "elytramace",
+     "reachflips",
+     "cartskip",
+     "cartspeed",
+     "instacart",
+     "crystalspeed",
+     "anchorgap",
+     "crystalpvp"
+    ]
+   },
+   {
+    "name": "value",
+    "type": "number",
+    "default": "1"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Difficulty knob (global)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Difficulty list",
+  "desc": "Show current difficulty knobs.",
+  "template": "vexbot difficulty list",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Difficulty list"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Clear bot difficulty",
+  "desc": "Remove per-bot overrides.",
+  "template": "vexbot difficulty player {bot} clear",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Clear bot difficulty"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Play style (bots)",
+  "desc": "default/safe/defensive/balanced/aggressive/adaptive.",
+  "template": "vexbot playstyle {style} {targets}",
+  "params": [
+   {
+    "name": "style",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "default",
+     "safe",
+     "defensive",
+     "balanced",
+     "aggressive",
+     "adaptive"
+    ]
+   },
+   {
+    "name": "targets",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Play style (bots)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Play style (all)",
+  "desc": "Apply to every bot.",
+  "template": "vexbot playstyle {style} all",
+  "params": [
+   {
+    "name": "style",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "default",
+     "safe",
+     "defensive",
+     "balanced",
+     "aggressive",
+     "adaptive"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Play style (all)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Play style (team)",
+  "desc": "Apply to a team.",
+  "template": "vexbot team {team} playstyle {style}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "style",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "default",
+     "safe",
+     "defensive",
+     "balanced",
+     "aggressive",
+     "adaptive"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Play style (team)"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Random play style",
+  "desc": "Randomise bots.",
+  "template": "vexbot randomplaystyle all",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Random play style"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Offhand preference",
+  "desc": "totem / shield / auto.",
+  "template": "vexbot prefer {mode}",
+  "params": [
+   {
+    "name": "mode",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "totem",
+     "shield",
+     "auto"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "behaviour:Offhand preference"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Team: protect boss",
+  "desc": "Toggle team order.",
+  "template": "vexbot team {team} settings protectboss {value}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "on",
+     "off"
+    ]
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Team: protect boss"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Team: follow boss",
+  "desc": "Toggle team order.",
+  "template": "vexbot team {team} settings followboss {value}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "on",
+     "off"
+    ]
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Team: follow boss"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Team: maintain formation",
+  "desc": "Toggle team order.",
+  "template": "vexbot team {team} settings maintainformation {value}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "on",
+     "off"
+    ]
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Team: maintain formation"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Team: retreat when low",
+  "desc": "Toggle team order.",
+  "template": "vexbot team {team} settings retreatwhenlow {value}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "on",
+     "off"
+    ]
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Team: retreat when low"
+ },
+ {
+  "tab": "behaviour",
+  "label": "Team formation",
+  "desc": "Set the team formation shape.",
+  "template": "vexbot team {team} settings formation {shape}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "shape",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "behaviour:Team formation"
+ },
+ {
+  "tab": "movement",
+  "label": "Follow player (bot)",
+  "desc": "Make a bot follow a player.",
+  "template": "vexbot follow {bot} {player}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Stop following (bot)",
+  "id": "movement:Follow player (bot)"
+ },
+ {
+  "tab": "movement",
+  "label": "Stop following (bot)",
+  "desc": "Stop a bot following.",
+  "template": "vexbot follow {bot} stop",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Stop following (bot)"
+ },
+ {
+  "tab": "movement",
+  "label": "Team follow",
+  "desc": "Make a team follow a player.",
+  "template": "vexbot team {team} follow {player}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Team stop follow",
+  "id": "movement:Team follow"
+ },
+ {
+  "tab": "movement",
+  "label": "Team follow (formation)",
+  "desc": "Follow with a formation.",
+  "template": "vexbot team {team} follow {player} {formation}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   },
+   {
+    "name": "formation",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "Team stop follow",
+  "id": "movement:Team follow (formation)"
+ },
+ {
+  "tab": "movement",
+  "label": "Team stop follow",
+  "desc": "Stop team following.",
+  "template": "vexbot team {team} follow stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Team stop follow"
+ },
+ {
+  "tab": "movement",
+  "label": "Bot go to position",
+  "desc": "Navigate to coordinates.",
+  "template": "vexbot goto {bot} {pos}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Bot stop going",
+  "id": "movement:Bot go to position"
+ },
+ {
+  "tab": "movement",
+  "label": "Bot go to player",
+  "desc": "Navigate to a player.",
+  "template": "vexbot goto {bot} {player}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Bot stop going",
+  "id": "movement:Bot go to player"
+ },
+ {
+  "tab": "movement",
+  "label": "Bot stop going",
+  "desc": "Cancel navigation.",
+  "template": "vexbot goto {bot} stop",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Bot stop going"
+ },
+ {
+  "tab": "movement",
+  "label": "Team go to position",
+  "desc": "Move a team.",
+  "template": "vexbot team {team} goto {pos}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Team stop going",
+  "id": "movement:Team go to position"
+ },
+ {
+  "tab": "movement",
+  "label": "Team stop going",
+  "desc": "Cancel team navigation.",
+  "template": "vexbot team {team} goto stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Team stop going"
+ },
+ {
+  "tab": "movement",
+  "label": "Freeze movement",
+  "desc": "Freeze all movement.",
+  "template": "vexbot movement freeze",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "Unfreeze movement",
+  "id": "movement:Freeze movement"
+ },
+ {
+  "tab": "movement",
+  "label": "Unfreeze movement",
+  "desc": "Unfreeze.",
+  "template": "vexbot movement unfreeze",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Unfreeze movement"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: list",
+  "desc": "List saved paths.",
+  "template": "vexbot path list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: list"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: create",
+  "desc": "Create a path.",
+  "template": "vexbot path create {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: create"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: add point here",
+  "desc": "Add your position to a path.",
+  "template": "vexbot path add {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: add point here"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: info",
+  "desc": "Show path info.",
+  "template": "vexbot path info {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: info"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: show",
+  "desc": "Display a path.",
+  "template": "vexbot path show {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: show"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: remove point",
+  "desc": "Remove point by index.",
+  "template": "vexbot path removepoint {name} {index}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   },
+   {
+    "name": "index",
+    "type": "int",
+    "default": "1"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "movement:Path: remove point"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: mode",
+  "desc": "once / loop / pingpong.",
+  "template": "vexbot path mode {name} {mode}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   },
+   {
+    "name": "mode",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "once",
+     "loop",
+     "pingpong"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: mode"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: walk style",
+  "desc": "walk / sprint / bunnyhop.",
+  "template": "vexbot path walk {name} {style}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   },
+   {
+    "name": "style",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "walk",
+     "sprint",
+     "bunnyhop"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: walk style"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: assign",
+  "desc": "Send a bot along a path.",
+  "template": "vexbot path assign {name} {bot}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   },
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Path: stop bot",
+  "id": "movement:Path: assign"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: stop bot",
+  "desc": "Stop a bot walking a path.",
+  "template": "vexbot path stop {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: stop bot"
+ },
+ {
+  "tab": "movement",
+  "label": "Path: delete",
+  "desc": "Delete a path.",
+  "template": "vexbot path delete {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "path",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "movement:Path: delete"
+ },
+ {
+  "tab": "appearance",
+  "label": "Nickname",
+  "desc": "Give a bot a nickname.",
+  "template": "vexbot nick {player} {nickname}",
+  "params": [
+   {
+    "name": "player",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "nickname",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Nickname"
+ },
+ {
+  "tab": "appearance",
+  "label": "Nickname + skin",
+  "desc": "Nickname with a saved skin.",
+  "template": "vexbot nick {player} {nickname} {skin}",
+  "params": [
+   {
+    "name": "player",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "nickname",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "skin",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Nickname + skin"
+ },
+ {
+  "tab": "appearance",
+  "label": "Remove nickname",
+  "desc": "Restore the original name.",
+  "template": "vexbot nick {player} stop",
+  "params": [
+   {
+    "name": "player",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Remove nickname"
+ },
+ {
+  "tab": "appearance",
+  "label": "Name pools: list",
+  "desc": "List name pools.",
+  "template": "vexbot namepool list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Name pools: list"
+ },
+ {
+  "tab": "appearance",
+  "label": "Name pool: use",
+  "desc": "Use a pool for new bots.",
+  "template": "vexbot namepool {pool}",
+  "params": [
+   {
+    "name": "pool",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Name pool: use"
+ },
+ {
+  "tab": "appearance",
+  "label": "Name pool: none",
+  "desc": "Stop using a pool.",
+  "template": "vexbot namepool none",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Name pool: none"
+ },
+ {
+  "tab": "appearance",
+  "label": "Team name pool",
+  "desc": "Pool for a team.",
+  "template": "vexbot team {team} names {pool}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pool",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Team name pool"
+ },
+ {
+  "tab": "appearance",
+  "label": "Team skin: list",
+  "desc": "List team skins.",
+  "template": "vexbot team skin list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Team skin: list"
+ },
+ {
+  "tab": "appearance",
+  "label": "Team skin: set",
+  "desc": "Apply a skin to a team.",
+  "template": "vexbot team {team} skin {skin}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "skin",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Team skin: set"
+ },
+ {
+  "tab": "appearance",
+  "label": "Team skin: clear",
+  "desc": "Remove a team skin.",
+  "template": "vexbot team {team} skin clear",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "appearance:Team skin: clear"
+ },
+ {
+  "tab": "appearance",
+  "label": "Language",
+  "desc": "Change VexBot language.",
+  "template": "vexbot settings language {code}",
+  "params": [
+   {
+    "name": "code",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "appearance:Language"
+ },
+ {
+  "tab": "equipment",
+  "label": "Create kit from my inventory",
+  "desc": "Save your inventory as a kit.",
+  "template": "vexbot createkit {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Create kit from my inventory"
+ },
+ {
+  "tab": "equipment",
+  "label": "Create kit (+ender chest)",
+  "desc": "Include your ender chest.",
+  "template": "vexbot createkit {name} enderchest",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Create kit (+ender chest)"
+ },
+ {
+  "tab": "equipment",
+  "label": "Update kit",
+  "desc": "Overwrite a kit with your inventory.",
+  "template": "vexbot updatekit {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "kit",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Update kit"
+ },
+ {
+  "tab": "equipment",
+  "label": "Rename kit",
+  "desc": "Rename a kit.",
+  "template": "vexbot renamekit {kit} {newName}",
+  "params": [
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   },
+   {
+    "name": "newName",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Rename kit"
+ },
+ {
+  "tab": "equipment",
+  "label": "Delete kit",
+  "desc": "Delete a kit.",
+  "template": "vexbot deletekit {kit}",
+  "params": [
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Delete kit"
+ },
+ {
+  "tab": "equipment",
+  "label": "List kits",
+  "desc": "List saved kits.",
+  "template": "vexbot givekit list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:List kits"
+ },
+ {
+  "tab": "equipment",
+  "label": "Give kit",
+  "desc": "Give a kit to a bot/player.",
+  "template": "vexbot givekit {kit} {player}",
+  "params": [
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Give kit"
+ },
+ {
+  "tab": "equipment",
+  "label": "Give kit to all",
+  "desc": "Give a kit to every bot.",
+  "template": "vexbot givekitall {kit}",
+  "params": [
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Give kit to all"
+ },
+ {
+  "tab": "equipment",
+  "label": "Give kit to team",
+  "desc": "Give a kit to a team.",
+  "template": "vexbot team {team} kit {kit}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Give kit to team"
+ },
+ {
+  "tab": "equipment",
+  "label": "Get kit share ID",
+  "desc": "Print a shareable kit ID.",
+  "template": "vexbot getkitid {kit}",
+  "params": [
+   {
+    "name": "kit",
+    "type": "kit",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Get kit share ID"
+ },
+ {
+  "tab": "equipment",
+  "label": "Give kit by ID",
+  "desc": "Apply a shared kit ID to a target.",
+  "template": "vexbot givekitid {target} {kitId}",
+  "params": [
+   {
+    "name": "target",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "kitId",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Give kit by ID"
+ },
+ {
+  "tab": "equipment",
+  "label": "Random gear",
+  "desc": "Give random gear to targets.",
+  "template": "vexbot randomgear {targets}",
+  "params": [
+   {
+    "name": "targets",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Random gear"
+ },
+ {
+  "tab": "equipment",
+  "label": "Team random gear",
+  "desc": "Random gear for a team.",
+  "template": "vexbot team {team} gear",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Team random gear"
+ },
+ {
+  "tab": "equipment",
+  "label": "Random gear config",
+  "desc": "Show random-gear options.",
+  "template": "vexbot randomgearconfig list",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Random gear config"
+ },
+ {
+  "tab": "equipment",
+  "label": "Restock: list",
+  "desc": "Show restock rules.",
+  "template": "vexbot restock list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "equipment:Restock: list"
+ },
+ {
+  "tab": "equipment",
+  "label": "Restock: defaults",
+  "desc": "Reset restock rules.",
+  "template": "vexbot restock defaults",
+  "params": [],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Restock: defaults"
+ },
+ {
+  "tab": "equipment",
+  "label": "Restock: set item",
+  "desc": "Set restock count for an item.",
+  "template": "vexbot restock set {item} {count}",
+  "params": [
+   {
+    "name": "item",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "16"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Restock: set item"
+ },
+ {
+  "tab": "equipment",
+  "label": "Team effect",
+  "desc": "Apply a potion effect to a team.",
+  "template": "vexbot team {team} effect {effect} {duration}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "effect",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "duration",
+    "type": "int",
+    "default": "600"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "equipment:Team effect"
+ },
+ {
+  "tab": "extensions",
+  "label": "List extensions",
+  "desc": "Installed/available extensions.",
+  "template": "vexbot extensions list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:List extensions"
+ },
+ {
+  "tab": "extensions",
+  "label": "Pull extension",
+  "desc": "Download an extension (currently: bounty-sim).",
+  "template": "vexbot extensions pull {extension}",
+  "params": [
+   {
+    "name": "extension",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "bounty-sim"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:Pull extension"
+ },
+ {
+  "tab": "extensions",
+  "label": "Unload extension",
+  "desc": "Unload an extension.",
+  "template": "vexbot extensions unload {extension}",
+  "params": [
+   {
+    "name": "extension",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "bounty-sim"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:Unload extension"
+ },
+ {
+  "tab": "extensions",
+  "label": "Update extensions",
+  "desc": "Update extensions.",
+  "template": "vexbot extensions update",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:Update extensions"
+ },
+ {
+  "tab": "extensions",
+  "label": "VexBot version",
+  "desc": "Print VexBot version.",
+  "template": "vexbot version",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:VexBot version"
+ },
+ {
+  "tab": "extensions",
+  "label": "Discord link",
+  "desc": "Print the VexBot Discord link.",
+  "template": "vexbot discord",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "extensions:Discord link"
+ },
+ {
+  "tab": "tools",
+  "label": "Record POV (bot)",
+  "desc": "Record a bot's point of view.",
+  "template": "vexbot recordpov {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Stop POV recording",
+  "id": "tools:Record POV (bot)"
+ },
+ {
+  "tab": "tools",
+  "label": "Stop POV recording",
+  "desc": "Stop recording.",
+  "template": "vexbot recordpovstop",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tools:Stop POV recording"
+ },
+ {
+  "tab": "tools",
+  "label": "List POV recordings",
+  "desc": "List recordings.",
+  "template": "vexbot recordpovlist",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tools:List POV recordings"
+ },
+ {
+  "tab": "tools",
+  "label": "Record: start",
+  "desc": "Start a recording.",
+  "template": "vexbot record start",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "Record: stop",
+  "id": "tools:Record: start"
+ },
+ {
+  "tab": "tools",
+  "label": "Record: stop",
+  "desc": "Stop it.",
+  "template": "vexbot record stop",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tools:Record: stop"
+ },
+ {
+  "tab": "tools",
+  "label": "Give control panel item",
+  "desc": "Item that opens VexBot's own panel.",
+  "template": "vexbot controlpanel",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tools:Give control panel item"
+ }
+]

@@ -1,0 +1,494 @@
+[
+ {
+  "key": "riptideanywhere",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Riptide without rain/water (Trident Mace on dry ground)"
+ },
+ {
+  "key": "equiparmor",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Auto-equip better armour from inventory"
+ },
+ {
+  "key": "revengemode",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Retaliate when a player hits the bot"
+ },
+ {
+  "key": "bunnyhop",
+  "kind": "text",
+  "enum": [],
+  "desc": "Sprint-jump: off, on, smart"
+ },
+ {
+  "key": "retreat",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Flee combat to eat when HP is low"
+ },
+ {
+  "key": "retreattohealthreshold",
+  "kind": "number",
+  "enum": [],
+  "desc": "Hearts left at which the bot retreats to heal (0.5–10, default 4)"
+ },
+ {
+  "key": "targetplayers",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Auto-target includes real players"
+ },
+ {
+  "key": "autotarget",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Hunt automatically when no team directive"
+ },
+ {
+  "key": "targetbots",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Auto-target includes other VexBots"
+ },
+ {
+  "key": "targetmobs",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Auto-target includes hostile mobs"
+ },
+ {
+  "key": "usepotions",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Pot up, re-pot, splash heal when low"
+ },
+ {
+  "key": "carting",
+  "kind": "bool",
+  "enum": [],
+  "desc": "TNT minecart PvP when items are available"
+ },
+ {
+  "key": "stats",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Anonymous usage stats for the public VexBot stats page (mods.icondice.org/vexbot/stats): bots online, kills, deaths, damage, blocks, armour, totems, teams, command and add-on names, the most-used bot "
+ },
+ {
+  "key": "attackrange",
+  "kind": "number",
+  "enum": [],
+  "desc": "1.0–6.0 (blocks), or \"default\""
+ },
+ {
+  "key": "bridgemode",
+  "kind": "text",
+  "enum": [],
+  "desc": "How bots bridge a gap: ninja (crouch backwards, safest), god (sprint forwards, fast), moonwalk (sideways)"
+ },
+ {
+  "key": "wander",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Idle bots live within 10 blocks of where they started: stroll, visit beds, crafting tables and chests, go into houses and stand around in groups. /vexbot wander <bot> <radius> gives a bot its own area"
+ },
+ {
+  "key": "ignorecreative",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Do not attack creative-mode players"
+ },
+ {
+  "key": "gamelogs",
+  "kind": "text",
+  "enum": [],
+  "desc": "How much VexBot writes to the server log: detailed (the play-by-play — every step of a regear, a status line per bot every 5s), brief (one line per thing that actually happens — the default), simple ("
+ },
+ {
+  "key": "botdontleave",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots survive a world restart — gear, position and health are saved on exit and restored on the next start (GLOBAL, applies to every bot)"
+ },
+ {
+  "key": "botadvancements",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots earn advancements like players (GLOBAL). Default OFF: each bot item swap re-checked ~1,300 advancement criteria — a big share of the server tick with many bots"
+ },
+ {
+  "key": "lagminimizer",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Lag Minimizer (GLOBAL). Always on: when VexBot is lagging the server, bots that no player is fighting or watching think less often, so your own fights stay smooth. Does nothing while the server keeps "
+ },
+ {
+  "key": "botlocatorbar",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots show on players' locator bars (GLOBAL). Default OFF: a crowd of bots fills the bar and their waypoint updates are the biggest share of what a player near bots is sent"
+ },
+ {
+  "key": "botspawnmobs",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Mobs spawn around bots like around players (GLOBAL, default ON — bots keep mob farms running). OFF = only real players make mobs spawn: much cheaper with many bots"
+ },
+ {
+  "key": "witherdeatheffect",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Play the wither 'released' roar when any player dies, bot or human (GLOBAL, default OFF). Uses vanilla's own wither sound, so nothing is needed on the client. Every player online hears it, in every di"
+ },
+ {
+  "key": "botsimulationdistance",
+  "kind": "number",
+  "enum": [],
+  "desc": "0–32 (chunks)"
+ },
+ {
+  "key": "spawnspertick",
+  "kind": "number",
+  "enum": [],
+  "desc": "0–20 (bots a tick)"
+ },
+ {
+  "key": "enderpearl",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Pearl away instead of retreating on foot when low HP"
+ },
+ {
+  "key": "pearlchasing",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Pearl toward the target to close distance (pearl chasing)"
+ },
+ {
+  "key": "botleaveondeath",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bot disconnects when killed (off = it respawns and keeps playing)"
+ },
+ {
+  "key": "kitpotiondosplash",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Throw Kit Potions as splashes — everyone in range gets the kit (off = right-click restocks you)"
+ },
+ {
+  "key": "gotomining",
+  "kind": "bool",
+  "enum": [],
+  "desc": "/vexbot goto and team goto mine through blocks in the way (off = walk, climb and swim only)"
+ },
+ {
+  "key": "advancedspawn",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Enable /vexbot spawn <name> <pos> <kit> and /vexbot team <team> massspawn <amount> <kit|randomgear>"
+ },
+ {
+  "key": "silent",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Suppress VexBot command confirmation messages, and the joined the game line when a bot joins (a mass spawn no longer buries chat). Players are unaffected"
+ },
+ {
+  "key": "orbitalstrike",
+  "kind": "bool",
+  "enum": [],
+  "desc": "VERY DESTRUCTIVE — bots FIRE an Orbital Strike Cannon rod if their kit has one. Works with both OSC datapacks (Stepan1411's, and Orbital Strike Cannon Datapack & Mod: Nuke, Stab, Law-Nuke, Wither "
+ },
+ {
+  "key": "buildup",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots build to elevated targets that built/flew up (never to wind-charge launches)"
+ },
+ {
+  "key": "nametagcolour",
+  "kind": "text",
+  "enum": [],
+  "desc": "Colour of the floating nametag: a colour name (red, teal, crimson, lavender …) or none"
+ },
+ {
+  "key": "pearlcatchtype",
+  "kind": "text",
+  "enum": [],
+  "desc": "Which pearl catch the bot does. smart is the default and picking anything else is NOT RECOMMENDED — smart chooses per situation and will beat a fixed choice: right on top of you and grounded it us"
+ },
+ {
+  "key": "chorusescape",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots trapped in a cobweb and boxed in eat a chorus fruit (if they have one) to teleport out"
+ },
+ {
+  "key": "fireescape",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Burning bots with no Fire Resistance water-bucket their own feet to douse, then take the water back (default off)"
+ },
+ {
+  "key": "enderchestregear",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Regear out of the ENDER CHEST, the way it is done on an SMP: pearl away, put the chest down beside itself, take the shulker out, restock from it, put the shulker back and take the chest with it. It wa"
+ },
+ {
+  "key": "shulkersteal",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots mine an opponent's placed shulker box mid-resupply and take the drop"
+ },
+ {
+  "key": "webescape",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Webbed bots escape: water bucket first, then ender pearl, then mining (head-only webs pearl out)"
+ },
+ {
+  "key": "waterbucketclutch",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Falling bots do a water-bucket MLG clutch to negate fall damage (difficulty 'clutch' sets the success rate)"
+ },
+ {
+  "key": "usebows",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bot may bow/crossbow a FAR target instead of chasing (cart PvP flame-bow unaffected)"
+ },
+ {
+  "key": "cartdoctrine",
+  "kind": "text",
+  "enum": [],
+  "desc": "How the bot decides WHEN to cart. relentless (default) carts whenever the cooldown is up — the long-standing behaviour. Every cart TECHNIQUE (block cart, offhand cart, distance-scaled insta-cart, "
+ },
+ {
+  "key": "healing",
+  "kind": "text",
+  "enum": [],
+  "desc": "How a bot heals under pressure. advanced (default) BUYS the gap first: a short 10-12 block pearl, or a web on the opponent, or a knockback hit to shove them off — then eats. old is the long-st"
+ },
+ {
+  "key": "offhand",
+  "kind": "text",
+  "enum": [],
+  "desc": "What the bot keeps in its off-hand. auto (default) is the old kit-dependent rule — a pure-sword bot shields while healthy and totems low down, every other kit totems always — which is why the off-"
+ },
+ {
+  "key": "offhandtotemhearts",
+  "kind": "number",
+  "enum": [],
+  "desc": "Health, in HEARTS, at which an explicit shield off-hand preference gives way to a totem. Ignored under auto and totem"
+ },
+ {
+  "key": "strafeincombo",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Keep strafing while comboing instead of standing square to the target. Realism — a human never stops moving mid-combo. Default ON"
+ },
+ {
+  "key": "buildupminheight",
+  "kind": "number",
+  "enum": [],
+  "desc": "1–32 (blocks)"
+ },
+ {
+  "key": "botping",
+  "kind": "number",
+  "enum": [],
+  "desc": "0–5000 (ms)"
+ },
+ {
+  "key": "placeblocksmoving",
+  "kind": "bool",
+  "enum": [],
+  "desc": "On a long run to its target (over 20 blocks) the bot sprint-jumps and places a block where each jump lands, lands on it and jumps off it — until it is 7 blocks away. Uses ordinary building blocks, nev"
+ },
+ {
+  "key": "chasespread",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots running in on the same target spread out side by side instead of one clump — about 2 blocks apart from 17 blocks out, closing up by 7 blocks so the fight itself is unchanged. Default ON"
+ },
+ {
+  "key": "macetotem",
+  "kind": "bool",
+  "enum": [],
+  "desc": "When someone is about to land on the bot with a mace (elytra mace, wind charge drop, a fall) and its offhand has no totem, it holds a totem in its main hand until they land. A totem already in the off"
+ },
+ {
+  "key": "speednojump",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots with Speed II or higher run instead of sprint-jumping while chasing or following: at that speed a sprint is faster than a sprint-jump. Jumps over blocks, crits and jump resets still happen. Defau"
+ },
+ {
+  "key": "doblockexplosion",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Whether explosions someone sets off break blocks: end crystals, respawn anchors, beds and TNT. Off = they still hurt, but no block breaks and no fire. The global setting covers every real player and b"
+ },
+ {
+  "key": "lootpackradius",
+  "kind": "number",
+  "enum": [],
+  "desc": "0–256 (blocks)"
+ },
+ {
+  "key": "pickuploot",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots pick items up off the ground: FFA loot runs, kill-drop hoovering, walking to a better dropped armour piece, and plain walk-over pickup. Turn it OFF and a bot takes nothing off the floor — it will"
+ },
+ {
+  "key": "hitweb",
+  "kind": "bool",
+  "enum": [],
+  "desc": "When webbing, 50% chance to KNOCKBACK-hit the opponent then place the web where they'll land (instead of a normal web)"
+ },
+ {
+  "key": "panicweb",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Panic webbing: a low-health bot backing off to heal webs whoever chases it within 8 blocks, about once a second, and keeps running. Needs cobwebs and usecobwebs on. Default OFF"
+ },
+ {
+  "key": "riptidechase",
+  "kind": "bool",
+  "enum": [],
+  "desc": "A bot with a Riptide trident launches itself after a target running away, chaining launches in rain (needs rain, water or riptideanywhere). Default ON"
+ },
+ {
+  "key": "voicelines",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots play your audio clips when things happen (spawn, fight, kill, death, totem pop, heal). Put .ogg files in the vexbot_voicelines folder, then /vexbot voicelines reload. Default OFF"
+ },
+ {
+  "key": "voicelinedistance",
+  "kind": "number",
+  "enum": [],
+  "desc": "4–256 (blocks)"
+ },
+ {
+  "key": "voicelinevolume",
+  "kind": "percent",
+  "enum": [],
+  "desc": "How loud bots' voice lines are (GLOBAL, 0–100%, default 100%)"
+ },
+ {
+  "key": "vexnav",
+  "kind": "bool",
+  "enum": [],
+  "desc": "VexNav pathfinding: when the straight line is blocked, bots (chasing, walking, goto) route round walls, lava, webs and drops, through doors, up ladders and vines, across gaps and through water, from s"
+ },
+ {
+  "key": "fastshield",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Shield disable cooldown 2.5s instead of 5s"
+ },
+ {
+  "key": "shieldcooldown",
+  "kind": "number",
+  "enum": [],
+  "desc": "0–60 (seconds) or default"
+ },
+ {
+  "key": "speardash",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Horizontal spear dash at wind-charge apex"
+ },
+ {
+  "key": "backstab",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Beat a raised shield by getting BEHIND it instead of stunning it: spear-dash past the target, turn 180° and mace their back. The easier answer to a shield. Turning this ON turns stunslam OFF — they ar"
+ },
+ {
+  "key": "stunslam",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Axe-disable a raised shield, then smash through it. Turning this ON turns backstab OFF — they are alternatives"
+ },
+ {
+  "key": "stunslamchance",
+  "kind": "percent",
+  "enum": [],
+  "desc": "Stun slam attempt chance (0–100%) when stun slam is enabled"
+ },
+ {
+  "key": "webdrain",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Scoop a webbed target's escape water with an empty bucket"
+ },
+ {
+  "key": "webdrainchance",
+  "kind": "percent",
+  "enum": [],
+  "desc": "Web drain chance (0–100%) per opportunity when web drain is enabled"
+ },
+ {
+  "key": "jumpresetchance",
+  "kind": "percent",
+  "enum": [],
+  "desc": "Jump-reset chance (0–100%): jump before the opponent's hit to cut knockback taken"
+ },
+ {
+  "key": "counterstunchance",
+  "kind": "percent",
+  "enum": [],
+  "desc": "Counter-stun chance (0–100%): fly out (jump + S) of a hard incoming hit"
+ },
+ {
+  "key": "shieldmacedive",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Raise shield against incoming fall attacks"
+ },
+ {
+  "key": "pearlcatch",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Wind charge + pearl stack for bigger mace falls"
+ },
+ {
+  "key": "elytraglide",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Pearl-catch glides the elytra onto far targets before smashing"
+ },
+ {
+  "key": "usecobwebs",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Place cobwebs to slow targets"
+ },
+ {
+  "key": "elytramace",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Elytra + wind charge mace dive combo"
+ },
+ {
+  "key": "elytraspear",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Elytra + rocket spear charge-attack fly-through"
+ },
+ {
+  "key": "tags",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bold prefix tags on floating nametags: light-blue BOT on every bot, yellow DEV on the developers. Also toggled with /vexbot tag on|off. Default OFF"
+ }
+]

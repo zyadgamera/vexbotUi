@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "vexbotcontrol",
+  "version": "${version}",
+  "name": "VexBot Control",
+  "description": "In-game control center for the VexBot mod. Press J.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.vexcontrol.VexControlClient"] },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "vexbot": ">=3.2.34" }
+}
