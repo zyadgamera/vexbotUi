@@ -2,31 +2,12 @@ name: build
 on:
   push:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q vexbot-control-source.zip
-      # Minecraft 1.21.11 moved NativeImage into net.minecraft.client.texture.
-      - name: Apply Minecraft 1.21.11 NativeImage package fix
-        run: |
-          sed -i 's/com.mojang.blaze3d.platform.NativeImage/net.minecraft.client.texture.NativeImage/g' \
-            vexbot-control/src/main/java/dev/vexcontrol/compat/Mc.java \
-            vexbot-control/src/main/java/dev/vexcontrol/compat/Heads.java
-      - name: Create and push fixed source package
-        run: |
-          mkdir -p packages
-          zip -qr packages/vexbot-control-source-fixed.zip vexbot-control
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A package packages
-          if ! git diff --cached --quiet; then
-            git commit -m "Add fixed VexBot Control source package [skip ci]"
-            git push
-          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,6 +15,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.0
+      # Keep the Minecraft 1.21.11 NativeImage package compatibility fix.
+      - name: Fix NativeImage package for Minecraft 1.21.11
+        run: |
+          sed -i 's/com.mojang.blaze3d.platform.NativeImage/net.minecraft.client.texture.NativeImage/g' \
+            vexbot-control/src/main/java/dev/vexcontrol/compat/Mc.java \
+            vexbot-control/src/main/java/dev/vexcontrol/compat/Heads.java
       - name: Build
         run: |
           set -o pipefail
