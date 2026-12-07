@@ -18,11 +18,11 @@ jobs:
             vexbot-control/src/main/java/dev/vexcontrol/compat/Heads.java
       - name: Create and push fixed source package
         run: |
-          mkdir -p package
-          zip -qr package/vexbot-control-source-fixed.zip vexbot-control
+          mkdir -p packages
+          zip -qr packages/vexbot-control-source-fixed.zip vexbot-control
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package/vexbot-control-source-fixed.zip
+          git add -A package packages
           if ! git diff --cached --quiet; then
             git commit -m "Add fixed VexBot Control source package [skip ci]"
             git push
