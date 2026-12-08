@@ -23,10 +23,54 @@ public final class ConfigStore {
         public Map<String, String> lastArgs = new HashMap<>();
         public Map<String, Kit> kits = new LinkedHashMap<>();
         public Map<String, Integer> tierOverride = new HashMap<>();          // "smpId/mcName" -> 1..5
-        public Map<String, List<ExtraMember>> extraMembers = new HashMap<>(); // smpId -> added members
+        public Map<String, List<ExtraMember>> extraMembers = new HashMap<>(); // smpId -> members added by the user
+        public Map<String, MemberEdit> memberEdit = new HashMap<>();          // "smpId/builtInKey" -> edit or removal
         public String fightSmp = "lifesteal", fightMember = "", fightLocation = "here", fightDifficulty = "Normal", fightKit = "", fightStyle = "default";
+
+        // ---- window / interface settings
+        public int winX = -1, winY = -1, winW = 0, winH = 0;
+        public boolean winMax = false, minimized = false;
+        public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
+        public float animSpeed = 1f;
+        public int accent = 0x8A4DFF;
+        public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
+
+        // ---- arena
+        public List<Place> places = new ArrayList<>();
+        public String arenaKind = "end";           // end | custom | cave
+        public String endZone = "main";            // main | outer | custom
+        public String arenaPlaceId = "";
+        public int customX = 0, customY = 64, customZ = 0;
+        public String customDim = "overworld";
+        public boolean dragonGuard = true;
+        public boolean teleportPlayer = true;
+        public int caveRadius = 8, caveBudgetMs = 3;
+        public List<CaveRec> caves = new ArrayList<>();
+
+        // ---- battle
+        public String battleMode = "1v1";
+        public int battleBotsA = 1, battleBotsB = 1;
+        public boolean playerFights = true;
     }
     public static class ExtraMember { public String name = "", mc = ""; public int tier = 2; }
+    /** Edit or removal of a built-in roster entry. removed=true hides it; non-empty fields override. */
+    public static class MemberEdit { public boolean removed = false; public String name = "", mc = "", note = ""; }
+    /** A saved place. dim = overworld | nether | end. */
+    public static class Place {
+        public String id = Long.toString(System.nanoTime(), 36);
+        public String name = "";
+        public String dim = "overworld";
+        public int x, y, z;
+        public boolean fav;
+    }
+    /** A discovered cave kept in the cache. */
+    public static class CaveRec {
+        public String id = Long.toString(System.nanoTime(), 36);
+        public String dim = "overworld";
+        public int x, y, z, volume, clearance, width, hazard;
+        public String rank = "C";
+        public boolean saved = false;
+    }
     public static class SlotItem { public String key = ""; public int count = 1; public Map<String, Integer> ench = new LinkedHashMap<>(); }
     public static class Kit { public String name = ""; public Map<String, SlotItem> slots = new LinkedHashMap<>(); }
     public static class SmpProfile {
@@ -47,6 +91,11 @@ public final class ConfigStore {
         } catch (Exception e) { VexControlClient.LOG.error("config load failed, using defaults", e); data = new Data(); }
         data.profiles.computeIfAbsent("Default", k -> new ArrayList<>());
         if (!data.profiles.containsKey(data.activeProfile)) data.activeProfile = "Default";
+        if (data.places == null) data.places = new ArrayList<>();
+        if (data.caves == null) data.caves = new ArrayList<>();
+        if (data.memberEdit == null) data.memberEdit = new HashMap<>();
+        data.minimized = false;   // a fresh launch never starts minimized
+        dev.vexcontrol.ui.Theme.setAccent(data.accent);
     }
 
     public static void save() {

@@ -4,13 +4,19 @@ import dev.vexcontrol.compat.Mc;
 import dev.vexcontrol.config.ConfigStore;
 import dev.vexcontrol.keys.KeybindManager;
 import dev.vexcontrol.ui.ControlScreen;
+import dev.vexcontrol.ui.Hud;
+import dev.vexcontrol.ui.Toasts;
 import dev.vexcontrol.fight.FightRunner;
 import dev.vexcontrol.vex.Catalog;
 import dev.vexcontrol.vex.Smps;
+import dev.vexcontrol.vex.VexLink;
 import dev.vexcontrol.vex.VexState;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,18 +30,30 @@ public class VexControlClient implements ClientModInitializer {
         Smps.load();
         ConfigStore.load();
         Mc.registerOpenKey();
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.of(ID, "overlay"), (ctx, tick) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (Mc.openKeyConsumePress() && client.currentScreen == null && client.player != null) {
                 client.setScreen(new ControlScreen());
             }
             KeybindManager.tick();
             FightRunner.tick();
+            ControlScreen.tickStatic();
         });
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             String raw = message.getString();
             VexState.onMessage(raw);
             FightRunner.onMessage(raw);
-            return !VexState.swallow(raw);
+            boolean hide = VexState.swallow(raw);
+            if (!hide && System.currentTimeMillis() < VexLink.expectReplyUntil) {
+                String s = raw.replaceAll("§.", "").trim();
+                String low = s.toLowerCase(java.util.Locale.ROOT);
+                boolean bad = low.contains("unknown or incomplete") || low.contains("incorrect argument") || low.contains("error")
+                    || low.contains("cannot") || low.contains("not found") || low.contains("no such") || low.contains("invalid")
+                    || low.contains("failed") || low.contains("usage");
+                if (s.startsWith("[VexBot]")) Toasts.push(s.substring(8).trim(), bad ? Toasts.BAD : Toasts.OK);
+                else if (low.startsWith("unknown or incomplete") || low.contains("incorrect argument")) Toasts.push(s, Toasts.BAD);
+            }
+            return !hide;
         });
         LOG.info("VexBot Control loaded. Press J in-game.");
     }

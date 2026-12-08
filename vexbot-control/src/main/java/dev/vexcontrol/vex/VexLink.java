@@ -9,8 +9,10 @@ public final class VexLink {
     public static final java.util.ArrayDeque<String> RECENT = new java.util.ArrayDeque<>();
     private VexLink() {}
 
-    public static boolean installedLocally() { return Mc.modLoaded("vexbot"); }
-    public static String version() { return Mc.modVersion("vexbot"); }
+    private static Boolean installed; private static String ver; private static boolean verInit;
+    public static long expectReplyUntil = 0;
+    public static boolean installedLocally() { if (installed == null) installed = Mc.modLoaded("vexbot"); return installed; }
+    public static String version() { if (!verInit) { ver = Mc.modVersion("vexbot"); verInit = true; } return ver; }
 
     /** True if the installed VexBot is a build this mod's command catalog was written for (3.2.x on MC 1.21.11). */
     public static boolean compatible() {
@@ -37,8 +39,17 @@ public final class VexLink {
 
     public static boolean run(Operation op, Map<String, String> args) {
         String cmd = build(op, args);
-        if (cmd == null) { Mc.chat("Missing value for: " + op.label()); return false; }
-        return runRaw(cmd);
+        if (cmd == null) { dev.vexcontrol.ui.Toasts.push("Missing value for: " + op.label(), dev.vexcontrol.ui.Toasts.WARN); return false; }
+        return runUi(cmd);
+    }
+
+    /** A command the user triggered from the window: toast, expect a reply, then apply the post-command window behaviour. */
+    public static boolean runUi(String cmd) {
+        if (!runRaw(cmd)) { dev.vexcontrol.ui.Toasts.push("Not connected to a world.", dev.vexcontrol.ui.Toasts.BAD); return false; }
+        expectReplyUntil = System.currentTimeMillis() + 2500;
+        dev.vexcontrol.ui.Toasts.push("Sent /" + (cmd.startsWith("/") ? cmd.substring(1) : cmd), dev.vexcontrol.ui.Toasts.INFO);
+        dev.vexcontrol.ui.ControlScreen.afterCommand();
+        return true;
     }
 
     /** Sends without logging to Recent activity (background refreshes). */

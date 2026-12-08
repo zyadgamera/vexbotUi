@@ -20,6 +20,8 @@ public final class Heads {
     private static final Map<String, Identifier> READY = new ConcurrentHashMap<>();
     private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
     private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static final java.util.regex.Pattern VALID = java.util.regex.Pattern.compile("[A-Za-z0-9_]{1,16}");
+    /** Cached avatar colour per name so the fallback letter avatar allocates nothing per frame. */
     private Heads() {}
 
     public static void draw(DrawContext c, TextRenderer f, String name, int x, int y, int size) {
@@ -35,7 +37,8 @@ public final class Heads {
 
     private static void request(String name) {
         String k = name.toLowerCase(Locale.ROOT);
-        if (!name.matches("[A-Za-z0-9_]{1,16}") || !LOADING.add(k)) return;
+        if (LOADING.contains(k)) return;   // cheap check first: this runs every frame for rows whose head is still loading
+        if (!VALID.matcher(name).matches() || !LOADING.add(k)) return;
         HttpRequest req = HttpRequest.newBuilder(URI.create("https://minotar.net/helm/" + name + "/32.png")).header("User-Agent", "VexBotControl").build();
         HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofByteArray()).thenAccept(r -> {
             if (r.statusCode() != 200) return;

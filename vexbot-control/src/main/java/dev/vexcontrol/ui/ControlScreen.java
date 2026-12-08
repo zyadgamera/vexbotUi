@@ -1,6 +1,7 @@
 package dev.vexcontrol.ui;
 
 import dev.vexcontrol.compat.Mc;
+import dev.vexcontrol.config.ConfigStore;
 import dev.vexcontrol.ui.pages.*;
 import dev.vexcontrol.vex.VexLink;
 import dev.vexcontrol.vex.VexState;
@@ -20,7 +21,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Full-screen shell: rounded window, icon navigation, one dedicated page per tab. */
+/**
+ * Floating application window: draggable title bar, resizable edges/corners, minimize / maximize / close,
+ * remembered position and size, animated page switches. Minimizing closes the screen (so the game is playable)
+ * and leaves a small pill on the HUD; bots and queued commands keep running either way.
+ */
 public class ControlScreen extends Screen {
     private record Tab(String icon, Supplier<Page> factory) {}
     private static final Map<String, Tab> TABS = new LinkedHashMap<>();
@@ -43,81 +48,299 @@ public class ControlScreen extends Screen {
     }
     public static String currentTab = "Home";
     private static String searchQuery = "";
+    private static ControlScreen open;
+    private static int pendingAfter = -1;
+
+    private static final int TITLE_H = 30, MIN_W = 720, MIN_H = 430;
+    private static final int K_OPEN = 0x0A110001, K_SEL = 0x0A110002, K_PAGE = 0x0A110003;
+
     private final Ui ui = new Ui();
     private Page page;
-    private int x0, y0, x1, y1, navW;
+    private boolean rectReady;
+    private int wx, wy, ww, wh;                 // window rect
+    private int navW, cx, cy, cw, ch;           // sidebar width and page rect
+    private boolean maximized;
+    private int dragMode;                       // 0 none, 1 move, 2 resize
+    private int edge, startX, startY, startW, startH;
+    private double pressX, pressY;
+    private long lastRebuild;
+    private boolean dirty;
+    private TextFieldWidget search;
 
     public ControlScreen() {
         super(Text.literal("VexBot Control"));
+        ConfigStore.data.minimized = false;
         if (Mc.client().player != null) VexState.refreshIfStale();
+        Anim.restart(K_OPEN);
+        Anim.restart(K_PAGE + currentTab.hashCode());
+    }
+
+    // ---------------------------------------------------------------- static hooks
+    /** Called after the user ran a command from the window: keep open, minimize or close per the setting. */
+    public static void afterCommand() { if (open != null) pendingAfter = 8; }
+
+    public static void tickStatic() {
+        if (pendingAfter > 0 && --pendingAfter == 0) {
+            pendingAfter = -1;
+            ControlScreen s = open;
+            if (s == null) return;
+            switch (ConfigStore.data.afterCommand) {
+                case "MINIMIZE" -> s.minimize();
+                case "CLOSE" -> s.close();
+                default -> {}
+            }
+        }
     }
 
     public TextRenderer font() { return this.textRenderer; }
     public <T extends Element & Drawable & Selectable> T add(T widget) { return this.addDrawableChild(widget); }
-    public void rebuild() { this.clearAndInit(); }
-    public void openTab(String name) { currentTab = name; searchQuery = ""; rebuild(); }
+    public void rebuild() { lastRebuild = System.currentTimeMillis(); dirty = false; this.clearAndInit(); }
+    public void openTab(String name) { currentTab = name; searchQuery = ""; Anim.restart(K_PAGE + name.hashCode()); rebuild(); }
 
+    public void minimize() {
+        ConfigStore.data.minimized = true;
+        saveRect();
+        Anim.restart(Hud.K_PILL);
+        Toasts.push("Minimized - press J to restore", Toasts.INFO);
+        this.close();
+    }
+
+    @Override public void removed() { if (open == this) open = null; super.removed(); }
+
+    // ---------------------------------------------------------------- geometry
+    private int minW() { return Math.min(MIN_W, width - 8); }
+    private int minH() { return Math.min(MIN_H, height - 8); }
+
+    private void initRect() {
+        ConfigStore.Data d = ConfigStore.data;
+        maximized = d.winMax;
+        ww = d.winW > 0 ? d.winW : Math.min(1050, width - 24);
+        wh = d.winH > 0 ? d.winH : Math.min(680, height - 24);
+        wx = d.winX >= 0 ? d.winX : (width - ww) / 2;
+        wy = d.winY >= 0 ? d.winY : (height - wh) / 2;
+        rectReady = true;
+        clampRect();
+    }
+
+    /** Keeps the window on screen and above the minimum size; maximized windows fill the screen. */
+    private void clampRect() {
+        if (maximized) { wx = 4; wy = 4; ww = width - 8; wh = height - 8; return; }
+        ww = Math.max(minW(), Math.min(ww, width - 4));
+        wh = Math.max(minH(), Math.min(wh, height - 4));
+        wx = Math.max(0, Math.min(wx, width - ww));
+        wy = Math.max(0, Math.min(wy, height - wh));
+    }
+
+    private void saveRect() {
+        ConfigStore.Data d = ConfigStore.data;
+        d.winMax = maximized;
+        if (!maximized) { d.winX = wx; d.winY = wy; d.winW = ww; d.winH = wh; }
+        ConfigStore.save();
+    }
+
+    private void toggleMax() { maximized = !maximized; if (!maximized) { ConfigStore.Data d = ConfigStore.data; if (d.winW > 0) { ww = d.winW; wh = d.winH; wx = d.winX; wy = d.winY; } } clampRect(); saveRect(); rebuild(); }
+
+    private int btn() { return ConfigStore.data.touchMode ? 26 : 22; }
+    private int margin() { return ConfigStore.data.touchMode ? 10 : 5; }
+
+    private int edgeAt(double px, double py) {
+        int m = margin();
+        if (px < wx - m || px > wx + ww + m || py < wy - m || py > wy + wh + m) return 0;
+        int e = 0;
+        if (px < wx + m) e |= 1;
+        if (px > wx + ww - m) e |= 2;
+        if (py < wy + m) e |= 4;
+        if (py > wy + wh - m) e |= 8;
+        return e;
+    }
+
+    private boolean inTitle(double px, double py) { return px >= wx && px < wx + ww && py >= wy && py < wy + TITLE_H; }
+    private boolean overSearch(double px, double py) { return search != null && px >= search.getX() - 4 && px < search.getX() + search.getWidth() + 4 && py >= wy && py < wy + TITLE_H; }
+
+    private void requestRebuild() {
+        if (System.currentTimeMillis() - lastRebuild > 45) rebuild(); else dirty = true;
+    }
+
+    // ---------------------------------------------------------------- layout
     @Override
     protected void init() {
-        x0 = Math.max(4, width / 80); y0 = Math.max(4, height / 60); x1 = width - x0; y1 = height - y0;
-        navW = Math.max(112, Math.min(170, width / 6));
-        int header = 34;
-        int cx = x0 + navW + 8, cy = y0 + header + 8, cw = x1 - cx - 8, ch = y1 - cy - 8;
-        TextFieldWidget search = new TextFieldWidget(font(), x1 - 270, y0 + 9, 190, 16, Text.literal("Search"));
+        open = this;
+        if (!rectReady) initRect(); else clampRect();
+        navW = ww < 820 ? 38 : Math.max(112, Math.min(170, ww / 6));
+        int b = btn();
+        int searchW = Math.max(100, Math.min(210, ww / 4));
+        int sx = wx + ww - 6 - b * 3 - 12 - searchW;
+        search = new TextFieldWidget(font(), sx + 6, wy + (TITLE_H - 10) / 2, searchW - 12, 12, Text.literal("Search"));
         search.setDrawsBackground(false); search.setMaxLength(60); search.setPlaceholder(Text.literal("Search anything...")); search.setText(searchQuery);
         search.setChangedListener(v -> { searchQuery = v; rebuild(); });
         this.addDrawableChild(search);
         if (!searchQuery.isEmpty()) this.setInitialFocus(search);
+        cx = wx + 6 + navW + 8; cy = wy + TITLE_H + 8; cw = wx + ww - 6 - cx; ch = wy + wh - 6 - cy;
         page = searchQuery.isEmpty() ? PAGES.computeIfAbsent(currentTab, k -> TABS.get(k).factory().get()) : new SearchPage(searchQuery);
         page.layout(this, ui, cx, cy, cw, ch);
         page.initPage();
     }
 
-    @Override public void renderBackground(DrawContext c, int mx, int my, float d) { c.fill(0, 0, width, height, Theme.SCRIM); }
+    @Override public void renderBackground(DrawContext c, int mx, int my, float d) { /* no vanilla blur/dim: drawn in render() */ }
 
+    // ---------------------------------------------------------------- drawing
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
+        if (dirty && System.currentTimeMillis() - lastRebuild > 45 && dragMode != 0) rebuild();
         ui.begin(mx, my);
-        renderBackground(c, mx, my, delta);
         TextRenderer f = font();
-        Gfx.rrB(c, x0, y0, x1 - x0, y1 - y0, 8, Theme.WINDOW, Theme.BORDER_HI);
-        // header
-        Gfx.rr(c, x0 + 8, y0 + 5, 26, 26, 6, Theme.ACCENT);
-        Gfx.center(c, f, "V", x0 + 21, y0 + 14, 0xFFFFFFFF, true);
-        Gfx.textS(c, f, "VexBot Control Center", x0 + 42, y0 + 7, Theme.TEXT);
-        Gfx.text(c, f, "Manage and customize everything about VexBot", x0 + 42, y0 + 19, Theme.MUTED);
-        Gfx.rrB(c, x1 - 276, y0 + 7, 202, 20, 6, Theme.INPUT, Theme.BORDER);
-        ui.button(c, f, "X", null, x1 - 66, y0 + 7, 28, 20, 0, this::close);
-        // navigation
-        Gfx.rrB(c, x0 + 6, y0 + 38, navW, y1 - y0 - 44, 6, Theme.PANEL, Theme.BORDER);
-        int rowH = Math.max(16, Math.min(26, (y1 - y0 - 44 - 46) / TABS.size()));
-        int ny = y0 + 44;
+        float open = Anim.to(K_OPEN, 1f, 200f);
+        if (ConfigStore.data.dimBackground) c.fill(0, 0, width, height, Gfx.alpha(Theme.SCRIM, 0.40f * open));
+        Gfx.rrB(c, wx, wy, ww, wh, 8, Theme.WINDOW, Theme.BORDER_HI);
+        drawTitleBar(c, f, mx, my);
+        drawSidebar(c, f);
+        c.enableScissor(cx, cy, cx + cw, cy + ch);
+        page.renderPage(c, mx, my);
+        c.disableScissor();
+        super.render(c, mx, my, delta);
+        // resize affordance: highlight the edge under the cursor
+        if (!maximized && dragMode != 2) {
+            int e = edgeAt(mx, my);
+            if (e != 0) drawEdge(c, e);
+        }
+        // fade-ins (window open, page switch): cover with decaying window colour
+        float pf = Anim.to(K_PAGE + currentTab.hashCode(), 1f, 220f);
+        if (pf < 1f && dragMode == 0) c.fill(cx, cy, cx + cw, cy + ch, Gfx.alpha(Theme.WINDOW, 1f - pf));
+        if (open < 1f && dragMode == 0) c.fill(wx, wy, wx + ww, wy + wh, Gfx.alpha(Theme.WINDOW, 1f - open));
+        Toasts.render(c, f, wx + ww - 10, wy + TITLE_H + 10);
+    }
+
+    private void drawEdge(DrawContext c, int e) {
+        int col = Theme.ACCENT_HI;
+        if ((e & 1) != 0) c.fill(wx, wy + 6, wx + 2, wy + wh - 6, col);
+        if ((e & 2) != 0) c.fill(wx + ww - 2, wy + 6, wx + ww, wy + wh - 6, col);
+        if ((e & 4) != 0) c.fill(wx + 6, wy, wx + ww - 6, wy + 2, col);
+        if ((e & 8) != 0) c.fill(wx + 6, wy + wh - 2, wx + ww - 6, wy + wh, col);
+    }
+
+    private void drawTitleBar(DrawContext c, TextRenderer f, int mx, int my) {
+        Gfx.rr(c, wx + 1, wy + 1, ww - 2, TITLE_H - 1, 7, Theme.PANEL);
+        c.fill(wx + 1, wy + TITLE_H, wx + ww - 1, wy + TITLE_H + 1, Theme.BORDER);
+        Gfx.rr(c, wx + 8, wy + 4, 22, 22, 6, Theme.ACCENT);
+        Gfx.center(c, f, "V", wx + 19, wy + 11, 0xFFFFFFFF, true);
+        if (ww >= 600) {
+            Gfx.textS(c, f, "VexBot Control", wx + 38, wy + 6, Theme.TEXT);
+            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.0 - VexBot " + VexLink.version() : "Control Center 2.0 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
+        }
+        // search box background (the TextFieldWidget itself is drawn borderless by super.render)
+        Gfx.rrB(c, search.getX() - 6, wy + 5, search.getWidth() + 12, TITLE_H - 10, 5, Theme.INPUT, Theme.BORDER);
+        // window controls
+        int b = btn(), by = wy + (TITLE_H - b) / 2 + 1, bx = wx + ww - 6 - b * 3 - 4;
+        windowButton(c, bx, by, b, 0, mx, my);
+        windowButton(c, bx + b + 2, by, b, 1, mx, my);
+        windowButton(c, bx + (b + 2) * 2, by, b, 2, mx, my);
+    }
+
+    /** kind: 0 minimize, 1 maximize/restore, 2 close. Glyphs are drawn from fills so they never depend on font coverage. */
+    private void windowButton(DrawContext c, int x, int y, int s, int kind, int mx, int my) {
+        boolean on = ui.over(x, y, s, s);
+        int key = 0x0B000000 + kind;
+        float t = ui.hover(key, on);
+        int hot = kind == 2 ? Theme.BAD : Theme.ACCENT;
+        Gfx.rr(c, x, y, s, s, 5, Gfx.lerp(Theme.CARD, hot, t * 0.85f));
+        int g = Gfx.lerp(Theme.MUTED, 0xFFFFFFFF, t), m = s / 2, o = 5;
+        switch (kind) {
+            case 0 -> c.fill(x + o, y + m + 3, x + s - o, y + m + 5, g);
+            case 1 -> {
+                if (!maximized) Gfx.outline(c, x + o, y + o, s - 2 * o, s - 2 * o, g);
+                else { Gfx.outline(c, x + o + 2, y + o, s - 2 * o - 2, s - 2 * o - 2, g); Gfx.outline(c, x + o, y + o + 2, s - 2 * o - 2, s - 2 * o - 2, g); }
+            }
+            default -> { for (int i = 0; i < s - 2 * o; i++) { c.fill(x + o + i, y + o + i, x + o + i + 2, y + o + i + 1, g); c.fill(x + s - o - 1 - i, y + o + i, x + s - o + 1 - i, y + o + i + 1, g); } }
+        }
+        Runnable act = kind == 0 ? this::minimize : kind == 1 ? this::toggleMax : this::close;
+        ui.hit(x, y, s, s, act, key);
+    }
+
+    private void drawSidebar(DrawContext c, TextRenderer f) {
+        int sx = wx + 6, sy = wy + TITLE_H + 6, sh = wh - TITLE_H - 12;
+        Gfx.rrB(c, sx, sy, navW, sh, 6, Theme.PANEL, Theme.BORDER);
+        boolean compact = navW < 60;
+        int statusH = compact ? 0 : 40;
+        int rowH = Math.max(18, Math.min(27, (sh - 12 - statusH) / TABS.size()));
+        int ny = sy + 6, idx = 0, selIdx = -1;
+        for (String name : TABS.keySet()) { if (searchQuery.isEmpty() && name.equals(currentTab)) selIdx = idx; idx++; }
+        if (selIdx >= 0) {   // animated selection pill
+            float yy = Anim.to(K_SEL, ny + selIdx * rowH, 200f);
+            Gfx.rr(c, sx + 4, (int) yy, navW - 8, rowH - 2, 5, Theme.ACCENT);
+        }
         for (var e : TABS.entrySet()) {
             String name = e.getKey();
-            boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(x0 + 10, ny, navW - 8, rowH - 2);
-            float t = ui.hover(ny * 13 + 5, hov);
-            Gfx.rr(c, x0 + 10, ny, navW - 8, rowH - 2, 5, sel ? Theme.ACCENT : Gfx.lerp(Theme.PANEL, Theme.CARD2, t));
-            c.drawItem(Icons.item(e.getValue().icon()), x0 + 13, ny + (rowH - 2 - 16) / 2);
-            Gfx.fit(c, f, name, x0 + 34, ny + (rowH - 10) / 2, navW - 36, sel ? 0xFFFFFFFF : Theme.TEXT);
-            ui.hit(x0 + 10, ny, navW - 8, rowH - 2, () -> openTab(name));
+            boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(sx + 4, ny, navW - 8, rowH - 2);
+            if (!sel) { float t = ui.hover(ny * 13 + 5, hov); if (t > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, t)); }
+            c.drawItem(Icons.item(e.getValue().icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
+            if (!compact) Gfx.fit(c, f, name, sx + 28, ny + (rowH - 10) / 2, navW - 32, sel ? 0xFFFFFFFF : Theme.TEXT);
+            String n2 = name;
+            ui.hit(sx + 4, ny, navW - 8, rowH - 2, () -> openTab(n2));
             ny += rowH;
         }
-        // status box
-        int sy = y1 - 40;
-        Gfx.rrB(c, x0 + 10, sy, navW - 8, 30, 6, Theme.CARD, Theme.BORDER);
+        if (compact) return;
+        int by = sy + sh - 36;
+        Gfx.rrB(c, sx + 4, by, navW - 8, 30, 6, Theme.CARD, Theme.BORDER);
         boolean ok = VexLink.compatible();
-        Gfx.dot(c, x0 + 16, sy + 11, 7, ok ? Theme.OK : Theme.WARN);
-        Gfx.fit(c, f, VexLink.installedLocally() ? "VexBot " + VexLink.version() : "VexBot (server-side)", x0 + 28, sy + 6, navW - 30, Theme.TEXT);
-        Gfx.fit(c, f, ok ? "Connected" : VexLink.installedLocally() ? "Untested version" : "Commands only", x0 + 28, sy + 17, navW - 30, Theme.MUTED);
-        page.renderPage(c, mx, my);
-        super.render(c, mx, my, delta);
+        Gfx.dot(c, sx + 10, by + 11, 7, ok ? Theme.OK : Theme.WARN);
+        Gfx.fit(c, f, VexLink.installedLocally() ? "VexBot " + VexLink.version() : "VexBot (server-side)", sx + 22, by + 6, navW - 30, Theme.TEXT);
+        Gfx.fit(c, f, ok ? "Connected" : VexLink.installedLocally() ? "Untested version" : "Commands only", sx + 22, by + 17, navW - 30, Theme.MUTED);
+    }
+
+    // ---------------------------------------------------------------- input
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double px = click.x(), py = click.y();
+        if (!maximized) {
+            int e = edgeAt(px, py);
+            if (e != 0) { dragMode = 2; edge = e; pressX = px; pressY = py; startX = wx; startY = wy; startW = ww; startH = wh; return true; }
+        }
+        if (inTitle(px, py) && !ui.hasHitAt(px, py) && !overSearch(px, py)) {
+            if (doubled) { toggleMax(); return true; }
+            if (!maximized) { dragMode = 1; pressX = px; pressY = py; startX = wx; startY = wy; }
+            return true;
+        }
+        boolean handledByWidget = super.mouseClicked(click, doubled);
+        if (ui.click(px, py)) return true;
+        return handledByWidget;
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        boolean handledByWidget = super.mouseClicked(click, doubled);
-        if (ui.click(click.x(), click.y())) return true;
-        return handledByWidget;
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        double px = click.x(), py = click.y();
+        if (dragMode == 1) {
+            wx = (int) (startX + px - pressX); wy = (int) (startY + py - pressY);
+            wx = Math.max(0, Math.min(wx, width - ww)); wy = Math.max(0, Math.min(wy, height - wh));
+            requestRebuild();
+            return true;
+        }
+        if (dragMode == 2) {
+            int ddx = (int) (px - pressX), ddy = (int) (py - pressY);
+            int nx = startX, ny = startY, nw = startW, nh = startH;
+            if ((edge & 1) != 0) { nw = startW - ddx; nx = startX + ddx; }
+            if ((edge & 2) != 0) nw = startW + ddx;
+            if ((edge & 4) != 0) { nh = startH - ddy; ny = startY + ddy; }
+            if ((edge & 8) != 0) nh = startH + ddy;
+            if (nw < minW()) { if ((edge & 1) != 0) nx -= (minW() - nw); nw = minW(); }
+            if (nh < minH()) { if ((edge & 4) != 0) ny -= (minH() - nh); nh = minH(); }
+            if (nx < 0) { nw += nx; nx = 0; }
+            if (ny < 0) { nh += ny; ny = 0; }
+            if (nx + nw > width) nw = width - nx;
+            if (ny + nh > height) nh = height - ny;
+            wx = nx; wy = ny; ww = nw; wh = nh;
+            requestRebuild();
+            return true;
+        }
+        if (ui.dragging()) { ui.dragTo((int) py); return true; }
+        return super.mouseDragged(click, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        boolean was = dragMode != 0 || ui.dragging();
+        if (dragMode != 0) { dragMode = 0; saveRect(); rebuild(); }
+        ui.endDrag();
+        return was || super.mouseReleased(click);
     }
 
     @Override public boolean mouseScrolled(double mx, double my, double h, double v) { return page.scrolled(v) || super.mouseScrolled(mx, my, h, v); }
