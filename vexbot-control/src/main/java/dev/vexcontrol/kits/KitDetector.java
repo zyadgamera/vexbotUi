@@ -5,7 +5,6 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
 import dev.vexcontrol.compat.Mc;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.command.CommandSource;
 
 import java.util.*;
 
@@ -24,17 +23,17 @@ public final class KitDetector {
     private static boolean pending;
     private static long deadline;
 
-    private static CommandDispatcher<CommandSource> dispatcher() {
+    private static CommandDispatcher<net.minecraft.client.network.ClientCommandSource> dispatcher() {
         ClientPlayNetworkHandler h = Mc.client().getNetworkHandler();
         return h == null ? null : h.getCommandDispatcher();
     }
 
     public static void scan() {
         KITS.clear(); COMMANDS.clear();
-        CommandDispatcher<CommandSource> d = dispatcher();
+        CommandDispatcher<net.minecraft.client.network.ClientCommandSource> d = dispatcher();
         if (d == null) { status = "Not connected to a server"; return; }
         Set<String> seen = new LinkedHashSet<>();
-        for (CommandNode<CommandSource> n : d.getRoot().getChildren()) {
+        for (CommandNode<net.minecraft.client.network.ClientCommandSource> n : d.getRoot().getChildren()) {
             String nm = n.getName();
             for (String r : ROOTS) if (nm.equalsIgnoreCase(r)) seen.add(nm);
         }
@@ -44,7 +43,7 @@ public final class KitDetector {
         pending = true; deadline = System.currentTimeMillis() + 4000;
         for (String root : seen) {
             try {
-                ParseResults<CommandSource> p = d.parse(root + " ", Mc.client().getNetworkHandler().getCommandSource());
+                ParseResults<net.minecraft.client.network.ClientCommandSource> p = d.parse(root + " ", Mc.client().getNetworkHandler().getCommandSource());
                 d.getCompletionSuggestions(p).thenAccept(s -> {
                     synchronized (KITS) {
                         for (var sg : s.getList()) {
