@@ -24,7 +24,7 @@ public final class FightRunner {
     public record Place(String dim, int x, int y, int z, String label, boolean safeSurface, boolean locateEndCity) {}
     public record Bot(String mc, String preset, String team) {}
     public record Plan(Place place, boolean tpPlayer, String mode, List<Bot> bots, String kit, String style, boolean playerFights) {}
-    private record Step(String cmd, int wait) {}
+    private record Step(String cmd, int delay) {}
 
     private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static final List<String> SPAWNED = new ArrayList<>();
@@ -141,7 +141,7 @@ public final class FightRunner {
         if (--wait > 0) return;
         Step s = STEPS.poll();
         if (!s.cmd().isEmpty()) VexLink.runRaw(s.cmd());
-        wait = s.wait();
+        wait = s.delay();
         status = STEPS.isEmpty() ? "Battle running: " + plan.mode() + " with " + plan.bots().size() + " bot(s)." : "Setting up... " + STEPS.size() + " steps left";
     }
 }

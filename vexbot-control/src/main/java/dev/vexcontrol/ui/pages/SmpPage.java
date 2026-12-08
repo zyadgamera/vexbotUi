@@ -99,7 +99,7 @@ public class SmpPage extends Page {
         rosterLv.render(ui, c, x2, bodyY, c2, rosterH, rows.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> drawMemberRow(cc, f, rows.get(i), rx, ry, rw, rh), i -> {
             selKey = rows.get(i).key(); host.rebuild();
         });
-        if (rows.isEmpty()) Gfx.fit(c, f, smp.members().isEmpty() && Smps.members(smp).isEmpty() ? "No verified usernames for this SMP. Add members below." : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
+        if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? "No verified usernames for this SMP. Add members below." : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
         // highlight selected row
         for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH)); i++)
             if (rows.get(i).key().equals(selKey)) {
