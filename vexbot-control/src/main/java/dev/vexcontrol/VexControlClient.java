@@ -39,6 +39,7 @@ public class VexControlClient implements ClientModInitializer {
             FightRunner.tick();
             dev.vexcontrol.arena.CaveScanner.tick();
             dev.vexcontrol.arena.DragonGuard.tick();
+            dev.vexcontrol.kits.KitDetector.tick();
             ControlScreen.tickStatic();
         });
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {

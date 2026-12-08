@@ -32,7 +32,7 @@ public class ControlScreen extends Screen {
     private static final Map<String, Page> PAGES = new HashMap<>();
     static {
         TABS.put("Home", new Tab("compass", HomePage::new));
-        TABS.put("Bots", new Tab("armor_stand", () -> new OpsPage("bots", "Bots", "Spawn, remove and manage bots")));
+        TABS.put("Bots", new Tab("armor_stand", BotsPage::new));
         TABS.put("Teams", new Tab("white_banner", () -> new OpsPage("teams", "Teams", "Create teams, manage members and alliances")));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
         TABS.put("Arena", new Tab("iron_sword", ArenaPage::new));

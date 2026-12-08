@@ -44,8 +44,8 @@ public class HomePage extends Page {
         int qx = x + ow + gap;
         Gfx.card(c, f, qx, y, qw, r1, "Quick Actions", null);
         int bh = Math.max(16, Math.min(22, (r1 - 34) / 4)), by = y + 26;
-        ui.button(c, f, "Spawn Bots", Icons.item("zombie_spawn_egg"), qx + 8, by, qw - 16, bh, 1, () -> VexLink.runRaw("vexbot spawn")); by += bh + 2;
-        ui.button(c, f, "Remove All Bots", Icons.item("barrier"), qx + 8, by, qw - 16, bh, 0, () -> VexLink.runRaw("vexbot kill")); by += bh + 2;
+        ui.button(c, f, "Spawn Bots", Icons.item("zombie_spawn_egg"), qx + 8, by, qw - 16, bh, 1, () -> VexLink.runUi("vexbot spawn")); by += bh + 2;
+        ui.button(c, f, "Remove All Bots", Icons.item("barrier"), qx + 8, by, qw - 16, bh, 0, () -> VexLink.runUi("vexbot kill")); by += bh + 2;
         ui.button(c, f, "Open Teams", Icons.item("white_banner"), qx + 8, by, qw - 16, bh, 0, () -> host.openTab("Teams")); by += bh + 2;
         ui.button(c, f, "Open Settings", Icons.item("repeater"), qx + 8, by, qw - 16, bh, 0, () -> host.openTab("Settings"));
         int tx = qx + qw + gap;
@@ -70,7 +70,7 @@ public class HomePage extends Page {
             Heads.draw(cc, f, b, rx + 5, ry + 3, 20);
             Gfx.textS(cc, f, b, rx + 31, ry + 3, Theme.TEXT);
             Gfx.dot(cc, rx + 31, ry + 15, 6, Theme.OK); Gfx.text(cc, f, "Online", rx + 40, ry + 13, Theme.OK);
-            ui.button(cc, f, "Remove", null, rx + rw - 62, ry + 4, 58, rh - 8, 0, () -> { VexLink.runRaw("vexbot kill " + b); VexState.refresh(); });
+            ui.button(cc, f, "Remove", null, rx + rw - 62, ry + 4, 58, rh - 8, 0, () -> { VexLink.runUi("vexbot kill " + b); VexState.refresh(); });
             ui.button(cc, f, "Configure", null, rx + rw - 128, ry + 4, 62, rh - 8, 0, () -> host.openTab("Behaviour"));
         }, i -> {});
         if (VexState.bots.isEmpty()) Gfx.fit(c, f, "No bots active. Press Spawn Bots or open Bots.", x + 16, y2 + 44, bw - 30, Theme.MUTED);
