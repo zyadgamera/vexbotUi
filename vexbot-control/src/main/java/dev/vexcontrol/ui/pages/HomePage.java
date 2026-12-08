@@ -21,16 +21,16 @@ import java.util.Map;
 public class HomePage extends Page {
     private final ListView bots = new ListView(28);
     @Override protected void init() {}
+    @Override public int minHeight() { return 360; }
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
-        int gap = 6, r1 = Math.max(80, h * 27 / 100), r2 = Math.max(100, h * 40 / 100), r3 = h - r1 - r2 - gap * 2;
+        int gap = 6, r1 = Math.max(112, h * 27 / 100), r2 = Math.max(120, h * 40 / 100), r3 = Math.max(104, h - r1 - r2 - gap * 2);
         int y2 = y + r1 + gap, y3 = y2 + r2 + gap;
         // ---- row 1
         int ow = (w - gap * 2) * 42 / 100, qw = (w - gap * 2) * 29 / 100, tw = w - ow - qw - gap * 2;
         Gfx.card(c, f, x, y, ow, r1, "Overview", null);
-        Gfx.rr(c, x + 12, y + 28, 44, 44, 8, Theme.ACCENT);
-        Gfx.center(c, f, "V", x + 34, y + 46, 0xFFFFFFFF, true);
+        Logo.draw(c, x + 10, y + 26, 48);
         Gfx.textS(c, f, "VexBot Control", x + 64, y + 30, Theme.TEXT);
         Gfx.fit(c, f, "Manage, customize and control your VexBot bots with ease!", x + 64, y + 43, ow - 72, Theme.MUTED);
         boolean ok = VexLink.compatible();

@@ -24,6 +24,8 @@ public abstract class Page {
         for (int[] r : fieldRects) Gfx.rrB(c, r[0], r[1], r[2], r[3], 5, Theme.INPUT, Theme.BORDER);
     }
     public boolean scrolled(double amount) { return false; }
+    /** Content height the page needs; shorter windows scroll the whole page instead of squeezing it. */
+    public int minHeight() { return 330; }
     public boolean keyPressed(int key) { return false; }
 
     /** Borderless vanilla text field drawn inside a rounded box. */

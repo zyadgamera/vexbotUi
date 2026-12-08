@@ -30,6 +30,7 @@ public class VexControlClient implements ClientModInitializer {
         Smps.load();
         ConfigStore.load();
         Mc.registerOpenKey();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> ControlScreen.restoreScale());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.of(ID, "overlay"), (ctx, tick) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (Mc.openKeyConsumePress() && client.currentScreen == null && client.player != null) {

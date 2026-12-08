@@ -9,6 +9,8 @@ import net.minecraft.client.gui.DrawContext;
  */
 public final class Gfx {
     private static final int[][] INSETS = new int[16][];
+    public static float opacity = 1f;
+    public static int maxRadius = 8;
     private Gfx() {}
 
     public static int lerp(int a, int b, float t) {
@@ -40,7 +42,8 @@ public final class Gfx {
 
     public static void rr(DrawContext c, int x, int y, int w, int h, int r, int col) {
         if (w <= 0 || h <= 0) return;
-        r = Math.min(r, Math.min(w, h) / 2);
+        if (opacity < 0.999f) col = alpha(col, opacity);
+        r = Math.min(Math.min(r, maxRadius), Math.min(w, h) / 2);
         if (r <= 0) { c.fill(x, y, x + w, y + h, col); return; }
         int[] in = insets(r);
         int i = 0;
@@ -55,6 +58,13 @@ public final class Gfx {
     }
 
     public static void rrB(DrawContext c, int x, int y, int w, int h, int r, int fill, int border) {
+        if (opacity < 0.999f) {   // no double blending: fill once, border as thin strips
+            rr(c, x, y, w, h, r, fill);
+            int b = alpha(border, opacity);
+            c.fill(x + 1, y, x + w - 1, y + 1, b); c.fill(x + 1, y + h - 1, x + w - 1, y + h, b);
+            c.fill(x, y + 1, x + 1, y + h - 1, b); c.fill(x + w - 1, y + 1, x + w, y + h - 1, b);
+            return;
+        }
         rr(c, x, y, w, h, r, border);
         rr(c, x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1), fill);
     }

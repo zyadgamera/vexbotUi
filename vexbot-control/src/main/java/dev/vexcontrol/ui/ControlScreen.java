@@ -67,9 +67,14 @@ public class ControlScreen extends Screen {
     private long lastRebuild;
     private boolean dirty;
     private TextFieldWidget search;
+    private int pageScroll, pageVh;
+    private boolean gone;
+    private static boolean tabInit, scaleBusy;
+    private static Integer savedGuiScale;
 
     public ControlScreen() {
         super(Text.literal("VexBot Control"));
+        if (!tabInit) { tabInit = true; if (ConfigStore.data.rememberTab && TABS.containsKey(ConfigStore.data.lastTab)) currentTab = ConfigStore.data.lastTab; }
         ConfigStore.data.minimized = false;
         if (Mc.client().player != null) VexState.refreshIfStale();
         Anim.restart(K_OPEN);
@@ -96,7 +101,7 @@ public class ControlScreen extends Screen {
     public TextRenderer font() { return this.textRenderer; }
     public <T extends Element & Drawable & Selectable> T add(T widget) { return this.addDrawableChild(widget); }
     public void rebuild() { lastRebuild = System.currentTimeMillis(); dirty = false; this.clearAndInit(); }
-    public void openTab(String name) { currentTab = name; searchQuery = ""; Anim.restart(K_PAGE + name.hashCode()); rebuild(); }
+    public void openTab(String name) { currentTab = name; pageScroll = 0; searchQuery = ""; Anim.restart(K_PAGE + name.hashCode()); rebuild(); }
 
     public void minimize() {
         ConfigStore.data.minimized = true;
@@ -106,7 +111,53 @@ public class ControlScreen extends Screen {
         this.close();
     }
 
-    @Override public void removed() { if (open == this) open = null; super.removed(); }
+    @Override public void removed() {
+        gone = true;
+        if (open == this) open = null;
+        if (ConfigStore.data.rememberTab && !currentTab.equals(ConfigStore.data.lastTab)) { ConfigStore.data.lastTab = currentTab; ConfigStore.save(); }
+        restoreScale();
+        super.removed();
+    }
+
+    // ---------------------------------------------------------------- GUI scale (auto-fit to small screens)
+    /** Puts the player's own GUI scale option back. Safe to call any time. */
+    public static void restoreScale() {
+        if (savedGuiScale == null) return;
+        var cl = Mc.client();
+        cl.options.getGuiScale().setValue(savedGuiScale);
+        savedGuiScale = null;
+        scaleBusy = true;
+        try { cl.onResolutionChanged(); } finally { scaleBusy = false; }
+    }
+
+    /** Lowers (or sets) the GUI scale while this window is open. Returns true when it changed and re-initialised the screen. */
+    private boolean applyScale() {
+        ConfigStore.Data d = ConfigStore.data;
+        if (d.guiScale < 0 || scaleBusy) return false;
+        var cl = Mc.client();
+        var win = cl.getWindow();
+        int cur = (int) Math.round(win.getScaleFactor());
+        int max = Math.max(1, win.calculateScaleFactor(0, cl.forcesUnicodeFont()));
+        int target;
+        if (d.guiScale == 0) {
+            target = cur;
+            while (target > 1 && (win.getFramebufferWidth() / target < MIN_W + 40 || win.getFramebufferHeight() / target < MIN_H - 40)) target--;
+        } else target = Math.min(d.guiScale, max);
+        if (target == cur) return false;
+        if (savedGuiScale == null) savedGuiScale = cl.options.getGuiScale().getValue();
+        cl.options.getGuiScale().setValue(target);
+        scaleBusy = true;
+        try { cl.onResolutionChanged(); } finally { scaleBusy = false; }
+        return true;
+    }
+
+    /** Re-evaluates the scale after the setting changed. */
+    public static void rescale() {
+        ControlScreen s = open;
+        if (s == null) return;
+        restoreScale();
+        if (!s.applyScale()) { scaleBusy = true; try { Mc.client().onResolutionChanged(); } finally { scaleBusy = false; } }
+    }
 
     // ---------------------------------------------------------------- geometry
     private int minW() { return Math.min(MIN_W, width - 8); }
@@ -165,9 +216,14 @@ public class ControlScreen extends Screen {
     // ---------------------------------------------------------------- layout
     @Override
     protected void init() {
+        if (gone) return;
         open = this;
+        if (applyScale()) return;   // the nested resize already laid everything out
         if (!rectReady) initRect(); else clampRect();
-        navW = ww < 820 ? 38 : Math.max(112, Math.min(170, ww / 6));
+        ConfigStore.Data dd = ConfigStore.data;
+        int autoNav = ww < 820 ? 38 : Math.max(112, Math.min(170, ww / 6));
+        navW = dd.sidebarW > 0 ? Math.max(38, Math.min(200, dd.sidebarW)) : autoNav;
+        int g = dd.compactLayout ? 4 : 8;
         int b = btn();
         int searchW = Math.max(100, Math.min(210, ww / 4));
         int sx = wx + ww - 6 - b * 3 - 12 - searchW;
@@ -176,9 +232,11 @@ public class ControlScreen extends Screen {
         search.setChangedListener(v -> { searchQuery = v; rebuild(); });
         this.addDrawableChild(search);
         if (!searchQuery.isEmpty()) this.setInitialFocus(search);
-        cx = wx + 6 + navW + 8; cy = wy + TITLE_H + 8; cw = wx + ww - 6 - cx; ch = wy + wh - 6 - cy;
+        cx = wx + 6 + navW + g; cy = wy + TITLE_H + g; cw = wx + ww - 6 - cx; ch = wy + wh - 6 - cy;
         page = searchQuery.isEmpty() ? PAGES.computeIfAbsent(currentTab, k -> TABS.get(k).factory().get()) : new SearchPage(searchQuery);
-        page.layout(this, ui, cx, cy, cw, ch);
+        pageVh = Math.max(ch, page.minHeight());
+        pageScroll = Math.max(0, Math.min(pageScroll, pageVh - ch));
+        page.layout(this, ui, cx, cy - pageScroll, pageVh > ch ? cw - 10 : cw, pageVh);
         page.initPage();
     }
 
@@ -196,8 +254,11 @@ public class ControlScreen extends Screen {
         drawTitleBar(c, f, mx, my);
         drawSidebar(c, f);
         c.enableScissor(cx, cy, cx + cw, cy + ch);
+        ui.clip(cx, cy, cw, ch);
         page.renderPage(c, mx, my);
+        ui.unclip();
         c.disableScissor();
+        drawPageScrollbar(c);
         super.render(c, mx, my, delta);
         // resize affordance: highlight the edge under the cursor
         if (!maximized && dragMode != 2) {
@@ -211,6 +272,26 @@ public class ControlScreen extends Screen {
         Toasts.render(c, f, wx + ww - 10, wy + TITLE_H + 10);
     }
 
+    private void drawPageScrollbar(DrawContext c) {
+        if (pageVh <= ch) return;
+        int bw = ConfigStore.data.touchMode ? 8 : 6, bx = cx + cw - bw - 1, max = pageVh - ch;
+        int th = Math.max(20, ch * ch / pageVh), travel = Math.max(1, ch - th), ty = cy + travel * pageScroll / max;
+        Gfx.rr(c, bx, cy, bw, ch, 3, Theme.CARD);
+        Gfx.rr(c, bx, ty, bw, th, 3, ui.over(bx - 3, cy, bw + 6, ch) ? Theme.ACCENT_HI : Theme.ACCENT);
+        ui.hit(bx - 4, cy, bw + 8, ch, () -> ui.startDrag(py -> {
+            float f = (py - cy - th / 2f) / travel;
+            int ns = Math.max(0, Math.min(max, Math.round(f * max)));
+            if (ns != pageScroll) { pageScroll = ns; requestRebuild(); }
+        }));
+    }
+
+    private boolean scrollPage(double v) {
+        if (pageVh <= ch) return false;
+        int ns = Math.max(0, Math.min(pageVh - ch, pageScroll - (int) Math.signum(v) * 28));
+        if (ns == pageScroll) return false;
+        pageScroll = ns; rebuild(); return true;
+    }
+
     private void drawEdge(DrawContext c, int e) {
         int col = Theme.ACCENT_HI;
         if ((e & 1) != 0) c.fill(wx, wy + 6, wx + 2, wy + wh - 6, col);
@@ -222,11 +303,10 @@ public class ControlScreen extends Screen {
     private void drawTitleBar(DrawContext c, TextRenderer f, int mx, int my) {
         Gfx.rr(c, wx + 1, wy + 1, ww - 2, TITLE_H - 1, 7, Theme.PANEL);
         c.fill(wx + 1, wy + TITLE_H, wx + ww - 1, wy + TITLE_H + 1, Theme.BORDER);
-        Gfx.rr(c, wx + 8, wy + 4, 22, 22, 6, Theme.ACCENT);
-        Gfx.center(c, f, "V", wx + 19, wy + 11, 0xFFFFFFFF, true);
+        Logo.draw(c, wx + 7, wy + 2, 26);
         if (ww >= 600) {
             Gfx.textS(c, f, "VexBot Control", wx + 38, wy + 6, Theme.TEXT);
-            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.0 - VexBot " + VexLink.version() : "Control Center 2.0 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
+            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.1 - VexBot " + VexLink.version() : "Control Center 2.1 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
         }
         // search box background (the TextFieldWidget itself is drawn borderless by super.render)
         Gfx.rrB(c, search.getX() - 6, wy + 5, search.getWidth() + 12, TITLE_H - 10, 5, Theme.INPUT, Theme.BORDER);
@@ -243,8 +323,8 @@ public class ControlScreen extends Screen {
         int key = 0x0B000000 + kind;
         float t = ui.hover(key, on);
         int hot = kind == 2 ? Theme.BAD : Theme.ACCENT;
-        Gfx.rr(c, x, y, s, s, 5, Gfx.lerp(Theme.CARD, hot, t * 0.85f));
-        int g = Gfx.lerp(Theme.MUTED, 0xFFFFFFFF, t), m = s / 2, o = 5;
+        Gfx.rr(c, x, y, s, s, 5, Gfx.lerp(Theme.CARD2, hot, t * 0.85f));
+        int g = Gfx.lerp(0xFFD0D0E0, 0xFFFFFFFF, t), m = s / 2, o = 5;
         switch (kind) {
             case 0 -> c.fill(x + o, y + m + 3, x + s - o, y + m + 5, g);
             case 1 -> {
@@ -262,7 +342,7 @@ public class ControlScreen extends Screen {
         Gfx.rrB(c, sx, sy, navW, sh, 6, Theme.PANEL, Theme.BORDER);
         boolean compact = navW < 60;
         int statusH = compact ? 0 : 40;
-        int rowH = Math.max(18, Math.min(27, (sh - 12 - statusH) / TABS.size()));
+        int rowH = Math.max(18, Math.min(ConfigStore.data.compactLayout ? 22 : 27, (sh - 12 - statusH) / TABS.size()));
         int ny = sy + 6, idx = 0, selIdx = -1;
         for (String name : TABS.keySet()) { if (searchQuery.isEmpty() && name.equals(currentTab)) selIdx = idx; idx++; }
         if (selIdx >= 0) {   // animated selection pill
@@ -332,7 +412,7 @@ public class ControlScreen extends Screen {
             requestRebuild();
             return true;
         }
-        if (ui.dragging()) { ui.dragTo((int) py); return true; }
+        if (ui.dragging()) { ui.dragTo((int) px, (int) py); return true; }
         return super.mouseDragged(click, dx, dy);
     }
 
@@ -344,7 +424,7 @@ public class ControlScreen extends Screen {
         return was || super.mouseReleased(click);
     }
 
-    @Override public boolean mouseScrolled(double mx, double my, double h, double v) { return page.scrolled(v) || super.mouseScrolled(mx, my, h, v); }
+    @Override public boolean mouseScrolled(double mx, double my, double h, double v) { return page.scrolled(v) || scrollPage(v) || super.mouseScrolled(mx, my, h, v); }
     @Override public boolean keyPressed(KeyInput input) { return page.keyPressed(input.key()) || super.keyPressed(input); }
     @Override public boolean shouldPause() { return false; }
 }

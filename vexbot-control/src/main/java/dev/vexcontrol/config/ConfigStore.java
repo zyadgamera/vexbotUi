@@ -34,6 +34,12 @@ public final class ConfigStore {
         public float animSpeed = 1f;
         public int accent = 0x8A4DFF;
         public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
+        public float uiOpacity = 1f;               // 0.3 .. 1
+        public boolean compactLayout = false, rememberTab = true;
+        public int sidebarW = 0;                   // 0 = automatic
+        public int cornerRadius = 8;               // 0 = square
+        public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
+        public String lastTab = "Home";
 
         // ---- arena
         public List<Place> places = new ArrayList<>();
@@ -99,6 +105,12 @@ public final class ConfigStore {
         if (data.memberEdit == null) data.memberEdit = new HashMap<>();
         data.minimized = false;   // a fresh launch never starts minimized
         dev.vexcontrol.ui.Theme.setAccent(data.accent);
+        applyAppearance();
+    }
+
+    public static void applyAppearance() {
+        dev.vexcontrol.ui.Gfx.opacity = Math.max(0.3f, Math.min(1f, data.uiOpacity));
+        dev.vexcontrol.ui.Gfx.maxRadius = Math.max(0, Math.min(10, data.cornerRadius));
     }
 
     public static void save() {

@@ -30,6 +30,8 @@ public class SmpPage extends Page {
     private final Map<String, List<String>> wrapCache = new HashMap<>();
 
     @Override
+    public int minHeight() { return 350; }
+    @Override
     protected void init() {
         if (Smps.all().isEmpty()) return;
         if (selSmp.isEmpty()) selSmp = ConfigStore.data.fightSmp.isEmpty() ? Smps.all().get(0).id() : ConfigStore.data.fightSmp;
@@ -69,7 +71,9 @@ public class SmpPage extends Page {
     @Override
     protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
-        title(c, "SMP", "Profiles, rosters and what is verified about each");
+        Gfx.rr(c, x, y, 3, 22, 1, Theme.ACCENT);
+        Gfx.textS(c, f, "SMP", x + 9, y + 2, Theme.TEXT);
+        Gfx.fit(c, f, "Rosters and verification", x + 9, y + 13, c1 - 14, Theme.MUTED);
         if (smp == null) { Gfx.text(c, f, "SMP data failed to load.", x, y + 40, Theme.BAD); return; }
         drawSmpList(c, f);
         drawRoster(c, f);
@@ -188,7 +192,7 @@ public class SmpPage extends Page {
         Gfx.fit(c, f, "Username: " + m.mc() + " - " + badgeText(m.status()), fx + 48, fy + 25, fw - 48, col);
         int y2 = fy + 44;
         if (!m.hasUsername()) { Gfx.fit(c, f, "Set a valid username (Edit) before fighting.", fx, y2, fw, Theme.BAD); y2 += 12; }
-        else if (!m.status().equals("sourced") && !m.status().equals("user")) { Gfx.fit(c, f, "Username unconfirmed: the bot may get a wrong skin.", fx, y2, fw, Theme.WARN); y2 += 12; }
+        else if (!m.status().equals("sourced") && !m.status().equals("user")) { for (String ln : Gfx.wrap(f, "Username unconfirmed: the bot may get a wrong skin.", fw)) { Gfx.text(c, f, ln, fx, y2, Theme.WARN); y2 += 10; } y2 += 2; }
         y2 += 4;
         Gfx.text(c, f, "Difficulty", fx, y2, Theme.MUTED);
         int bw = (fw - 3 * 4) / 4;
