@@ -39,3 +39,13 @@ jobs:
         with:
           name: vexbot-control-jar
           path: vexbot-control/build/libs/*.jar
+      - name: Publish pre-release JAR
+        if: github.ref == 'refs/heads/control-center-2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          JAR=$(ls vexbot-control/build/libs/*.jar | grep -v -- '-sources' | head -1)
+          gh release delete control-center-2-latest --yes --cleanup-tag || true
+          gh release create control-center-2-latest "$JAR" build.log --prerelease --target "$GITHUB_SHA" \
+            --title "VexBot Control Center 2.0 (CI build, untested in-game)" \
+            --notes "Built by CI from $GITHUB_SHA. Compiles; runtime behaviour has NOT been tested in Minecraft. See vexbot-control/README.md for limitations."

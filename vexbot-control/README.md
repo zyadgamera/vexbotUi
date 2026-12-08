@@ -33,3 +33,17 @@ Hard = 1 step higher, Max = perfect.
   Rosters come from public wiki lists and may be incomplete; Minecraft usernames may differ from creator names.
 - Needs operator (permission 2) on the server. Heads download from minotar.net.
 - No default-value reset for settings (VexBot exposes none). Bot/team pickers read `/vexbot list` replies.
+
+## Control Center 2.0 (branch `control-center-2`)
+
+Implemented (compiles in CI; **not yet tested in a running game**): floating draggable/resizable window with minimize/maximize/close and remembered geometry, HUD pill when minimized, animations (toggleable), purple theme, performance fixes (cached rounded rects, no per-frame boxing/regex), SMP profiles (Lifesteal, Dream, Bliss, Money, Strength, Infuse, My SMP + extra researched SMPs) with editable rosters, Arena page (End zones, custom coordinates, saved places, cave scanner, battle presets), Dragon guard, server kit detection, Bots page, post-command behaviour setting.
+
+Known limitations:
+- Nothing here has been run in Minecraft; GUI, commands, caves and perf are unverified.
+- The Ender Dragon cannot be prevented from spawning by a client mod. DragonGuard kills any dragon it sees in the End (needs op) and blocks dragon/end-crystal commands from this mod.
+- Many usernames and all Money SMP kit contents are marked unverified/listed; none were invented.
+- Cave scanner: Overworld only, loaded client chunks only, estimates.
+- Team battle orders are experimental; only 1v1 vs a player is the known-good flow.
+- Bot team/health/action are not reported by VexBot, so the Bots page does not show them.
+- Server kits: names come from tab-completion; permission and bot-giving support are shown as unverified.
+- Money SMP is combat-only; no economy features exist.
