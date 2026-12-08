@@ -16,9 +16,12 @@ public class SettingsPage extends Page {
     private String query = "", scope = "", value = ""; private int sel = 0; private final ListView lv = new ListView(32);
     private List<SettingDef> shown = new ArrayList<>(); private int listW;
 
-    public void focus(String key) { query = key; sel = 0; }
+    private static boolean appMode = false;
+    private final AppSettingsPage app = new AppSettingsPage();
+    public void focus(String key) { appMode = false; query = key; sel = 0; }
 
     @Override protected void init() {
+        if (appMode) { app.layout(host, ui, x, y + 26, w, h - 26); app.initPage(); return; }
         String q = query.toLowerCase(Locale.ROOT);
         shown = Catalog.settings().stream().filter(s -> q.isEmpty() || (s.key() + " " + s.desc()).toLowerCase(Locale.ROOT).contains(q)).toList();
         listW = Math.max(200, w * 40 / 100);
@@ -34,6 +37,10 @@ public class SettingsPage extends Page {
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
+        int tw = 120;
+        ui.button(c, f, "VexBot", null, x + w - 2 * tw - 4, y, tw, 20, appMode ? 0 : 2, () -> { appMode = false; host.rebuild(); });
+        ui.button(c, f, "Control Center", null, x + w - tw, y, tw, 20, appMode ? 2 : 0, () -> { appMode = true; host.rebuild(); });
+        if (appMode) { title(c, "Settings", "This window: layout, animation, theme and behaviour"); app.renderPage(c, mx, my); return; }
         title(c, "Settings", Catalog.settings().size() + " VexBot gameplay settings - " + (scope.isBlank() ? "applies globally" : "applies to team " + scope));
         lv.render(ui, c, x, y + 52, listW, h - 52, shown.size(), sel, (cc, i, rx, ry, rw, rh, s, hv) -> {
             SettingDef d = shown.get(i);
@@ -67,5 +74,5 @@ public class SettingsPage extends Page {
         ui.button(c, f, ConfigStore.data.advanced ? "Mode: Advanced" : "Mode: Basic", Icons.item("comparator"), dx + dw - 126, y + 28 + 4, 120, 18, 0, () -> { ConfigStore.data.advanced = !ConfigStore.data.advanced; ConfigStore.save(); host.rebuild(); });
     }
 
-    @Override public boolean scrolled(double a) { return lv.wheel(a, shown.size(), h - 52); }
+    @Override public boolean scrolled(double a) { if (appMode) return false; return lv.wheel(a, shown.size(), h - 52); }
 }

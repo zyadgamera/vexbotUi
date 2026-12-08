@@ -105,4 +105,29 @@ public final class Mc {
     public static void drawTexture(net.minecraft.client.gui.DrawContext c, net.minecraft.util.Identifier id, int x, int y, int size) {
         c.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, 32, 32, 32, 32);
     }
+
+    // ---- world queries (version-sensitive: fix here if Minecraft changes them) ----
+    /** "overworld", "nether", "end", or the raw dimension id. Empty when not in a world. */
+    public static String currentDimension() {
+        var w = client().world;
+        if (w == null) return "";
+        var k = w.getRegistryKey();
+        if (k == net.minecraft.world.World.OVERWORLD) return "overworld";
+        if (k == net.minecraft.world.World.NETHER) return "nether";
+        if (k == net.minecraft.world.World.END) return "end";
+        return k.getValue().toString();
+    }
+
+    public static boolean insideWorldBorder(int x, int z) {
+        var w = client().world;
+        return w == null || w.getWorldBorder().contains(new net.minecraft.util.math.BlockPos(x, 0, z));
+    }
+
+    /** True if an Ender Dragon entity is currently loaded in the client world. */
+    public static boolean dragonPresent() {
+        var w = client().world;
+        if (w == null) return false;
+        for (net.minecraft.entity.Entity e : w.getEntities()) if (e instanceof net.minecraft.entity.boss.dragon.EnderDragonEntity) return true;
+        return false;
+    }
 }

@@ -70,6 +70,9 @@ public final class ConfigStore {
         public int x, y, z, volume, clearance, width, hazard;
         public String rank = "C";
         public boolean saved = false;
+        public String name = "";
+        public transient byte[] preview;   // 0..255 openness per cell of a top-down map, session only
+        public transient int pw, ph;
     }
     public static class SlotItem { public String key = ""; public int count = 1; public Map<String, Integer> ench = new LinkedHashMap<>(); }
     public static class Kit { public String name = ""; public Map<String, SlotItem> slots = new LinkedHashMap<>(); }

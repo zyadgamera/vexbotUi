@@ -35,6 +35,7 @@ public class ControlScreen extends Screen {
         TABS.put("Bots", new Tab("armor_stand", () -> new OpsPage("bots", "Bots", "Spawn, remove and manage bots")));
         TABS.put("Teams", new Tab("white_banner", () -> new OpsPage("teams", "Teams", "Create teams, manage members and alliances")));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
+        TABS.put("Arena", new Tab("iron_sword", ArenaPage::new));
         TABS.put("Behaviour", new Tab("redstone", () -> new OpsPage("behaviour", "Behaviour", "Difficulty, play style and team orders")));
         TABS.put("Movement", new Tab("leather_boots", () -> new OpsPage("movement", "Movement", "Follow, navigate and saved paths")));
         TABS.put("Appearance", new Tab("leather_chestplate", () -> new OpsPage("appearance", "Appearance", "Nicknames, skins, name pools, language")));

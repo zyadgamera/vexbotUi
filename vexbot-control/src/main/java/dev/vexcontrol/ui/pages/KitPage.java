@@ -18,6 +18,8 @@ import java.util.*;
 /** Visual kit editor: click a slot, pick an item, tune enchants with +/- or presets, apply to a bot. */
 public class KitPage extends Page {
     private static Kit draft = new Kit();
+    /** Starts a fresh, empty kit draft with this name (used by SMP kit shortcuts). */
+    public static void startDraft(String name) { draft = new Kit(); draft.name = name; }
     private static String selected = "hotbar.0", cat = "All", pq = "", target = "";
     private static boolean confirmSelf = false;
     private int pickScroll = 0, lw, pw, rw, lx, px, rx, cs, kitY;

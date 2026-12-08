@@ -4,73 +4,148 @@
    "id": "lifesteal",
    "name": "Lifesteal SMP",
    "icon": "totem_of_undying",
-   "desc": "PvP-focused creator SMP (6 seasons). Fights decide who keeps hearts.",
+   "status": "partial",
+   "desc": "PvP-focused creator SMP. Killing a player steals one of their hearts.",
+   "sources": [
+    "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifestealSMP",
+    "https://fanlore.org/wiki/Lifesteal_SMP"
+   ],
+   "botSupport": "Hearts, banning and revival are server-side rules. Bots can fight members, but the heart system is not driven by this mod.",
+   "mechanics": [
+    {
+     "text": "Killing a player lets you steal one of their hearts and add it to your health bar.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifestealSMP",
+     "verified": true
+    },
+    {
+     "text": "Each member starts with 10 hearts and can have between 1 and 20.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifestealSMP",
+     "verified": true
+    },
+    {
+     "text": "A player who loses all hearts is banned; others can revive them with a crafted revival beacon (TV Tropes: needs Totems of Undying and Netherite).",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifestealSMP",
+     "verified": true
+    },
+    {
+     "text": "Players can craft extra hearts. Firework stars were repurposed as hearts in Season 2.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifestealSMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
    "members": [
     {
      "name": "Clownpierce",
      "mc": "Clownpierce",
-     "tier": 5,
-     "note": "Known as one of the best PvPers (sword + crystal)"
+     "tier": 3,
+     "status": "unverified",
+     "note": "Creator name from Fanlore/TV Tropes. In-game name NOT confirmed by any source I could open.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Mapicc",
      "mc": "Mapicc",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name. In-game name not confirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Spoke",
      "mc": "Spoke",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "TV Tropes uses 'Spoke'; Fanlore lists 'Spokeishere'. Which is the in-game name is unconfirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Terrain",
      "mc": "Terrain",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Fanlore lists 'TheTerrain'; TV Tropes uses 'Terrain'. Unconfirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Branzy",
      "mc": "Branzy",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Former member per Fanlore. In-game name not confirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "rekrap2",
      "mc": "rekrap2",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name. Not confirmed as in-game name.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "roshambogames",
      "mc": "roshambogames",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name. Not confirmed as in-game name.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Reddoons",
      "mc": "Reddoons",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name. Not confirmed as in-game name.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Ashswag",
      "mc": "Ashswag",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Spelled 'Ashswag' on Fanlore/YouTube wiki, 'Ashwagg' on TV Tropes. Unconfirmed.",
+     "src": "https://youtube.fandom.com/wiki/Ashswag"
     },
     {
      "name": "Midmysticx",
      "mc": "Midmysticx",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name. Not confirmed as in-game name.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     },
     {
      "name": "Princezam",
      "mc": "Princezam",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Creator name ('PrinceZam' on TV Tropes). Not confirmed as in-game name.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
+    },
+    {
+     "name": "ParrotX2",
+     "mc": "ParrotX2",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Creator of the lifesteal mechanic per Fanlore. In-game name not confirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
+    },
+    {
+     "name": "Jepexx",
+     "mc": "Jepexx",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Listed on Fanlore. In-game name not confirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
+    },
+    {
+     "name": "Planetlord",
+     "mc": "Planetlord",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Listed on Fanlore. In-game name not confirmed.",
+     "src": "https://fanlore.org/wiki/Lifesteal_SMP"
     }
    ]
   },
@@ -78,149 +153,1270 @@
    "id": "dream",
    "name": "Dream SMP",
    "icon": "dragon_head",
-   "desc": "The roleplay SMP that started the MCYT boom (2020-2023).",
+   "status": "partial",
+   "desc": "Whitelisted roleplay SMP that started the creator-SMP boom (2020-2023).",
+   "sources": [
+    "https://wikiwand.com/en/articles/Dream_SMP",
+    "https://fanlore.org/wiki/DSMP",
+    "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+   ],
+   "botSupport": "Roleplay SMP: no custom combat plugin is documented. Bots fight with vanilla-style PvP at the difficulty you choose.",
+   "mechanics": [
+    {
+     "text": "Private whitelisted survival server created by Dream and GeorgeNotFound in April or May 2020.",
+     "src": "https://wikiwand.com/en/articles/Dream_SMP",
+     "verified": true
+    },
+    {
+     "text": "Roleplay 'canon lives': characters could die up to three times; only deaths during important events took a life.",
+     "src": "https://sportskeeda.com/minecraft/what-canon-death-minecraft",
+     "verified": true
+    },
+    {
+     "text": "Combat is faction-based roleplay war (Manberg-Pogtopia War, Doomsday War). No custom combat plugin is documented in any source I opened.",
+     "src": "https://fanlore.org/wiki/DSMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
    "members": [
     {
      "name": "Dream",
      "mc": "Dream",
-     "tier": 4,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "Sapnap",
      "mc": "Sapnap",
-     "tier": 4,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "GeorgeNotFound",
      "mc": "GeorgeNotFound",
-     "tier": 2,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "BadBoyHalo",
      "mc": "BadBoyHalo",
-     "tier": 2,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "Skeppy",
      "mc": "Skeppy",
      "tier": 3,
-     "note": ""
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "TommyInnit",
      "mc": "TommyInnit",
      "tier": 3,
-     "note": ""
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "Ranboo",
      "mc": "Ranboo",
-     "tier": 2,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     },
     {
      "name": "Jschlatt",
      "mc": "Jschlatt",
-     "tier": 2,
-     "note": ""
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table. Fetched as a summary, so double-check if a skin looks wrong.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Callahan",
+     "mc": "Callahan",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Awesamdude",
+     "mc": "awesamdude",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Ponk",
+     "mc": "DropsByPonk",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Punz",
+     "mc": "Punz",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Tubbo",
+     "mc": "Tubbo_",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Fundy",
+     "mc": "ItsFundy",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Purpled",
+     "mc": "Purpled",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Wilbur Soot",
+     "mc": "WilburSoot",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Eret",
+     "mc": "The_Eret",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Jack Manifold",
+     "mc": "JackManifoldTV",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Niki",
+     "mc": "Nihachu",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Quackity",
+     "mc": "Quackity",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Karl Jacobs",
+     "mc": "KarlJacobs",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "HBomb",
+     "mc": "HBomb94",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Technoblade",
+     "mc": "Technoblade",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Antfrost",
+     "mc": "Antfrost",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Philza",
+     "mc": "Ph1LzA",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "ConnorEatsPants",
+     "mc": "ConnorEatsPants",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "CaptainPuffy",
+     "mc": "CaptainPuffy",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Vikkstar123",
+     "mc": "Vikkstar123",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "LazarBeam",
+     "mc": "LazarCodeLazar",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Foolish",
+     "mc": "FoolishG",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Hannahxxrose",
+     "mc": "hannahxxrose",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Slimecicle",
+     "mc": "Slimecicle",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Michaelmcchill",
+     "mc": "Michaelmcchill",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Eryn",
+     "mc": "Eryn",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "TinaKitten",
+     "mc": "TeanaKitten",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "BoomerNA",
+     "mc": "BoomerNA",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Seapeekay",
+     "mc": "Seapeekay",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "Aimsey",
+     "mc": "aimsey",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
+    },
+    {
+     "name": "misstrixtin",
+     "mc": "misstrixtin",
+     "tier": 3,
+     "status": "sourced",
+     "note": "Dream Team Wiki member table (display name differs from in-game name). Fetched as a summary.",
+     "src": "https://dreamteam.fandom.com/wiki/File:Jschlattskin.png"
     }
    ]
   },
   {
-   "id": "empires",
-   "name": "Empires SMP",
-   "icon": "golden_helmet",
-   "desc": "Creators each rule an empire (started June 2021).",
+   "id": "bliss",
+   "name": "Bliss SMP",
+   "icon": "amethyst_shard",
+   "status": "partial",
+   "desc": "Gem-based SMP: each player holds one of eight gems with its own powers. Separate from Money SMP.",
+   "sources": [
+    "https://blisssmp.com/plugin",
+    "https://www.youtube.com/playlist?list=PLAmvhTDw85aUK7Cj0P9aGDG6y8N91CG30"
+   ],
+   "botSupport": "Gem powers come from a server plugin. Bots can fight members at a chosen difficulty but cannot use gem abilities.",
+   "mechanics": [
+    {
+     "text": "Every player gets one of eight gems: Astra, Fire, Flux, Life, Puff, Speed, Strength, Wealth. Each gem has its own powers.",
+     "src": "https://blisssmp.com/plugin",
+     "verified": true
+    },
+    {
+     "text": "Players compete for 'energy' that makes gems stronger or breaks them.",
+     "src": "https://blisssmp.com/plugin",
+     "verified": true
+    },
+    {
+     "text": "BlissGems plugin (Paper/Purpur/Folia/Spigot 1.21+): a gem in the offhand gives passive buffs; an activated ability gives stronger effects. Whether this exact plugin is the official one is UNVERIFIED.",
+     "src": "https://www.boxtoplay.com/en-id/minecraft-hosting/minecraft-server/modrinth-plugins/bliss-smp-plugin-49942",
+     "verified": true
+    },
+    {
+     "text": "A separate Fabric 'Bliss SMP' mod lists gem abilities (Strength: wither/weakness aura; Fire: fireballs; Life: extra hearts and heal; Speed; Wealth: puts others' gems on cooldown; Puff: no fall damage, levitation; Flux; Astra). NOT confirmed to be Puqi's SMP rules.",
+     "src": "https://modrinth.com/mod/bliss_smp",
+     "verified": false
+    }
+   ],
+   "kits": [],
    "members": [
     {
-     "name": "fWhip",
-     "mc": "fWhip",
-     "tier": 2,
-     "note": ""
-    },
-    {
-     "name": "Pixlriffs",
-     "mc": "Pixlriffs",
-     "tier": 2,
-     "note": ""
-    },
-    {
-     "name": "SolidarityGaming",
-     "mc": "SolidarityGaming",
+     "name": "Puqi",
+     "mc": "Puqi",
      "tier": 3,
-     "note": ""
+     "status": "unverified",
+     "note": "Founder/owner per blisssmp.com. In-game name not stated.",
+     "src": "https://blisssmp.com/plugin"
+    },
+    {
+     "name": "Mugm",
+     "mc": "Mugm",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Council member / Season 3 playlist owner. In-game name not stated (a Money SMP wiki player 'Mugm_' exists but is NOT confirmed to be the same person).",
+     "src": "https://blisssmp.com/plugin"
+    },
+    {
+     "name": "WyLL",
+     "mc": "WyLL",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Council member. In-game name not stated (Money SMP wiki lists 'WyLL_', link unconfirmed).",
+     "src": "https://blisssmp.com/plugin"
+    },
+    {
+     "name": "Froggers",
+     "mc": "Froggers",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Co-made the official plugin with Puqi. SMP membership not stated.",
+     "src": "https://blisssmp.com/plugin"
     }
    ]
   },
   {
-   "id": "sdmp",
-   "name": "Sleep Deprived SMP",
-   "icon": "clock",
-   "desc": "Large creator server (SDMP) with 30+ members.",
+   "id": "money",
+   "name": "Money SMP",
+   "icon": "gold_ingot",
+   "status": "partial",
+   "desc": "Seasonal competitive event SMP. This is a COMBAT profile: bots fight members with Money SMP kits. No economy features.",
+   "sources": [
+    "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7",
+    "https://moneysmp.wiki.gg/wiki/Players",
+    "https://moneysmp.wiki.gg/wiki/Flowtives"
+   ],
+   "botSupport": "Combat only. Kit NAMES are from the wiki; kit CONTENTS were not retrievable, so build them in the Kit Editor.",
+   "mechanics": [
+    {
+     "text": "Season 7 (Nov 4-8, 2026): 6 teams of 6, five daily events (Monuments, Gladiators, Capture the Flag, Titans, Finale).",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7",
+     "verified": true
+    },
+    {
+     "text": "Gladiators 6v6: each team fights the other five once using the 'Baby' kit. Gladiators 2v2: players grouped by tier, each round uses one of five kits (OP, Creeper, Trident, UHC, Pot).",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7",
+     "verified": true
+    },
+    {
+     "text": "Capture the Flag: carriers glow permanently and cannot enter the Nether; a flag drops after 3 hits or on relog.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7",
+     "verified": true
+    },
+    {
+     "text": "Titans: F-tier players get powerups and hunt five non-F players from another team within 45 minutes.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7",
+     "verified": true
+    },
+    {
+     "text": "Players are rated in tiers S to F; the wiki keeps kill/death leaderboards.",
+     "src": "https://moneysmp.wiki.gg/wiki/Players",
+     "verified": true
+    }
+   ],
+   "kits": [
+    {
+     "name": "Baby",
+     "note": "6v6 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    },
+    {
+     "name": "OP",
+     "note": "2v2 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    },
+    {
+     "name": "Creeper",
+     "note": "2v2 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    },
+    {
+     "name": "Trident",
+     "note": "2v2 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    },
+    {
+     "name": "UHC",
+     "note": "2v2 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    },
+    {
+     "name": "Pot",
+     "note": "2v2 Gladiators kit. Contents not retrieved.",
+     "verified": false
+    }
+   ],
    "members": [
     {
-     "name": "Jschlatt",
-     "mc": "Jschlatt",
-     "tier": 2,
-     "note": ""
-    },
-    {
-     "name": "CaptainSparklez",
-     "mc": "CaptainSparklez",
+     "name": "Flowtives",
+     "mc": "Flowtives",
      "tier": 3,
-     "note": ""
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "Aztrosist",
-     "mc": "Aztrosist",
-     "tier": 2,
-     "note": ""
+     "name": "InfamousJJ",
+     "mc": "InfamousJJ",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "Mikasacus",
-     "mc": "Mikasacus",
-     "tier": 2,
-     "note": ""
+     "name": "Infume",
+     "mc": "Infume",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "Apandah",
-     "mc": "Apandah",
-     "tier": 2,
-     "note": ""
+     "name": "scotteh",
+     "mc": "scotteh",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "SwaggerSouls",
-     "mc": "SwaggerSouls",
-     "tier": 2,
-     "note": ""
+     "name": "ghostiefruit",
+     "mc": "ghostiefruit",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "Jawsh",
-     "mc": "Jawsh",
-     "tier": 2,
-     "note": ""
+     "name": "notbogur",
+     "mc": "notbogur",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Pink Hearts. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "RubberRoss",
-     "mc": "RubberRoss",
-     "tier": 2,
-     "note": ""
+     "name": "unixn",
+     "mc": "unixn",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "Fitz",
-     "mc": "Fitz",
-     "tier": 2,
-     "note": ""
+     "name": "BryTheGuyy",
+     "mc": "BryTheGuyy",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
     },
     {
-     "name": "AntVenom",
-     "mc": "AntVenom",
-     "tier": 2,
-     "note": ""
+     "name": "WyLL_",
+     "mc": "WyLL_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Evbo_",
+     "mc": "Evbo_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "saparata",
+     "mc": "saparata",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Aramori",
+     "mc": "Aramori",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Blue Diamonds. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "ItzRealMe",
+     "mc": "ItzRealMe",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "ElDeathly",
+     "mc": "ElDeathly",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "leekleek",
+     "mc": "leekleek",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "McSolsy",
+     "mc": "McSolsy",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "RoyalPear_",
+     "mc": "RoyalPear_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Bormethius",
+     "mc": "Bormethius",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Yellow Spades. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "AiroKun",
+     "mc": "AiroKun",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Greninja",
+     "mc": "Greninja",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "ClownPierce",
+     "mc": "ClownPierce",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "_Brinkz",
+     "mc": "_Brinkz",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "SB737",
+     "mc": "SB737",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "ChuckkNasty",
+     "mc": "ChuckkNasty",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Red Jokers. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "sweatgod",
+     "mc": "sweatgod",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "LuigiToan",
+     "mc": "LuigiToan",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "JudeLow",
+     "mc": "JudeLow",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Moretingz",
+     "mc": "Moretingz",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "5uppps",
+     "mc": "5uppps",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Fymada",
+     "mc": "Fymada",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Green Clubs. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "InProper",
+     "mc": "InProper",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "TryH4rdd",
+     "mc": "TryH4rdd",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "Only_A_Squid",
+     "mc": "Only_A_Squid",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "sidefall",
+     "mc": "sidefall",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "kantje",
+     "mc": "kantje",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    },
+    {
+     "name": "ConixD",
+     "mc": "ConixD",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 7 team: Purple Aces. Wiki lists display names; in-game name not separately confirmed.",
+     "src": "https://moneysmp.wiki.gg/wiki/Money_SMP_Season_7"
+    }
+   ]
+  },
+  {
+   "id": "strength",
+   "name": "Strength SMP",
+   "icon": "netherite_sword",
+   "status": "partial",
+   "desc": "Kill-driven PvP SMP: +1 strength per player kill, -1 when killed by a player. (Not 'Unstable Strength'.)",
+   "sources": [
+    "https://grokipedia.com/page/Strength_SMP",
+    "https://grokipedia.com/page/Strength_SMP_season_4",
+    "https://modrinth.com/datapack/str"
+   ],
+   "botSupport": "Strength levels and weapon abilities are server-side. Bots fight at the chosen difficulty; the strength system is not driven by this mod. Details are from Grokipedia (secondary); the Fandom wiki could not be opened.",
+   "mechanics": [
+    {
+     "text": "Base rule: +1 strength per player kill, -1 when killed by a player. Strength raises attack damage.",
+     "src": "https://grokipedia.com/page/Strength_SMP",
+     "verified": true
+    },
+    {
+     "text": "Season 4 range is +1 to +5; a kill at +5 drops a strength bottle.",
+     "src": "https://grokipedia.com/page/Strength_SMP_season_4",
+     "verified": true
+    },
+    {
+     "text": "Season 4 weapon specialties: a passive at +2 and an ultimate at +5 (sword, axe, bow, shield, crossbow, trident, spear). The mace has no abilities and enchanted maces are banned. Per-weapon details on that page are lower confidence.",
+     "src": "https://grokipedia.com/page/Strength_SMP_season_4",
+     "verified": true
+    },
+    {
+     "text": "Sword passive: after a 3-hit combo attacks crit until a miss. Bow passive: every 3rd landed shot deals double damage. Shield ultimate: 15s invincibility.",
+     "src": "https://grokipedia.com/page/Strength_SMP_season_4",
+     "verified": false
+    }
+   ],
+   "kits": [],
+   "members": [
+    {
+     "name": "Blueper_",
+     "mc": "Blueper_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Dru",
+     "mc": "Dru",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "JayMyth",
+     "mc": "JayMyth",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Kloverized",
+     "mc": "Kloverized",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "MarioKart617",
+     "mc": "MarioKart617",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "ManePear",
+     "mc": "ManePear",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "NotEvoDev",
+     "mc": "NotEvoDev",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Nufuli",
+     "mc": "Nufuli",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "RKY",
+     "mc": "RKY",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Scrawsy",
+     "mc": "Scrawsy",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Twirps",
+     "mc": "Twirps",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "U_ltra",
+     "mc": "U_ltra",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Wheepy",
+     "mc": "Wheepy",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Xezz",
+     "mc": "Xezz",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 2 starting member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Evourai",
+     "mc": "Evourai",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Dol9hin",
+     "mc": "Dol9hin",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Jaden_MAN",
+     "mc": "Jaden_MAN",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "JudeLow",
+     "mc": "JudeLow",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Pheeabee",
+     "mc": "Pheeabee",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Shandrea",
+     "mc": "Shandrea",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Spongs",
+     "mc": "Spongs",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Swizu",
+     "mc": "Swizu",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "ParkerGameBrain",
+     "mc": "ParkerGameBrain",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Bitzel",
+     "mc": "Bitzel",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "DanyRPG",
+     "mc": "DanyRPG",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "DoomedCow",
+     "mc": "DoomedCow",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Saparata",
+     "mc": "Saparata",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "LettuceK",
+     "mc": "LettuceK",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Loppezz",
+     "mc": "Loppezz",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Mugm_",
+     "mc": "Mugm_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Nezoshoki",
+     "mc": "Nezoshoki",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Epaxialfx",
+     "mc": "Epaxialfx",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "ChuckkNasty",
+     "mc": "ChuckkNasty",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Jepexx",
+     "mc": "Jepexx",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Flankeee",
+     "mc": "Flankeee",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Tai",
+     "mc": "Tai",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "ItsN00B",
+     "mc": "ItsN00B",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "LeoExists_",
+     "mc": "LeoExists_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "SomethingBlue_",
+     "mc": "SomethingBlue_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "leekleek",
+     "mc": "leekleek",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Sharkilz_",
+     "mc": "Sharkilz_",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "SeoSibe",
+     "mc": "SeoSibe",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Arcn",
+     "mc": "Arcn",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Conexion",
+     "mc": "Conexion",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    },
+    {
+     "name": "Falconu",
+     "mc": "Falconu",
+     "tier": 3,
+     "status": "listed",
+     "note": "Season 4 member per Grokipedia (low-confidence secondary source; not stated to be in-game names).",
+     "src": "https://grokipedia.com/page/Strength_SMP"
+    }
+   ]
+  },
+  {
+   "id": "infuse",
+   "name": "Infuse SMP",
+   "icon": "enchanted_book",
+   "status": "partial",
+   "desc": "Effect-infusion SMP: players equip effects (Fire, Ocean, Thunder, Ender...) that grant powers.",
+   "sources": [
+    "https://www.youtube.com/watch?v=TYdwLxaRwrQ",
+    "https://www.curseforge.com/minecraft-bedrock/addons/infuse-revamp-addon",
+    "https://modrinth.com/plugin/infusesmp/version/1.5.0"
+   ],
+   "botSupport": "Effect abilities come from a plugin/datapack. Bots fight at the chosen difficulty without effects. The ORIGINAL SMP's exact rules were not retrievable: the mechanics below come from fan plugins/addons.",
+   "mechanics": [
+    {
+     "text": "Effect names across sources: Fire, Ocean, Invisibility, Strength, Haste, Thunder, Heart, Emerald, Feather, Frost, Regeneration, Speed, Ender.",
+     "src": "https://www.curseforge.com/minecraft-bedrock/addons/infuse-revamp-addon",
+     "verified": true
+    },
+    {
+     "text": "Bedrock addon: abilities activate by command macros, by crouching with a sword in slot 1 and an axe in slot 2, or with an Ability Activator item. This describes the addon, not necessarily the original SMP.",
+     "src": "https://www.curseforge.com/minecraft-bedrock/addons/infuse-revamp-addon",
+     "verified": false
+    },
+    {
+     "text": "Java fan plugin (Modrinth 'Infuse' 1.5.0): effects can drop on death; 'Thief' silences footsteps and lets you shapeshift into a player you kill; 'Spark' steals an effect on hit. NOT a verified feature of the creator SMP.",
+     "src": "https://modrinth.com/plugin/infusesmp/version/1.5.0",
+     "verified": false
+    }
+   ],
+   "kits": [],
+   "members": [
+    {
+     "name": "InfamousJJ",
+     "mc": "InfamousJJ",
+     "tier": 3,
+     "status": "unverified",
+     "note": "YouTube creator; credited with Infuse SMP via a CurseForge addon page. In-game name not stated.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "Doine4k",
+     "mc": "Doine4k",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Credited as an original creator (spelled 'Dione4K' on YouTube). In-game name not stated.",
+     "src": "https://www.curseforge.com/minecraft-bedrock/addons/infuse-revamp-addon"
+    },
+    {
+     "name": "FlameFragsMC",
+     "mc": "FlameFragsMC",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in InfamousJJ's March 2023 video. Not stated to be an in-game name.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "OnlyASquid",
+     "mc": "OnlyASquid",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in the same video.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "CopperDopper",
+     "mc": "CopperDopper",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in the same video.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "Lomedy",
+     "mc": "Lomedy",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in the same video.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "Wemmbu",
+     "mc": "Wemmbu",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in the same video.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
+    },
+    {
+     "name": "Reeon",
+     "mc": "Reeon",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Named in the same video.",
+     "src": "https://www.youtube.com/watch?v=TYdwLxaRwrQ"
     }
    ]
   },
@@ -228,15 +1424,615 @@
    "id": "my",
    "name": "My SMP",
    "icon": "grass_block",
-   "desc": "Your own friends. Add members below and rate them.",
+   "status": "custom",
+   "desc": "Your own friends. Add members and rate them. Nothing here is researched or verified.",
+   "sources": [],
+   "botSupport": "Your own list.",
+   "mechanics": [],
+   "kits": [],
    "members": [
     {
      "name": "mugm_",
      "mc": "mugm_",
      "tier": 4,
-     "note": "Rated Expert (you said they are really good)"
+     "status": "user",
+     "note": "Added by you earlier.",
+     "src": ""
     }
    ]
+  },
+  {
+   "id": "origins",
+   "name": "Origins SMP",
+   "icon": "phantom_membrane",
+   "status": "partial",
+   "desc": "Each player picks an Origins-mod species with perks and weaknesses. Founded Feb 2021.",
+   "sources": [
+    "https://fanlore.org/wiki/Origins_SMP",
+    "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP",
+    "https://www.sportskeeda.com/minecraft/minecraft-origin-smp-season-2-list-members-powers"
+   ],
+   "botSupport": "Origin powers are mod features; bots cannot use them. Fights are plain PvP at the chosen difficulty.",
+   "mechanics": [
+    {
+     "text": "Inspired by the Origins mod: origins give perks and weaknesses such as fire or water vulnerability.",
+     "src": "https://fanlore.org/wiki/Origins_SMP",
+     "verified": true
+    },
+    {
+     "text": "Phantom (Wilbur): invisibility and wall-phasing but low health and sun-burn. Elytrian (Philza): wings and self-launch, double kinetic damage, cannot wear iron/diamond/netherite armor.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP",
+     "verified": true
+    },
+    {
+     "text": "Enderian (Ranboo): infinite ender pearl teleports, longer reach, hurt by water. Blazeborn (Jack Manifold): fire/lava/poison immunity, double damage while on fire, hurt by water.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP",
+     "verified": true
+    },
+    {
+     "text": "Sportskeeda and TV Tropes disagree on some origin assignments (e.g. Technoblade), so origin lists are not reconciled.",
+     "src": "https://www.sportskeeda.com/minecraft/minecraft-origin-smp-season-2-list-members-powers",
+     "verified": false
+    }
+   ],
+   "kits": [],
+   "members": [
+    {
+     "name": "TommyInnit",
+     "mc": "TommyInnit",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Wilbur Soot",
+     "mc": "WilburSoot",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Philza",
+     "mc": "Ph1LzA",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Ranboo",
+     "mc": "Ranboo",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Tubbo",
+     "mc": "Tubbo_",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Nihachu",
+     "mc": "Nihachu",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Jack Manifold",
+     "mc": "JackManifoldTV",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Sneegsnag",
+     "mc": "Sneegsnag",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Smajor",
+     "mc": "Smajor1995",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Fundy",
+     "mc": "ItsFundy",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Jschlatt",
+     "mc": "jschlatt",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Technoblade",
+     "mc": "Technoblade",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Beautie",
+     "mc": "beautie_",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "James Marriott",
+     "mc": "JamesDoesMining",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Shubble",
+     "mc": "ShubbleYT",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Badlinu",
+     "mc": "Badlinu",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "CaptainSparklez",
+     "mc": "CaptainSparklez",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Aimsey",
+     "mc": "aimsey",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Bill",
+     "mc": "billzo_",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Ash Kabosu",
+     "mc": "AshKabosu",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    },
+    {
+     "name": "Bek",
+     "mc": "bekyamon",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes character page gives this in-game name.",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/OriginsSMP"
+    }
+   ]
+  },
+  {
+   "id": "newlife",
+   "name": "New Life SMP",
+   "icon": "experience_bottle",
+   "status": "partial",
+   "desc": "Modded SMP (Origins and Create): six lives, origin re-rolled after each death. Run by Scott Smajor.",
+   "sources": [
+    "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/NewLifeSMP",
+    "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+   ],
+   "botSupport": "Origin powers are mod features. Bots fight as plain PvP at the chosen difficulty.",
+   "mechanics": [
+    {
+     "text": "Players only have six lives. Each is assigned a random origin from a pool of over a hundred; it is re-rolled after each death.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/NewLifeSMP",
+     "verified": true
+    },
+    {
+     "text": "Each origin has its own benefits, drawbacks and quirks. Started May 27, 2023; TV Tropes says it is on semi-hiatus.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/NewLifeSMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
+   "members": [
+    {
+     "name": "fWhip",
+     "mc": "fWhip",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "GeminiTay",
+     "mc": "GeminiTay",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "GoodTimesWithScar",
+     "mc": "GoodTimeWithScar",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "InTheLittleWood",
+     "mc": "InTheLittleWood",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Joey Graceffa",
+     "mc": "JOEYGRACEFFA",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Katherine Elizabeth",
+     "mc": "katherineeliz",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "LDShadowLady",
+     "mc": "LDShadowLady",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "MythicalSausage",
+     "mc": "MythicalSausage",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "TheOrionSound",
+     "mc": "OrionSound",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "PearlescentMoon",
+     "mc": "PearlescentMoon",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Pixlriffs",
+     "mc": "Pixlriffs",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Scott Smajor",
+     "mc": "Smajor1995",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Seapeekay",
+     "mc": "Seapeekay",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Shubble",
+     "mc": "ShubbleYT",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "SmallishBeans",
+     "mc": "Smallishbeans",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "SolidarityGaming",
+     "mc": "SolidarityGaming",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Sparrow",
+     "mc": "Owenge_Juice",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "StacyPlays",
+     "mc": "StacyPlays",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    },
+    {
+     "name": "Strawburry17",
+     "mc": "GamerBurry",
+     "tier": 3,
+     "status": "sourced",
+     "note": "TV Tropes cast page gives this in-game name (not creator-confirmed).",
+     "src": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/NewLifeSMP"
+    }
+   ]
+  },
+  {
+   "id": "afterlife",
+   "name": "Afterlife SMP",
+   "icon": "ender_eye",
+   "status": "partial",
+   "desc": "Origins-mod SMP (Mar-Aug 2022, Scott Smajor): ten lives, random origin re-rolled after each death. Ended.",
+   "sources": [
+    "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/AfterlifeSMP"
+   ],
+   "botSupport": "Ended SMP; no verified usernames, so add members manually.",
+   "mechanics": [
+    {
+     "text": "Each player has ten lives and is randomly given one of thirty origins, re-rolled after each death.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/AfterlifeSMP",
+     "verified": true
+    },
+    {
+     "text": "Examples: Giants can't use bows/crossbows; Thornlings damage attackers; flight, invisibility and teleport origins exist.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/AfterlifeSMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
+   "members": []
+  },
+  {
+   "id": "dominion",
+   "name": "Dominion SMP",
+   "icon": "shield",
+   "status": "partial",
+   "desc": "Lightly modded lore-driven SMP built around Origins ('Vanilla Plus'). Started Feb 2022.",
+   "sources": [
+    "https://fanlore.org/wiki/Dominion_SMP"
+   ],
+   "botSupport": "Combat rules are not documented. Roster is names only; fix usernames manually.",
+   "mechanics": [
+    {
+     "text": "Each player gets a creature-based origin with extra skills and weaknesses.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP",
+     "verified": true
+    },
+    {
+     "text": "Other additions: hammers, excavators, waystone teleportation; Better End mod added in Season 2.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
+   "members": [
+    {
+     "name": "Legundo",
+     "mc": "Legundo",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "Fixxitt412",
+     "mc": "Fixxitt412",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "GradyTV",
+     "mc": "GradyTV",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "JamieJoan",
+     "mc": "JamieJoan",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "RNJoy",
+     "mc": "RNJoy",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "NotNotBrock",
+     "mc": "NotNotBrock",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "Nukeri",
+     "mc": "Nukeri",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "ShadowMech",
+     "mc": "ShadowMech",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "Sneve",
+     "mc": "Sneve",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "SwitchBackMongo",
+     "mc": "SwitchBackMongo",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "TaneeshaHogan",
+     "mc": "TaneeshaHogan",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "VikingPilot",
+     "mc": "VikingPilot",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "Kiply",
+     "mc": "Kiply",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "It_Ryan",
+     "mc": "It_Ryan",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    },
+    {
+     "name": "DaLilRed",
+     "mc": "DaLilRed",
+     "tier": 3,
+     "status": "unverified",
+     "note": "Fanlore member list; not stated to be an in-game name.",
+     "src": "https://fanlore.org/wiki/Dominion_SMP"
+    }
+   ]
+  },
+  {
+   "id": "lifesmp",
+   "name": "Life SMP series",
+   "icon": "red_dye",
+   "status": "partial",
+   "desc": "Grian's hardcore series (3rd/Last/Double/Limited/Secret Life). A limited life or heart count drives PvP.",
+   "sources": [
+    "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifeSMP",
+    "https://fanlore.org/wiki/Life_SMP"
+   ],
+   "botSupport": "No usernames were stated by sources, so add members manually. Lives/colour rules are server-side.",
+   "mechanics": [
+    {
+     "text": "Name colour shows lives left: green three, yellow two, red one. In 3rd Life only Reds may start PvP.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifeSMP",
+     "verified": true
+    },
+    {
+     "text": "Boogeyman (Last/Limited Life): a random non-Red player must kill someone by day's end or take a penalty.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifeSMP",
+     "verified": true
+    },
+    {
+     "text": "Double Life: soulmate pairs share a life counter and health bar. Limited Life: 24 hours of life, deaths cost an hour, kills add half an hour.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifeSMP",
+     "verified": true
+    },
+    {
+     "text": "Secret Life: 30 hearts, no natural regeneration, secret tasks earn hearts. Helmets are banned on the server.",
+     "src": "https://tvtropes.org/pmwiki/pmwiki.php/WebVideo/LifeSMP",
+     "verified": true
+    }
+   ],
+   "kits": [],
+   "members": []
   }
- ]
+ ],
+ "notes": "status: sourced = a source states this as the in-game name; listed = name appears in a roster but is not stated to be the in-game name; unverified = creator/channel name only; user = added by you."
 }

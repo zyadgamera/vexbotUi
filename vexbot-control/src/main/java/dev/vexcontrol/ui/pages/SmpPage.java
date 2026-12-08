@@ -1,177 +1,284 @@
 package dev.vexcontrol.ui.pages;
 
 import dev.vexcontrol.compat.Heads;
-import dev.vexcontrol.compat.Mc;
 import dev.vexcontrol.config.ConfigStore;
-import dev.vexcontrol.config.ConfigStore.ExtraMember;
-import dev.vexcontrol.config.ConfigStore.SmpProfile;
 import dev.vexcontrol.fight.FightRunner;
 import dev.vexcontrol.ui.*;
 import dev.vexcontrol.vex.Smps;
-import dev.vexcontrol.vex.Smps.Member;
-import dev.vexcontrol.vex.Smps.Smp;
-import dev.vexcontrol.vex.VexLink;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 
 import java.util.*;
 
-/** SMP Arena: pick an SMP, pick a member, pick where and how hard, start the fight. Plus saved rosters. */
+/**
+ * SMP profiles: searchable roster with add / edit / remove, skill ratings, verification badges,
+ * a quick fight setup, researched mechanics, and the kits each SMP is known for.
+ */
 public class SmpPage extends Page {
-    private static final String[] STYLES = {"default", "safe", "defensive", "balanced", "aggressive", "adaptive"};
-    private static boolean arena = true;
-    private static String newName = "", rosterProfile = "", rosterPlayer = "", rosterTeam = "", newProfile = "";
-    private final ListView members = new ListView(30), roster = new ListView(22);
-    private int c1, c2, c3;
+    private static String selSmp = "";
+    private static String selKey = "";
+    private static String tab = "fight";           // fight | info | kits
+    private static String query = "";
+    private static String inName = "", inMc = "", editing = null;
+    private static int infoScroll = 0;
+    private final ListView smpLv = new ListView(40), rosterLv = new ListView(32);
+    private List<Smps.Member> rows = List.of();
+    private Smps.Smp smp;
+    private int c1, c2, c3, bodyY, bodyH, rosterH;
+    private TextFieldWidget fName, fMc;
+    private final Map<String, List<String>> wrapCache = new HashMap<>();
 
-    /** Must match the layout in drawArena(): top + 62 + location rows + difficulty block. */
-    private int kitFieldY() {
-        int rows = (Smps.LOCATIONS.size() + 2) / 3;
-        return y + 26 + 62 + rows * 20 + 6 + 48 + 10;
+    @Override
+    protected void init() {
+        if (Smps.all().isEmpty()) return;
+        if (selSmp.isEmpty()) selSmp = ConfigStore.data.fightSmp.isEmpty() ? Smps.all().get(0).id() : ConfigStore.data.fightSmp;
+        smp = Smps.byId(selSmp);
+        selSmp = smp.id();
+        c1 = Math.max(128, Math.min(168, w * 20 / 100));
+        c2 = Math.max(250, w * 37 / 100);
+        c3 = w - c1 - c2 - 16;
+        bodyY = y + 30; bodyH = h - 30;
+        rosterH = bodyH - 100;
+        String q = query.toLowerCase(Locale.ROOT);
+        List<Smps.Member> all = Smps.members(smp);
+        rows = new ArrayList<>();
+        for (Smps.Member m : all)
+            if (q.isEmpty() || m.name().toLowerCase(Locale.ROOT).contains(q) || m.mc().toLowerCase(Locale.ROOT).contains(q)) rows.add(m);
+        if (selKey.isEmpty() || all.stream().noneMatch(m -> m.key().equals(selKey))) selKey = all.isEmpty() ? "" : all.get(0).key();
+        int x2 = x + c1 + 8;
+        field(x2 + 80, y + 4, c2 - 80, 20, "Search roster...", query, v -> { query = v; rosterLv.scroll = 0; host.rebuild(); });
+        int ay = bodyY + rosterH + 4;
+        int half = (c2 - 8) / 2;
+        fName = field(x2, ay + 14, half, 18, "Display name", inName, v -> inName = v);
+        fMc = field(x2 + half + 8, ay + 14, c2 - half - 8, 18, "Minecraft username", inMc, v -> inMc = v);
     }
 
-    private Smp smp() { return Smps.byId(ConfigStore.data.fightSmp); }
-    private Member member() {
-        List<Member> ms = Smps.members(smp());
-        for (Member m : ms) if (m.mc().equals(ConfigStore.data.fightMember)) return m;
-        return ms.isEmpty() ? null : ms.get(0);
-    }
+    private Smps.Member selected() { for (Smps.Member m : Smps.members(smp)) if (m.key().equals(selKey)) return m; return null; }
 
-    @Override protected void init() {
-        c1 = Math.max(130, w * 21 / 100); c2 = Math.max(190, w * 37 / 100); c3 = w - c1 - c2 - 12;
-        if (arena) {
-            field(x + c1 + 6 + 8, y + h - 26, c2 - 16 - 60, 18, "Add member (Minecraft username)", newName, v -> newName = v);
-            field(x + c1 + c2 + 12 + 10, kitFieldY(), c3 - 20 - 22, 18, "VexBot kit name (optional)", ConfigStore.data.fightKit, v -> { ConfigStore.data.fightKit = v; });
-        } else {
-            int dx = x + 200 + 8;
-            field(x + 8, y + h - 56, 130, 18, "New profile name", newProfile, v -> newProfile = v);
-            field(dx + 10, y + 34, 130, 18, "Player", rosterPlayer, v -> rosterPlayer = v);
-            field(dx + 146, y + 34, 110, 18, "Team", rosterTeam, v -> rosterTeam = v);
-        }
+    private static int[] badge(String status) {
+        return switch (status) {
+            case "sourced" -> new int[]{Theme.OK};
+            case "listed" -> new int[]{Theme.WARN};
+            case "user" -> new int[]{Theme.INFO};
+            default -> new int[]{0xFFFF9A5C};
+        };
     }
+    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Listed"; case "user" -> "Yours"; default -> "Unverified"; }; }
 
-    @Override protected void draw(DrawContext c, int mx, int my) {
+    @Override
+    protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
-        title(c, "SMP", arena ? "Fight a member of a popular SMP at their skill level" : "Save rosters and team assignments, apply them in one click");
-        ui.button(c, f, "Arena", Icons.item("diamond_sword"), x + w - 250, y, 120, 20, arena ? 2 : 0, () -> { arena = true; host.rebuild(); });
-        ui.button(c, f, "Rosters", Icons.item("writable_book"), x + w - 126, y, 120, 20, arena ? 0 : 2, () -> { arena = false; host.rebuild(); });
-        if (arena) drawArena(c, f); else drawRosters(c, f);
+        title(c, "SMP", "Profiles, rosters and what is verified about each");
+        if (smp == null) { Gfx.text(c, f, "SMP data failed to load.", x, y + 40, Theme.BAD); return; }
+        drawSmpList(c, f);
+        drawRoster(c, f);
+        drawRight(c, f);
     }
 
-    private void drawArena(DrawContext c, TextRenderer f) {
-        int top = y + 26, ph = h - 26, g = 6;
-        // ---- column 1: SMPs
-        int ay = top;
-        for (Smp s : Smps.all()) {
-            boolean sel = s.id().equals(ConfigStore.data.fightSmp), hov = ui.over(x, ay, c1, 46);
-            Gfx.rrB(c, x, ay, c1, 46, 6, sel ? Theme.ACCENT_DK : hov ? Theme.CARD2 : Theme.CARD, sel ? Theme.ACCENT : Theme.BORDER);
-            c.drawItem(Icons.item(s.icon()), x + 8, ay + 6);
-            Gfx.textS(c, f, s.name(), x + 30, ay + 6, Theme.TEXT);
-            Gfx.fit(c, f, Smps.members(s).size() + " members", x + 30, ay + 18, c1 - 36, Theme.MUTED);
-            Gfx.fit(c, f, s.desc(), x + 8, ay + 31, c1 - 14, Theme.MUTED);
-            ui.hit(x, ay, c1, 46, () -> { ConfigStore.data.fightSmp = s.id(); ConfigStore.data.fightMember = ""; members.scroll = 0; ConfigStore.save(); });
-            ay += 50;
-        }
-        // ---- column 2: members
-        int mx0 = x + c1 + g;
-        Gfx.rrB(c, mx0, top, c2, ph, 6, Theme.CARD, Theme.BORDER);
-        Smp smp = smp(); List<Member> ms = Smps.members(smp); Member cur = member();
-        Gfx.textS(c, f, smp.name() + " members", mx0 + 10, top + 8, Theme.TEXT);
-        members.render(ui, c, mx0 + 6, top + 24, c2 - 12, ph - 56, ms.size(), cur == null ? -1 : ms.indexOf(cur), (cc, i, rx, ry, rw, rh, s, hv) -> {
-            Member m = ms.get(i); int t = Smps.tier(smp, m);
-            Heads.draw(cc, f, m.mc(), rx + 5, ry + 3, 22);
-            Gfx.textS(cc, f, m.name(), rx + 34, ry + 4, Theme.TEXT);
-            for (int k = 0; k < 5; k++) Gfx.rr(cc, rx + 34 + k * 8, ry + 17, 6, 6, 2, k < t ? Theme.ACCENT_HI : Theme.BORDER);
-            Gfx.text(cc, f, Smps.TIER_NAMES[t], rx + 78, ry + 16, Theme.MUTED);
-            ui.button(cc, f, "-", null, rx + rw - 40, ry + 6, 16, 16, 0, () -> Smps.setTier(smp, m, t - 1));
-            ui.button(cc, f, "+", null, rx + rw - 22, ry + 6, 16, 16, 0, () -> Smps.setTier(smp, m, t + 1));
-        }, i -> { ConfigStore.data.fightMember = ms.get(i).mc(); ConfigStore.save(); });
-        ui.button(c, f, "Add", Icons.item("player_head"), mx0 + c2 - 54, top + ph - 26, 48, 18, 0, () -> {
-            if (!newName.matches("[A-Za-z0-9_]{3,16}")) { Mc.chat("That is not a valid Minecraft username."); return; }
-            ExtraMember em = new ExtraMember(); em.name = newName; em.mc = newName; em.tier = 3;
-            ConfigStore.data.extraMembers.computeIfAbsent(smp.id(), k -> new ArrayList<>()).add(em); ConfigStore.save(); newName = ""; host.rebuild();
+    // ------------------------------------------------------------------ column 1
+    private void drawSmpList(DrawContext c, TextRenderer f) {
+        List<Smps.Smp> all = Smps.all();
+        smpLv.render(ui, c, x, bodyY, c1, bodyH, all.size(), all.indexOf(smp), (cc, i, rx, ry, rw, rh, sel, hov) -> {
+            Smps.Smp s = all.get(i);
+            cc.drawItem(Icons.item(s.icon()), rx + 6, ry + (rh - 16) / 2);
+            Gfx.fit(cc, f, s.name(), rx + 28, ry + 7, rw - 32, Theme.TEXT);
+            String sub = Smps.members(s).size() + " members";
+            Gfx.fit(cc, f, sub, rx + 28, ry + 19, rw - 32, Theme.MUTED);
+        }, i -> {
+            selSmp = all.get(i).id(); ConfigStore.data.fightSmp = selSmp; ConfigStore.save();
+            selKey = ""; query = ""; editing = null; inName = ""; inMc = ""; infoScroll = 0; rosterLv.scroll = 0;
+            host.rebuild();
         });
-        Gfx.fit(c, f, "Ratings are estimates - use - / + to match how good you think they are.", mx0 + 10, top + ph - 40, c2 - 20, Theme.MUTED);
-        // ---- column 3: fight setup
-        int fx = mx0 + c2 + g;
-        Gfx.rrB(c, fx, top, c3, ph, 6, Theme.CARD, Theme.BORDER);
-        if (cur == null) { Gfx.text(c, f, "Pick a member.", fx + 12, top + 12, Theme.MUTED); return; }
-        int tier = Smps.tier(smp, cur);
-        Heads.draw(c, f, cur.mc(), fx + 10, top + 8, 32);
-        Gfx.textS(c, f, cur.name(), fx + 50, top + 10, Theme.TEXT);
-        Gfx.fit(c, f, Smps.TIER_NAMES[tier] + " level", fx + 50, top + 22, c3 - 60, Theme.ACCENT_HI);
-        if (!cur.note().isEmpty()) Gfx.fit(c, f, cur.note(), fx + 50, top + 33, c3 - 60, Theme.MUTED);
-        Gfx.text(c, f, "Location", fx + 10, top + 50, Theme.MUTED);
-        int cols = 3, lw = (c3 - 20) / cols, ly = top + 62;
-        for (int i = 0; i < Smps.LOCATIONS.size(); i++) {
-            Smps.Location l = Smps.LOCATIONS.get(i);
-            ui.button(c, f, l.label(), Icons.item(l.icon()), fx + 10 + (i % cols) * lw, ly + (i / cols) * 20, lw - 3, 18, l.id().equals(ConfigStore.data.fightLocation) ? 2 : 0, () -> { ConfigStore.data.fightLocation = l.id(); ConfigStore.save(); });
-        }
-        int dy = ly + ((Smps.LOCATIONS.size() + cols - 1) / cols) * 20 + 6;
-        Gfx.text(c, f, "Difficulty", fx + 10, dy, Theme.MUTED);
-        int dw = (c3 - 20) / 4;
-        for (int i = 0; i < 4; i++) { String d = Smps.DIFFS[i]; ui.button(c, f, d, null, fx + 10 + i * dw, dy + 11, dw - 3, 18, d.equals(ConfigStore.data.fightDifficulty) ? 2 : 0, () -> { ConfigStore.data.fightDifficulty = d; ConfigStore.save(); }); }
-        int rt = Smps.resolveTier(tier, ConfigStore.data.fightDifficulty);
-        Gfx.fit(c, f, ConfigStore.data.fightDifficulty + " = bot plays at " + Smps.TIER_NAMES[rt] + " level (VexBot '" + Smps.preset(rt) + "')", fx + 10, dy + 33, c3 - 20, Theme.OK);
-        int ky = dy + 48;   // kit field is created at y+28+178 in init(); keep the layout in sync
-        Gfx.text(c, f, "Kit (optional)", fx + 10, ky, Theme.MUTED);
-        ui.button(c, f, "v", null, fx + c3 - 32, ky + 10, 18, 18, 0, () -> {
-            List<String> k = new ArrayList<>(); for (String n : ConfigStore.data.kits.keySet()) k.add(n.replace(' ', '_'));
-            if (k.isEmpty()) return; int i = k.indexOf(ConfigStore.data.fightKit); ConfigStore.data.fightKit = k.get((i + 1) % k.size()); ConfigStore.save(); host.rebuild();
-        });
-        int sy = ky + 34;
-        ui.button(c, f, "Play style: " + ConfigStore.data.fightStyle, Icons.item("compass"), fx + 10, sy, c3 - 20, 18, 0, () -> {
-            int i = Arrays.asList(STYLES).indexOf(ConfigStore.data.fightStyle); ConfigStore.data.fightStyle = STYLES[(i + 1) % STYLES.length]; ConfigStore.save();
-        });
-        int bw = (c3 - 26) * 70 / 100;
-        ui.button(c, f, "Start Fight", Icons.item("diamond_sword"), fx + 10, sy + 24, bw, 24, 1, () -> {
-            FightRunner.start(cur.mc(), Smps.location(ConfigStore.data.fightLocation), Smps.preset(rt), ConfigStore.data.fightKit, ConfigStore.data.fightStyle);
-        });
-        ui.button(c, f, "Stop", Icons.item("barrier"), fx + 14 + bw, sy + 24, c3 - 24 - bw, 24, 0, FightRunner::stop);
-        Gfx.fit(c, f, FightRunner.status, fx + 10, sy + 54, c3 - 20, FightRunner.busy() ? Theme.WARN : Theme.MUTED);
     }
 
-    private void drawRosters(DrawContext c, TextRenderer f) {
-        int top = y + 26, ph = h - 26;
-        Gfx.rrB(c, x, top, 200, ph, 6, Theme.CARD, Theme.BORDER);
-        Gfx.textS(c, f, "Profiles", x + 10, top + 8, Theme.TEXT);
-        int py = top + 24;
-        for (String n : ConfigStore.data.smp.keySet()) {
-            if (py + 22 > top + ph - 70) break;
-            boolean sel = n.equals(ConfigStore.data.activeSmp);
-            ui.button(c, f, n, Icons.item("book"), x + 8, py, 184, 20, sel ? 2 : 0, () -> { ConfigStore.data.activeSmp = n; ConfigStore.save(); });
-            py += 22;
+    // ------------------------------------------------------------------ column 2
+    private void drawRoster(DrawContext c, TextRenderer f) {
+        int x2 = x + c1 + 8;
+        Gfx.textS(c, f, smp.name(), x2, y + 9, Theme.TEXT);
+        rosterLv.render(ui, c, x2, bodyY, c2, rosterH, rows.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> drawMemberRow(cc, f, rows.get(i), rx, ry, rw, rh), i -> {
+            selKey = rows.get(i).key(); host.rebuild();
+        });
+        if (rows.isEmpty()) Gfx.fit(c, f, smp.members().isEmpty() && Smps.members(smp).isEmpty() ? "No verified usernames for this SMP. Add members below." : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
+        // highlight selected row
+        for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH)); i++)
+            if (rows.get(i).key().equals(selKey)) {
+                int ry = bodyY + (i - rosterLv.scroll) * rosterLv.rowH;
+                Gfx.outline(c, x2, ry, c2 - 10, rosterLv.rowH - 2, Theme.ACCENT);
+            }
+        // add / edit form
+        int ay = bodyY + rosterH + 4;
+        Gfx.textS(c, f, editing != null ? "Edit member" : "Add member", x2, ay + 2, Theme.TEXT);
+        int by = ay + 36, bw = (c2 - 12) / 3;
+        if (editing != null) {
+            ui.button(c, f, "Save", null, x2, by, bw, 20, 1, this::saveEdit);
+            ui.button(c, f, "Cancel", null, x2 + bw + 6, by, bw, 20, 0, () -> { editing = null; inName = ""; inMc = ""; host.rebuild(); });
+        } else {
+            ui.button(c, f, "Add", null, x2, by, bw, 20, 1, this::addMember);
+            ui.button(c, f, "Restore defaults", null, x2 + bw + 6, by, bw * 2, 20, 0, () -> { Smps.restoreDefaults(smp); host.rebuild(); });
         }
-        ui.button(c, f, "Create", Icons.item("writable_book"), x + 144, y + h - 56, 50, 18, 1, () -> {
-            if (newProfile.isBlank()) return; SmpProfile p = new SmpProfile(); p.name = newProfile.trim(); ConfigStore.data.smp.put(p.name, p); ConfigStore.data.activeSmp = p.name; ConfigStore.save(); newProfile = ""; host.rebuild();
-        });
-        ui.button(c, f, "Delete profile", Icons.item("barrier"), x + 8, y + h - 30, 184, 20, 0, () -> { ConfigStore.data.smp.remove(ConfigStore.data.activeSmp); ConfigStore.data.activeSmp = ""; ConfigStore.save(); host.rebuild(); });
-        int dx = x + 206, dw = w - 206;
-        Gfx.rrB(c, dx, top, dw, ph, 6, Theme.CARD, Theme.BORDER);
-        SmpProfile cur = ConfigStore.data.smp.get(ConfigStore.data.activeSmp);
-        if (cur == null) { Gfx.fit(c, f, "Create or select a profile.", dx + 12, top + 12, dw - 24, Theme.MUTED); return; }
-        Gfx.textS(c, f, cur.name + " roster", dx + 10, top + 8, Theme.TEXT);
-        ui.button(c, f, "Add / assign", Icons.item("player_head"), dx + 262, top + 8, 96, 18, 1, () -> {
-            if (rosterPlayer.isBlank()) return; if (!cur.roster.contains(rosterPlayer)) cur.roster.add(rosterPlayer);
-            if (!rosterTeam.isBlank()) { cur.teamOf.put(rosterPlayer, rosterTeam); ConfigStore.data.knownTeams.add(rosterTeam); }
-            ConfigStore.save(); host.rebuild();
-        });
-        ui.button(c, f, "Import online", Icons.item("compass"), dx + 362, top + 8, 100, 18, 0, () -> { for (String s : Mc.onlinePlayerNames()) if (!cur.roster.contains(s)) cur.roster.add(s); ConfigStore.save(); });
-        ui.button(c, f, "Apply profile", Icons.item("lime_dye"), dx + 10, top + ph - 28, 130, 20, 1, () -> {
-            List<String> cmds = new ArrayList<>(); for (String t : new LinkedHashSet<>(cur.teamOf.values())) cmds.add("vexbot team create " + t);
-            cur.teamOf.forEach((pl, t) -> cmds.add("vexbot team " + t + " members add " + pl)); VexLink.queue(cmds);
-        });
-        roster.render(ui, c, dx + 8, top + 56, dw - 16, ph - 90, cur.roster.size(), -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
-            String p = cur.roster.get(i);
-            Heads.draw(cc, f, p, rx + 4, ry + 2, 16);
-            Gfx.textS(cc, f, p, rx + 26, ry + 6, Theme.TEXT);
-            Gfx.fit(cc, f, cur.teamOf.getOrDefault(p, "(no team)"), rx + 160, ry + 6, rw - 230, Theme.MUTED);
-            ui.button(cc, f, "x", null, rx + rw - 22, ry + 2, 18, rh - 4, 0, () -> { cur.roster.remove(p); cur.teamOf.remove(p); ConfigStore.save(); });
-        }, i -> {});
     }
 
-    @Override public boolean scrolled(double a) {
-        if (arena) return members.wheel(a, Smps.members(smp()).size(), h - 26 - 56);
-        return roster.wheel(a, 99, h - 26 - 90);
+    private void drawMemberRow(DrawContext c, TextRenderer f, Smps.Member m, int rx, int ry, int rw, int rh) {
+        Heads.draw(c, f, m.mc(), rx + 5, ry + 5, 20);
+        String nm = m.name().equals(m.mc()) ? m.name() : m.name() + "  (" + m.mc() + ")";
+        Gfx.fit(c, f, nm, rx + 31, ry + 5, rw - 31 - 100, Theme.TEXT);
+        for (int i = 0; i < 5; i++) Gfx.rr(c, rx + 31 + i * 8, ry + 18, 6, 6, 2, i < m.tier() ? Theme.ACCENT_HI : Theme.CARD2);
+        int col = badge(m.status())[0];
+        Gfx.dot(c, rx + 76, ry + 19, 5, col);
+        Gfx.fit(c, f, badgeText(m.status()), rx + 84, ry + 17, 70, col);
+        int bx = rx + rw - 18;
+        small(c, f, "x", bx, ry + 5, 14, () -> { Smps.remove(smp, m); host.rebuild(); }, Theme.BAD);
+        small(c, f, "e", bx - 17, ry + 5, 14, () -> { editing = m.key(); selKey = m.key(); inName = m.name(); inMc = m.mc(); host.rebuild(); }, Theme.TEXT);
+        small(c, f, "+", bx - 34, ry + 5, 14, () -> { Smps.setTier(smp, m, m.tier() + 1); host.rebuild(); }, Theme.TEXT);
+        small(c, f, "-", bx - 51, ry + 5, 14, () -> { Smps.setTier(smp, m, m.tier() - 1); host.rebuild(); }, Theme.TEXT);
+    }
+
+    private void small(DrawContext c, TextRenderer f, String label, int bx, int by, int s, Runnable r, int col) {
+        boolean on = ui.over(bx, by, s, s + 2);
+        Gfx.rrB(c, bx, by, s, s + 2, 4, on ? 0xFF3A3A4D : Theme.CARD2, Theme.BORDER);
+        Gfx.center(c, f, label, bx + s / 2, by + 5, col, false);
+        ui.hit(bx, by, s, s + 2, r);
+    }
+
+    private void addMember() {
+        String name = inName.trim(), mc = inMc.trim().isEmpty() ? name : inMc.trim();
+        if (name.isEmpty()) { Toasts.push("Enter a display name.", Toasts.WARN); return; }
+        if (!Smps.validName(mc)) { Toasts.push("Usernames are 3-16 letters, digits or _ . Fix the username.", Toasts.WARN); return; }
+        Smps.add(smp, name, mc);
+        inName = ""; inMc = ""; host.rebuild();
+        Toasts.push("Added " + name, Toasts.OK);
+    }
+
+    private void saveEdit() {
+        Smps.Member m = selected();
+        if (m == null) { editing = null; host.rebuild(); return; }
+        String name = inName.trim().isEmpty() ? m.name() : inName.trim(), mc = inMc.trim().isEmpty() ? m.mc() : inMc.trim();
+        if (!Smps.validName(mc)) { Toasts.push("Usernames are 3-16 letters, digits or _ .", Toasts.WARN); return; }
+        Smps.edit(smp, m, name, mc, m.note());
+        editing = null; inName = ""; inMc = ""; host.rebuild();
+        Toasts.push("Saved " + name, Toasts.OK);
+    }
+
+    // ------------------------------------------------------------------ column 3
+    private void drawRight(DrawContext c, TextRenderer f) {
+        int x3 = x + c1 + c2 + 16;
+        int tw = (c3 - 8) / 3;
+        String[] ids = {"fight", "info", "kits"}, labels = {"Fight", "Info", "Kits"};
+        for (int i = 0; i < 3; i++) {
+            int idx = i;
+            ui.button(c, f, labels[i], null, x3 + i * (tw + 4), y + 2, tw, 22, tab.equals(ids[i]) ? 2 : 0, () -> { tab = ids[idx]; infoScroll = 0; host.rebuild(); });
+        }
+        Gfx.rrB(c, x3, bodyY, c3, bodyH, 6, Theme.PANEL, Theme.BORDER);
+        switch (tab) {
+            case "info" -> drawInfo(c, f, x3 + 10, bodyY + 8, c3 - 20, bodyH - 16);
+            case "kits" -> drawKits(c, f, x3 + 10, bodyY + 8, c3 - 20);
+            default -> drawFight(c, f, x3 + 10, bodyY + 8, c3 - 20);
+        }
+    }
+
+    private void drawFight(DrawContext c, TextRenderer f, int fx, int fy, int fw) {
+        Smps.Member m = selected();
+        if (m == null) { Gfx.text(c, f, "Select a member to fight.", fx, fy, Theme.MUTED); return; }
+        Heads.draw(c, f, m.mc(), fx, fy, 32);
+        Gfx.textS(c, f, m.name(), fx + 40, fy + 2, Theme.TEXT);
+        Gfx.fit(c, f, "Skill: " + Smps.TIER_NAMES[m.tier()] + " (" + m.tier() + "/5)", fx + 40, fy + 14, fw - 40, Theme.MUTED);
+        int col = badge(m.status())[0];
+        Gfx.dot(c, fx + 40, fy + 27, 5, col);
+        Gfx.fit(c, f, "Username: " + m.mc() + " - " + badgeText(m.status()), fx + 48, fy + 25, fw - 48, col);
+        int y2 = fy + 44;
+        if (!m.hasUsername()) { Gfx.fit(c, f, "Set a valid username (Edit) before fighting.", fx, y2, fw, Theme.BAD); y2 += 12; }
+        else if (!m.status().equals("sourced") && !m.status().equals("user")) { Gfx.fit(c, f, "Username unconfirmed: the bot may get a wrong skin.", fx, y2, fw, Theme.WARN); y2 += 12; }
+        y2 += 4;
+        Gfx.text(c, f, "Difficulty", fx, y2, Theme.MUTED);
+        int bw = (fw - 3 * 4) / 4;
+        for (int i = 0; i < Smps.DIFFS.length; i++) {
+            String d = Smps.DIFFS[i];
+            ui.button(c, f, d, null, fx + i * (bw + 4), y2 + 11, bw, 20, ConfigStore.data.fightDifficulty.equals(d) ? 2 : 0, () -> { ConfigStore.data.fightDifficulty = d; ConfigStore.save(); });
+        }
+        int tier = Smps.resolveTier(m.tier(), ConfigStore.data.fightDifficulty);
+        Gfx.fit(c, f, "Bot skill: " + Smps.TIER_NAMES[tier] + "  (preset " + Smps.preset(tier) + ")", fx, y2 + 35, fw, Theme.TEXT);
+        y2 += 52;
+        Gfx.text(c, f, "Kit (VexBot kit name, optional)", fx, y2, Theme.MUTED);
+        List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
+        String kit = ConfigStore.data.fightKit;
+        ui.button(c, f, kit.isBlank() ? "No kit" : kit, null, fx, y2 + 11, fw - 54, 20, 0, () -> {
+            if (kits.isEmpty()) { Toasts.push("No saved kits yet. Build one in Equipment.", Toasts.INFO); return; }
+            int i = kits.indexOf(ConfigStore.data.fightKit);
+            ConfigStore.data.fightKit = i + 1 >= kits.size() ? "" : kits.get(i + 1); ConfigStore.save();
+        });
+        ui.button(c, f, "Clear", null, fx + fw - 50, y2 + 11, 50, 20, 0, () -> { ConfigStore.data.fightKit = ""; ConfigStore.save(); });
+        y2 += 38;
+        Gfx.text(c, f, "Arena", fx, y2, Theme.MUTED);
+        Gfx.fit(c, f, ArenaPage.arenaSummary(), fx, y2 + 11, fw - 74, Theme.TEXT);
+        ui.button(c, f, "Change", null, fx + fw - 70, y2 + 6, 70, 20, 0, () -> host.openTab("Arena"));
+        y2 += 32;
+        boolean busy = FightRunner.busy();
+        ui.button(c, f, busy ? "Setting up..." : "Fight " + m.name(), null, fx, y2, fw - 74, 24, 1, () -> {
+            if (busy) return;
+            FightRunner.start(ArenaPage.planFor(List.of(m), "1v1 Duel", true));
+        });
+        ui.button(c, f, "Stop", null, fx + fw - 70, y2, 70, 24, 0, FightRunner::stop);
+        Gfx.fit(c, f, FightRunner.status, fx, y2 + 30, fw, Theme.MUTED);
+    }
+
+    private List<String> lines(String text, int width) {
+        String k = width + "|" + text;
+        return wrapCache.computeIfAbsent(k, kk -> Gfx.wrap(host.font(), text, width));
+    }
+
+    private void drawInfo(DrawContext c, TextRenderer f, int ix, int iy, int iw, int ih) {
+        List<String[]> out = new ArrayList<>();   // {text, colorName}
+        for (String l : lines(smp.desc(), iw)) out.add(new String[]{l, "t"});
+        out.add(new String[]{"", "t"});
+        out.add(new String[]{"With VexBot bots:", "h"});
+        for (String l : lines(smp.botSupport(), iw)) out.add(new String[]{l, "m"});
+        out.add(new String[]{"", "t"});
+        out.add(new String[]{"Mechanics (sources opened during research):", "h"});
+        if (smp.mechanics().isEmpty()) out.add(new String[]{"None recorded.", "m"});
+        for (Smps.Mechanic m : smp.mechanics()) {
+            List<String> ls = lines((m.verified() ? "[OK] " : "[?] ") + m.text(), iw);
+            for (int i = 0; i < ls.size(); i++) out.add(new String[]{ls.get(i), m.verified() ? "t" : "w"});
+            out.add(new String[]{"", "t"});
+        }
+        out.add(new String[]{"Sources:", "h"});
+        for (String s : smp.sources()) out.add(new String[]{f.trimToWidth(s, iw), "m"});
+        out.add(new String[]{"", "t"});
+        out.add(new String[]{"[OK] = a source states it   [?] = unverified", "m"});
+        int vis = ih / 11;
+        infoScroll = Math.max(0, Math.min(infoScroll, Math.max(0, out.size() - vis)));
+        for (int i = 0; i < vis && i + infoScroll < out.size(); i++) {
+            String[] l = out.get(i + infoScroll);
+            int col = switch (l[1]) { case "h" -> Theme.ACCENT_HI; case "m" -> Theme.MUTED; case "w" -> Theme.WARN; default -> Theme.TEXT; };
+            c.drawText(f, l[0], ix, iy + i * 11, col, false);
+        }
+        if (out.size() > vis) Gfx.fit(c, f, "scroll for more", ix + iw - 70, iy + ih - 10, 70, Theme.MUTED);
+    }
+
+    private void drawKits(DrawContext c, TextRenderer f, int kx, int ky, int kw) {
+        Gfx.text(c, f, "Kits known for " + smp.name(), kx, ky, Theme.TEXT);
+        if (smp.kits().isEmpty()) {
+            int yy = ky + 16;
+            for (String l : lines("No verified kit for this SMP. Nothing is invented here: build your own in the Equipment page and pick it as the fight kit.", kw)) { Gfx.text(c, f, l, kx, yy, Theme.MUTED); yy += 11; }
+            return;
+        }
+        int yy = ky + 16;
+        for (Smps.KitRef k : smp.kits()) {
+            Gfx.rrB(c, kx, yy, kw, 40, 5, Theme.CARD, Theme.BORDER);
+            Gfx.textS(c, f, k.name(), kx + 8, yy + 5, Theme.TEXT);
+            Gfx.fit(c, f, k.note(), kx + 8, yy + 17, kw - 100, k.verified() ? Theme.MUTED : Theme.WARN);
+            String draftName = smp.name().replace(" SMP", "").replace(" ", "") + "_" + k.name().replace(" ", "");
+            ui.button(c, f, "Draft", null, kx + kw - 86, yy + 5, 38, 18, 0, () -> { KitPage.startDraft(draftName); ConfigStore.data.fightKit = draftName; ConfigStore.save(); host.openTab("Equipment"); Toasts.push("Draft '" + draftName + "' started. Fill it in and save it.", Toasts.INFO); });
+            ui.button(c, f, "Use", null, kx + kw - 44, yy + 5, 38, 18, 0, () -> { ConfigStore.data.fightKit = draftName; ConfigStore.save(); Toasts.push("Fight kit set to " + draftName + (ConfigStore.data.kits.containsKey(draftName) ? "" : " (not saved yet)"), Toasts.INFO); });
+            yy += 46;
+        }
+        for (String l : lines("Kit names come from the wiki. Contents were not retrievable, so drafts start empty.", kw)) { Gfx.text(c, f, l, kx, yy + 2, Theme.MUTED); yy += 11; }
+    }
+
+    @Override
+    public boolean scrolled(double amount) {
+        if (ui.mx > x + c1 + c2 + 16) { infoScroll = Math.max(0, infoScroll - (int) Math.signum(amount) * 3); return true; }
+        if (ui.mx < x + c1 + 8) return smpLv.wheel(amount, Smps.all().size(), bodyH);
+        return rosterLv.wheel(amount, rows.size(), rosterH);
     }
 }

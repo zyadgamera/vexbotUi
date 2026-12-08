@@ -64,8 +64,21 @@ public final class VexLink {
     public static void pump() { for (int i = 0; i < 2 && !QUEUE.isEmpty(); i++) runRaw(QUEUE.poll()); }
     public static int queued() { return QUEUE.size(); }
 
+    /**
+     * Commands this mod must never send: anything that summons or alters an Ender Dragon, and summoning
+     * End crystals while in the End (placing them on the exit portal is what restarts a dragon fight).
+     */
+    public static boolean blocked(String cmd) {
+        String c = cmd.toLowerCase(java.util.Locale.ROOT);
+        if (c.contains("ender_dragon") || c.contains("enderdragon")) {
+            if (c.contains("summon") || c.contains("data ") || c.contains("spawn_egg") || c.contains("give ") || c.contains("setblock")) return true;
+        }
+        return c.contains("summon") && c.contains("end_crystal") && "end".equals(Mc.currentDimension());
+    }
+
     public static boolean runRaw(String cmd) {
         if (cmd.startsWith("/")) cmd = cmd.substring(1);
+        if (blocked(cmd)) { dev.vexcontrol.ui.Toasts.push("Blocked: this mod never spawns the Ender Dragon.", dev.vexcontrol.ui.Toasts.BAD); return false; }
         if (!Mc.sendCommand(cmd)) { Mc.chat("Not connected to a world."); return false; }
         RECENT.addFirst(cmd);
         while (RECENT.size() > 8) RECENT.removeLast();
