@@ -33,7 +33,7 @@ public class ControlScreen extends Screen {
     static {
         TABS.put("Home", new Tab("compass", HomePage::new));
         TABS.put("Bots", new Tab("armor_stand", BotsPage::new));
-        TABS.put("Teams", new Tab("white_banner", () -> new OpsPage("teams", "Teams", "Create teams, manage members and alliances")));
+        TABS.put("Teams", new Tab("white_banner", TeamsPage::new));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
         TABS.put("Arena", new Tab("iron_sword", ArenaPage::new));
         TABS.put("Behaviour", new Tab("redstone", () -> new OpsPage("behaviour", "Behaviour", "Difficulty, play style and team orders")));

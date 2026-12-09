@@ -81,6 +81,7 @@ public final class VexLink {
         if (blocked(cmd)) { dev.vexcontrol.ui.Toasts.push("Blocked: this mod never spawns the Ender Dragon.", dev.vexcontrol.ui.Toasts.BAD); return false; }
         if (!Mc.sendCommand(cmd)) { Mc.chat("Not connected to a world."); return false; }
         RECENT.addFirst(cmd);
+        dev.vexcontrol.vex.Activity.add(dev.vexcontrol.vex.Activity.kindOf(cmd), "/" + cmd);
         while (RECENT.size() > 8) RECENT.removeLast();
         return true;
     }

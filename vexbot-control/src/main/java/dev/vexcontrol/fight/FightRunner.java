@@ -39,6 +39,7 @@ public final class FightRunner {
     public static List<String> spawned() { return SPAWNED; }
 
     public static void start(Plan p) {
+        dev.vexcontrol.vex.Activity.add("arena", "Fight started");
         if (busy()) { status = "A battle is already being set up."; return; }
         String me = Mc.selfName();
         if (me.isEmpty()) { status = "Join a world first."; return; }

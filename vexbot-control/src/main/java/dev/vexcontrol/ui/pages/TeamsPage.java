@@ -1,0 +1,193 @@
+package dev.vexcontrol.ui.pages;
+
+import dev.vexcontrol.config.ConfigStore;
+import dev.vexcontrol.ui.*;
+import dev.vexcontrol.vex.Activity;
+import dev.vexcontrol.vex.VexLink;
+import dev.vexcontrol.vex.VexState;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+
+import java.util.*;
+
+/**
+ * Team management on top of the real /vexbot team commands. VexBot only reports member COUNTS, so member lists are
+ * requested with "Show members" (the answer appears in chat). Colour and icon are local decoration. The behaviour
+ * section stores what you want per team; "Apply" sends only the values you set.
+ */
+public class TeamsPage extends Page {
+    private static final int[] COLORS = {0x8A4DFF, 0xFF4D6A, 0x4D8AFF, 0x35C46B, 0xFF9A3D, 0xE05CC8, 0xF0E050, 0xDDDDDD};
+    private static final String[] ICONS = {"white_banner", "red_banner", "blue_banner", "green_banner", "yellow_banner", "purple_banner", "black_banner", "shield", "iron_sword", "bow"};
+    private static final String[] STYLES = {"", "default", "safe", "defensive", "balanced", "aggressive", "adaptive"};
+    private static final String[] LEVELS = {"", "easy", "medium", "hard", "expert", "perfect"};
+    private static final String[] TRI = {"", "on", "off"};
+
+    private final ListView teams = new ListView(28);
+    private String sel = "", newName = "", follow = "", spawnName = "", presetName = "", spawnAmt = "4";
+    private boolean confirmDelete;
+    private int presetIdx;
+    private int c1, c2, c3;
+
+    @Override public int minHeight() { return 420; }
+
+    @Override protected void init() {
+        VexState.refreshIfStale();
+        c1 = Math.max(150, w * 26 / 100); c2 = Math.max(190, w * 33 / 100); c3 = w - c1 - c2 - 12;
+        if (sel.isEmpty() || !teamNames().contains(sel)) sel = teamNames().isEmpty() ? "" : teamNames().get(0);
+        field(x, y + h - 52, c1 - 6, 18, "New team name", newName, v -> newName = v);
+        int x2 = x + c1 + 6, x3 = x2 + c2 + 6;
+        field(x2 + 8, y + 176, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
+        field(x2 + c2 - 8 - 56, y + 176, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
+        field(x3 + 8, y + 160, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
+    }
+
+    private List<String> teamNames() {
+        LinkedHashSet<String> s = new LinkedHashSet<>(VexState.teams.keySet());
+        return new ArrayList<>(s);
+    }
+    private ConfigStore.TeamCfg cfg() { return sel.isEmpty() ? new ConfigStore.TeamCfg() : ConfigStore.data.teamCfg.computeIfAbsent(sel, k -> new ConfigStore.TeamCfg()); }
+    private static String next(String[] arr, String cur) { int i = Arrays.asList(arr).indexOf(cur); return arr[(i + 1) % arr.length]; }
+    private void cmd(String c) { VexLink.runUi(c); VexState.refresh(); }
+
+    @Override protected void draw(DrawContext c, int mx, int my) {
+        TextRenderer f = host.font();
+        title(c, "Teams", "Create teams, manage members, set team behaviour");
+        List<String> names = teamNames();
+        int top = y + 28, bh = h - 28;
+        // ---------------- left: team list
+        Gfx.card(c, f, x, top, c1, bh, "Teams (" + names.size() + ")", null);
+        ui.button(c, f, "Refresh", null, x + c1 - 62, top + 6, 56, 14, 0, VexState::refresh);
+        teams.rowH = 28;
+        teams.render(ui, c, x + 6, top + 26, c1 - 12, bh - 26 - 62, names.size(), names.indexOf(sel), (cc, i, rx, ry, rw, rh, s, hv) -> {
+            String n = names.get(i); ConfigStore.TeamCfg tc = ConfigStore.data.teamCfg.get(n);
+            cc.drawItem(Icons.item(tc == null ? "white_banner" : tc.icon), rx + 4, ry + 4);
+            Gfx.rr(cc, rx + 24, ry + 5, 3, rh - 10, 1, 0xFF000000 | (tc == null ? Theme.ACCENT & 0xFFFFFF : tc.color));
+            Gfx.textS(cc, f, n, rx + 32, ry + 3, Theme.TEXT);
+            Gfx.fit(cc, f, VexState.teams.getOrDefault(n, ""), rx + 32, ry + 14, rw - 36, Theme.MUTED);
+        }, i -> { sel = names.get(i); confirmDelete = false; host.rebuild(); });
+        if (names.isEmpty()) Gfx.fit(c, f, "No teams. Create one below.", x + 12, top + 34, c1 - 20, Theme.MUTED);
+        int by = top + bh - 52 + 0;
+        ui.button(c, f, "Create team", Icons.item("white_banner"), x + 0, top + bh - 30, (c1 - 6) / 2 + 12, 22, 1, () -> {
+            String n = newName.trim();
+            if (!n.matches("[A-Za-z0-9_]{1,16}")) { Toasts.push("Team names: 1-16 letters, digits or _ .", Toasts.WARN); return; }
+            cmd("vexbot team create " + n); sel = n; newName = ""; host.rebuild();
+        });
+        ui.button(c, f, confirmDelete ? "Really delete?" : "Delete", Icons.item("barrier"), x + (c1 - 6) / 2 + 16, top + bh - 30, c1 - 6 - ((c1 - 6) / 2 + 16) + 6, 22, 0, () -> {
+            if (sel.isEmpty()) return;
+            if (!confirmDelete) { confirmDelete = true; Toasts.push("Click again to delete team " + sel, Toasts.WARN); return; }
+            cmd("vexbot team delete " + sel + " confirm"); Activity.add("teams", "Deleted team " + sel); confirmDelete = false; sel = "";
+        });
+        // ---------------- middle: members
+        int x2 = x + c1 + 6;
+        Gfx.card(c, f, x2, top, c2, bh, sel.isEmpty() ? "Members" : "Members - " + sel, VexState.teams.getOrDefault(sel, null));
+        if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x2 + 10, top + 34, c2 - 20, Theme.MUTED); }
+        else {
+            List<String> chosen = BotSelection.current();
+            int bw = c2 - 16, yy = top + 32;
+            Gfx.fit(c, f, "Selected bots: " + chosen.size() + (chosen.isEmpty() ? "  (pick them on the Bots tab)" : ""), x2 + 8, yy, bw, Theme.MUTED); yy += 14;
+            ui.button(c, f, "Add selected bots", Icons.item("armor_stand"), x2 + 8, yy, bw, 20, 1, () -> {
+                if (chosen.isEmpty()) { Toasts.push("Select bots on the Bots tab first.", Toasts.WARN); return; }
+                cmd("vexbot team " + sel + " members add " + String.join(" ", chosen));
+            }); yy += 24;
+            ui.button(c, f, "Remove selected bots", null, x2 + 8, yy, bw, 20, 0, () -> {
+                if (chosen.isEmpty()) { Toasts.push("Select bots on the Bots tab first.", Toasts.WARN); return; }
+                cmd("vexbot team " + sel + " members remove " + String.join(" ", chosen));
+            }); yy += 24;
+            int hw = (bw - 4) / 2;
+            ui.button(c, f, "Add all bots", null, x2 + 8, yy, hw, 20, 0, () -> cmd("vexbot team " + sel + " members addall"));
+            ui.button(c, f, "Clear members", null, x2 + 12 + hw, yy, hw, 20, 0, () -> cmd("vexbot team " + sel + " members clear")); yy += 24;
+            ui.button(c, f, "Show members (in chat)", null, x2 + 8, yy, bw, 20, 0, () -> VexLink.runUi("vexbot team " + sel + " members list")); yy += 26;
+            Gfx.text(c, f, "Spawn into team", x2 + 8, yy, Theme.MUTED);
+            // fields sit at y+176 (init); buttons below them
+            int sy = y + 198;
+            ui.button(c, f, "Spawn bot", null, x2 + 8, sy, hw, 20, 0, () -> cmd("vexbot team " + sel + " spawn" + (spawnName.isBlank() ? "" : " " + spawnName.trim())));
+            ui.button(c, f, "Mass spawn", null, x2 + 12 + hw, sy, hw, 20, 0, () -> {
+                String a = spawnAmt.trim();
+                if (!a.matches("\\d{1,3}") || Integer.parseInt(a) < 1) { Toasts.push("Amount must be a number.", Toasts.WARN); return; }
+                cmd("vexbot team " + sel + " massspawn " + a);
+            });
+            // look: colour + icon (local)
+            ConfigStore.TeamCfg tc = cfg();
+            int ly = sy + 32;
+            Gfx.text(c, f, "Look (local only)", x2 + 8, ly, Theme.MUTED); ly += 12;
+            for (int i = 0; i < COLORS.length; i++) {
+                int col = COLORS[i], sx = x2 + 8 + i * 22;
+                Gfx.rrB(c, sx, ly, 18, 16, 4, 0xFF000000 | col, tc.color == col ? 0xFFFFFFFF : Theme.BORDER);
+                ui.hit(sx, ly, 18, 16, () -> { tc.color = col; ConfigStore.save(); });
+            }
+            ly += 22;
+            c.drawItem(Icons.item(tc.icon), x2 + 10, ly);
+            ui.button(c, f, "Change icon", null, x2 + 34, ly - 2, bw - 26, 20, 0, () -> { tc.icon = next(ICONS, tc.icon); ConfigStore.save(); });
+        }
+        // ---------------- right: behaviour
+        int x3 = x2 + c2 + 6;
+        Gfx.card(c, f, x3, top, c3, bh, "Team behaviour", "Only values you set are sent");
+        if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x3 + 10, top + 34, c3 - 20, Theme.MUTED); return; }
+        ConfigStore.TeamCfg tc = cfg();
+        int bw = c3 - 16, yy = top + 32, hw = (bw - 4) / 2;
+        ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "not set" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "not set" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Protect boss: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
+        ui.button(c, f, "Follow boss: " + lbl(tc.followboss), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.followboss = next(TRI, tc.followboss); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Formation keep: " + lbl(tc.maintainformation), null, x3 + 8, yy, hw, 18, 0, () -> { tc.maintainformation = next(TRI, tc.maintainformation); ConfigStore.save(); });
+        ui.button(c, f, "Retreat low: " + lbl(tc.retreatwhenlow), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.retreatwhenlow = next(TRI, tc.retreatwhenlow); ConfigStore.save(); }); yy += 22;
+        List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
+        ui.button(c, f, "Kit: " + (tc.kit.isEmpty() ? "none" : tc.kit), null, x3 + 8, yy, bw, 18, 0, () -> {
+            if (kits.isEmpty()) { Toasts.push("No saved kits. Build one in Equipment.", Toasts.INFO); return; }
+            int i = kits.indexOf(tc.kit); tc.kit = i + 1 >= kits.size() ? "" : kits.get(i + 1); ConfigStore.save();
+        }); yy += 22;
+        Gfx.text(c, f, "Follow player (below)", x3 + 8, yy - 2 + 0, Theme.MUTED);
+        // follow field is at y+160; buttons under it
+        int fy = y + 182;
+        ui.button(c, f, "Follow", null, x3 + 8, fy, hw, 18, 1, () -> {
+            if (follow.isBlank()) { Toasts.push("Type a player name to follow.", Toasts.WARN); return; }
+            String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.Mc.selfName() : follow.trim();
+            cmd("vexbot team " + sel + " follow " + p);
+        });
+        ui.button(c, f, "Stop follow", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop")); fy += 22;
+        ui.button(c, f, "Hide team", null, x3 + 8, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide"));
+        ui.button(c, f, "Unhide", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide stop")); fy += 22;
+        ui.button(c, f, "Random gear", null, x3 + 8, fy, bw, 18, 0, () -> cmd("vexbot team " + sel + " gear")); fy += 26;
+        ui.button(c, f, "Apply behaviour to team", Icons.item("redstone"), x3 + 8, fy, bw, 22, 1, () -> apply(tc)); fy += 26;
+        // presets
+        List<String> pn = new ArrayList<>(ConfigStore.data.teamPresets.keySet());
+        int pw = (bw - 4) / 2;
+        ui.button(c, f, "Save as preset", null, x3 + 8, fy, pw, 18, 0, () -> {
+            String n = sel + " preset " + (ConfigStore.data.teamPresets.size() + 1);
+            ConfigStore.data.teamPresets.put(n, copy(tc)); ConfigStore.save(); Toasts.push("Saved \"" + n + "\"", Toasts.OK);
+        });
+        ui.button(c, f, pn.isEmpty() ? "Load preset" : "Load: " + pn.get(presetIdx % pn.size()), null, x3 + 12 + pw, fy, pw, 18, 0, () -> {
+            if (pn.isEmpty()) { Toasts.push("No presets saved yet.", Toasts.INFO); return; }
+            String n = pn.get(presetIdx % pn.size()); presetIdx++;
+            ConfigStore.data.teamCfg.put(sel, copy(ConfigStore.data.teamPresets.get(n))); ConfigStore.save(); Toasts.push("Loaded \"" + n + "\" into " + sel, Toasts.OK);
+        });
+    }
+
+    private static String lbl(String v) { return v.isEmpty() ? "-" : v; }
+    private static ConfigStore.TeamCfg copy(ConfigStore.TeamCfg s) {
+        ConfigStore.TeamCfg t = new ConfigStore.TeamCfg();
+        t.color = s.color; t.icon = s.icon; t.playstyle = s.playstyle; t.level = s.level; t.protectboss = s.protectboss; t.followboss = s.followboss;
+        t.maintainformation = s.maintainformation; t.retreatwhenlow = s.retreatwhenlow; t.formation = s.formation; t.kit = s.kit; return t;
+    }
+
+    /** Sends only what is set, spread over ticks so a long list never bursts. */
+    private void apply(ConfigStore.TeamCfg t) {
+        List<String> out = new ArrayList<>();
+        String p = "vexbot team " + sel + " ";
+        if (!t.playstyle.isEmpty()) out.add(p + "playstyle " + t.playstyle);
+        if (!t.level.isEmpty()) out.add("vexbot teamdifficulty " + sel + " preset " + t.level);
+        if (!t.protectboss.isEmpty()) out.add(p + "settings protectboss " + t.protectboss);
+        if (!t.followboss.isEmpty()) out.add(p + "settings followboss " + t.followboss);
+        if (!t.maintainformation.isEmpty()) out.add(p + "settings maintainformation " + t.maintainformation);
+        if (!t.retreatwhenlow.isEmpty()) out.add(p + "settings retreatwhenlow " + t.retreatwhenlow);
+        if (!t.kit.isEmpty()) out.add(p + "kit " + t.kit);
+        if (out.isEmpty()) { Toasts.push("Nothing set. Choose at least one behaviour value.", Toasts.WARN); return; }
+        for (String c : out) { Activity.add("teams", "/" + c); }
+        VexLink.queue(out);
+        Toasts.push("Applying " + out.size() + " setting(s) to " + sel, Toasts.OK);
+        dev.vexcontrol.ui.ControlScreen.afterCommand();
+    }
+
+    @Override public boolean scrolled(double a) { return teams.wheel(a, teamNames().size(), 100); }
+}

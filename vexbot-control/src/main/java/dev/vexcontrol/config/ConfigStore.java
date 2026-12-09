@@ -41,6 +41,10 @@ public final class ConfigStore {
         public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
         public String lastTab = "Home";
         public boolean showUnverified = false;
+        public List<QA> quickActions = null;                                  // null = defaults
+        public Map<String, List<QA>> qaLayouts = new LinkedHashMap<>();
+        public Map<String, TeamCfg> teamCfg = new LinkedHashMap<>();
+        public Map<String, TeamCfg> teamPresets = new LinkedHashMap<>();
         public List<CustomSmp> customSmps = new ArrayList<>();
 
         // ---- arena
@@ -61,6 +65,13 @@ public final class ConfigStore {
         public boolean playerFights = true;
     }
     public static class ExtraMember { public String name = "", mc = ""; public int tier = 2; public boolean disabled = false; }
+    /** A Quick Action: either a catalog operation with filled arguments (kind "op") or a jump to a tab (kind "nav"). */
+    public static class QA { public String label = "", icon = "paper", kind = "op", ref = ""; public Map<String, String> args = new HashMap<>(); }
+    /** Per-team behaviour kept by this window. "" = not set (nothing is sent for it). Colour/icon are local decoration only. */
+    public static class TeamCfg {
+        public int color = 0x8A4DFF; public String icon = "white_banner";
+        public String playstyle = "", level = "", protectboss = "", followboss = "", maintainformation = "", retreatwhenlow = "", formation = "", kit = "";
+    }
     public static class CustomSmp { public String id = "c:" + Long.toString(System.nanoTime(), 36), name = ""; }
     /** Edit or removal of a built-in roster entry. removed=true hides it; non-empty fields override. */
     public static class MemberEdit { public boolean removed = false, verified = false, disabled = false; public String name = "", mc = "", note = ""; }
@@ -107,6 +118,9 @@ public final class ConfigStore {
         if (data.caves == null) data.caves = new ArrayList<>();
         if (data.memberEdit == null) data.memberEdit = new HashMap<>();
         if (data.customSmps == null) data.customSmps = new ArrayList<>();
+        if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();
+        if (data.teamCfg == null) data.teamCfg = new LinkedHashMap<>();
+        if (data.teamPresets == null) data.teamPresets = new LinkedHashMap<>();
         if (data.extraMembers == null) data.extraMembers = new HashMap<>();
         data.minimized = false;   // a fresh launch never starts minimized
         dev.vexcontrol.ui.Theme.setAccent(data.accent);

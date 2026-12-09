@@ -7,6 +7,8 @@ import dev.vexcontrol.keys.KeybindManager;
 import dev.vexcontrol.compat.Mc;
 import dev.vexcontrol.ui.*;
 import dev.vexcontrol.vex.Catalog;
+import dev.vexcontrol.vex.Activity;
+import dev.vexcontrol.vex.QuickActions;
 import dev.vexcontrol.vex.Operation;
 import dev.vexcontrol.vex.VexLink;
 import dev.vexcontrol.vex.VexState;
@@ -20,11 +22,26 @@ import java.util.Map;
 /** Dashboard like the concept art: overview, quick actions, teams, bots, keybinds, SMP, settings, activity. */
 public class HomePage extends Page {
     private final ListView bots = new ListView(28);
-    @Override protected void init() {}
+    private int mode;                       // 0 dashboard, 1 quick-action editor, 2 activity
+    private QuickEditorPage qe;
+    private ActivityPage ap;
+    private final ListView qaList = new ListView(22);
+    private int qx0, qy0, qw0, qh0;
+    private void openMode(int m) {
+        if (m == 1) qe = new QuickEditorPage(() -> { mode = 0; host.rebuild(); });
+        if (m == 2) ap = new ActivityPage(() -> { mode = 0; host.rebuild(); });
+        mode = m; host.rebuild();
+    }
+    @Override protected void init() {
+        if (mode == 1 && qe != null) { qe.layout(host, ui, x, y, w, h); qe.initPage(); }
+        if (mode == 2 && ap != null) { ap.layout(host, ui, x, y, w, h); ap.initPage(); }
+    }
     @Override public int minHeight() { return 360; }
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
+        if (mode == 1 && qe != null) { qe.renderPage(c, mx, my); return; }
+        if (mode == 2 && ap != null) { ap.renderPage(c, mx, my); return; }
         int gap = 6, r1 = Math.max(112, h * 27 / 100), r2 = Math.max(120, h * 40 / 100), r3 = Math.max(104, h - r1 - r2 - gap * 2);
         int y2 = y + r1 + gap, y3 = y2 + r2 + gap;
         // ---- row 1
@@ -43,11 +60,16 @@ public class HomePage extends Page {
         Gfx.fit(c, f, "Teams: " + VexState.teams.size(), x + ow * 2 / 3 + 20, sy, ow / 3 - 24, Theme.TEXT);
         int qx = x + ow + gap;
         Gfx.card(c, f, qx, y, qw, r1, "Quick Actions", null);
-        int bh = Math.max(16, Math.min(22, (r1 - 34) / 4)), by = y + 26;
-        ui.button(c, f, "Spawn Bots", Icons.item("zombie_spawn_egg"), qx + 8, by, qw - 16, bh, 1, () -> VexLink.runUi("vexbot spawn")); by += bh + 2;
-        ui.button(c, f, "Remove All Bots", Icons.item("barrier"), qx + 8, by, qw - 16, bh, 0, () -> VexLink.runUi("vexbot kill")); by += bh + 2;
-        ui.button(c, f, "Open Teams", Icons.item("white_banner"), qx + 8, by, qw - 16, bh, 0, () -> host.openTab("Teams")); by += bh + 2;
-        ui.button(c, f, "Open Settings", Icons.item("repeater"), qx + 8, by, qw - 16, bh, 0, () -> host.openTab("Settings"));
+        ui.button(c, f, "Edit", Icons.item("writable_book"), qx + qw - 58, y + 6, 50, 14, 0, () -> openMode(1));
+        List<ConfigStore.QA> qas = QuickActions.list();
+        qx0 = qx; qy0 = y; qw0 = qw; qh0 = r1;
+        qaList.rowH = 22;
+        qaList.render(ui, c, qx + 8, y + 26, qw - 16, r1 - 32, qas.size(), -1, (cc, i, rx, ry, rw, rh, sl, hv) -> {
+            ConfigStore.QA q = qas.get(i);
+            cc.drawItem(QuickActions.icon(q), rx + 4, ry + (rh - 16) / 2);
+            Gfx.fit(cc, f, q.label.isBlank() ? "(no label)" : q.label, rx + 26, ry + (rh - 8) / 2, rw - 30, hv ? 0xFFFFFFFF : Theme.TEXT);
+        }, i -> QuickActions.run(qas.get(i), host));
+        if (qas.isEmpty()) Gfx.fit(c, f, "No actions. Press Edit to add some.", qx + 12, y + 32, qw - 20, Theme.MUTED);
         int tx = qx + qw + gap;
         Gfx.card(c, f, tx, y, tw, r1, "Active Teams", null);
         ui.button(c, f, "View All", null, tx + tw - 64, y + 6, 56, 14, 0, () -> host.openTab("Teams"));
@@ -104,11 +126,17 @@ public class HomePage extends Page {
         ui.button(c, f, "Extensions", Icons.item("piston"), x3 + 8, y3 + 54, w3 - 16, 18, 0, () -> host.openTab("Extensions"));
         ui.button(c, f, "Kit Editor", Icons.item("chest"), x3 + 8, y3 + 76, w3 - 16, 18, 0, () -> host.openTab("Equipment"));
         int x4 = x3 + w3 + gap;
-        Gfx.card(c, f, x4, y3, w - (x4 - x), r3, "Recent Activity", "Commands sent by this mod");
+        Gfx.card(c, f, x4, y3, w - (x4 - x), r3, "Recent Activity", "Commands, bots, teams, errors");
+        ui.button(c, f, "More", null, x4 + w - (x4 - x) - 50, y3 + 7, 42, 14, 0, () -> openMode(2));
         int ay = y3 + 34;
-        for (String s : VexLink.RECENT) { if (ay + 10 > y3 + r3) break; Gfx.dot(c, x4 + 12, ay + 2, 5, Theme.ACCENT); Gfx.fit(c, f, "/" + s, x4 + 22, ay, w - (x4 - x) - 30, Theme.MUTED); ay += 11; }
-        if (VexLink.RECENT.isEmpty()) Gfx.fit(c, f, "Nothing yet.", x4 + 12, ay, 100, Theme.MUTED);
+        for (Activity.Entry e : Activity.view("all", "")) { if (ay + 10 > y3 + r3) break; Gfx.dot(c, x4 + 12, ay + 2, 5, e.kind().equals("error") ? Theme.BAD : e.kind().equals("warn") ? Theme.WARN : Theme.ACCENT); Gfx.fit(c, f, e.text(), x4 + 22, ay, w - (x4 - x) - 30, Theme.MUTED); ay += 11; }
+        if (Activity.size() == 0) Gfx.fit(c, f, "Nothing yet.", x4 + 12, ay, 100, Theme.MUTED);
     }
 
-    @Override public boolean scrolled(double a) { return bots.wheel(a, VexState.bots.size(), 100); }
+    @Override public boolean scrolled(double a) {
+        if (mode == 1 && qe != null) return qe.scrolled(a);
+        if (mode == 2 && ap != null) return ap.scrolled(a);
+        if (ui.mx >= qx0 && ui.mx < qx0 + qw0 && ui.my >= qy0 && ui.my < qy0 + qh0) return qaList.wheel(a, QuickActions.list().size(), qh0 - 32);
+        return bots.wheel(a, VexState.bots.size(), 100);
+    }
 }

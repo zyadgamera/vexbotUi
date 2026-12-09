@@ -178,6 +178,7 @@ public final class Smps {
         ConfigStore.ExtraMember x = new ConfigStore.ExtraMember();
         x.name = name.trim(); x.mc = mc.isBlank() ? name.trim() : mc.trim(); x.tier = 3;
         ConfigStore.data.extraMembers.computeIfAbsent(smp.id(), k -> new ArrayList<>()).add(x);
+        Activity.add("config", "Added " + x.name + " (" + x.mc + ") to " + smp.name());
         ConfigStore.save();
     }
 

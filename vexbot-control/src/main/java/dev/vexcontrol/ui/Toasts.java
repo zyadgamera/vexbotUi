@@ -17,6 +17,7 @@ public final class Toasts {
     public static void push(String text, int kind) {
         if (text == null || text.isBlank()) return;
         if (text.length() > 90) text = text.substring(0, 87) + "...";
+        if (kind == BAD) dev.vexcontrol.vex.Activity.add("error", text); else if (kind == WARN) dev.vexcontrol.vex.Activity.add("warn", text);
         LIST.add(new T(text, kind, System.currentTimeMillis()));
         while (LIST.size() > 4) LIST.remove(0);
     }
