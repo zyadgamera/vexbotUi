@@ -18,7 +18,7 @@ import java.util.*;
  */
 public final class Smps {
     /** status: sourced | listed | unverified | user. key identifies built-in entries across edits. */
-    public record Member(String key, String name, String mc, int tier, String note, String status, String src, ConfigStore.ExtraMember extra) {
+    public record Member(String key, String name, String mc, int tier, String note, String status, String src, ConfigStore.ExtraMember extra, boolean disabled) {
         public boolean builtin() { return extra == null; }
         public boolean hasUsername() { return mc != null && mc.matches("[A-Za-z0-9_]{3,16}"); }
     }
@@ -45,7 +45,7 @@ public final class Smps {
                 for (JsonElement me : o.getAsJsonArray("members")) {
                     JsonObject m = me.getAsJsonObject();
                     String mc = m.get("mc").getAsString();
-                    ms.add(new Member(mc, m.get("name").getAsString(), mc, m.get("tier").getAsInt(), str(m, "note"), str(m, "status"), str(m, "src"), null));
+                    ms.add(new Member(mc, m.get("name").getAsString(), mc, m.get("tier").getAsInt(), str(m, "note"), str(m, "status"), str(m, "src"), null, false));
                 }
                 List<String> src = new ArrayList<>();
                 for (JsonElement s : o.getAsJsonArray("sources")) src.add(s.getAsString());
@@ -61,8 +61,88 @@ public final class Smps {
 
     private static String str(JsonObject o, String k) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : ""; }
 
-    public static List<Smp> all() { return SMPS; }
-    public static Smp byId(String id) { return SMPS.stream().filter(s -> s.id().equals(id)).findFirst().orElse(SMPS.isEmpty() ? null : SMPS.get(0)); }
+    /** Built-in SMPs followed by SMPs the user created (kept separate: ids start with "c:"). */
+    public static List<Smp> all() {
+        List<ConfigStore.CustomSmp> cs = ConfigStore.data.customSmps;
+        if (cs.isEmpty()) return SMPS;
+        if (merged == null || mergedFor != cs.size() + SMPS.size() * 1000) {
+            merged = new ArrayList<>(SMPS);
+            for (ConfigStore.CustomSmp c : cs)
+                merged.add(new Smp(c.id, c.name, "writable_book", "Your own SMP. Everything here was added by you.", "user", "Same as any SMP: bots fight the members you add.", List.of(), List.of(), List.of(), List.of()));
+            mergedFor = cs.size() + SMPS.size() * 1000;
+        }
+        return merged;
+    }
+    private static List<Smp> merged; private static int mergedFor = -1;
+    public static void invalidate() { merged = null; mergedFor = -1; }
+    public static Smp byId(String id) { return all().stream().filter(s -> s.id().equals(id)).findFirst().orElse(all().isEmpty() ? null : all().get(0)); }
+
+    public static Smp createCustom(String name) {
+        ConfigStore.CustomSmp c = new ConfigStore.CustomSmp(); c.name = name.trim();
+        ConfigStore.data.customSmps.add(c); invalidate(); ConfigStore.save();
+        return byId(c.id);
+    }
+    public static void deleteCustom(Smp smp) {
+        ConfigStore.data.customSmps.removeIf(c -> c.id.equals(smp.id()));
+        ConfigStore.data.extraMembers.remove(smp.id()); invalidate(); ConfigStore.save();
+    }
+
+    private static boolean shown(String status) { return ConfigStore.data.showUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user"); }
+
+    /** Built-in members hidden because no source states their in-game name. */
+    public static int hiddenCount(Smp smp) {
+        if (ConfigStore.data.showUnverified) return 0;
+        int n = 0;
+        for (Member b : smp.base()) {
+            ConfigStore.MemberEdit ed = ConfigStore.data.memberEdit.get(smp.id() + "/" + b.key());
+            if (ed != null && ed.removed) continue;
+            if (!shown(b.status()) && (ed == null || !ed.verified) && (ed == null || ed.mc.isBlank() || ed.mc.equals(b.mc()))) n++;
+        }
+        return n;
+    }
+
+    public static void setVerified(Smp smp, Member m, boolean v) {
+        if (m.extra() != null) return;
+        ConfigStore.data.memberEdit.computeIfAbsent(editKey(smp, m), k -> new ConfigStore.MemberEdit()).verified = v;
+        ConfigStore.save();
+    }
+    public static void setDisabled(Smp smp, Member m, boolean v) {
+        if (m.extra() != null) m.extra().disabled = v;
+        else ConfigStore.data.memberEdit.computeIfAbsent(editKey(smp, m), k -> new ConfigStore.MemberEdit()).disabled = v;
+        ConfigStore.save();
+    }
+
+    /** User-made changes for one SMP as JSON (added members, corrected usernames, verified marks). */
+    public static String exportJson(Smp smp) {
+        JsonObject o = new JsonObject();
+        o.addProperty("smp", smp.id());
+        JsonArray add = new JsonArray();
+        for (ConfigStore.ExtraMember x : ConfigStore.data.extraMembers.getOrDefault(smp.id(), List.of())) {
+            JsonObject j = new JsonObject(); j.addProperty("name", x.name); j.addProperty("mc", x.mc); j.addProperty("tier", x.tier); add.add(j);
+        }
+        o.add("members", add);
+        return new Gson().toJson(o);
+    }
+    /** Adds members from exported JSON; invalid usernames are skipped. Returns the number added, or -1 if unreadable. */
+    public static int importJson(Smp smp, String text) {
+        try {
+            JsonObject o = new Gson().fromJson(text, JsonObject.class);
+            int n = 0;
+            for (JsonElement e : o.getAsJsonArray("members")) {
+                JsonObject j = e.getAsJsonObject();
+                String name = j.get("name").getAsString(), mc = j.get("mc").getAsString();
+                if (!validName(mc) || name.isBlank()) continue;
+                boolean dup = ConfigStore.data.extraMembers.getOrDefault(smp.id(), List.of()).stream().anyMatch(x -> x.mc.equalsIgnoreCase(mc));
+                if (dup) continue;
+                add(smp, name, mc);
+                List<ConfigStore.ExtraMember> l = ConfigStore.data.extraMembers.get(smp.id());
+                if (j.has("tier")) l.get(l.size() - 1).tier = Math.max(1, Math.min(5, j.get("tier").getAsInt()));
+                n++;
+            }
+            ConfigStore.save();
+            return n;
+        } catch (Exception ex) { return -1; }
+    }
 
     private static String editKey(Smp smp, Member m) { return smp.id() + "/" + m.key(); }
 
@@ -72,14 +152,15 @@ public final class Smps {
         for (Member b : smp.base()) {
             ConfigStore.MemberEdit ed = ConfigStore.data.memberEdit.get(smp.id() + "/" + b.key());
             int t = ConfigStore.data.tierOverride.getOrDefault(smp.id() + "/" + b.key(), b.tier());
-            if (ed == null) { out.add(t == b.tier() ? b : new Member(b.key(), b.name(), b.mc(), t, b.note(), b.status(), b.src(), null)); continue; }
+            if (ed == null) { if (shown(b.status())) out.add(t == b.tier() ? b : new Member(b.key(), b.name(), b.mc(), t, b.note(), b.status(), b.src(), null, false)); continue; }
             if (ed.removed) continue;
             String mc = ed.mc.isBlank() ? b.mc() : ed.mc;
-            out.add(new Member(b.key(), ed.name.isBlank() ? b.name() : ed.name, mc, t, ed.note.isBlank() ? b.note() : ed.note,
-                mc.equals(b.mc()) ? b.status() : "user", b.src(), null));
+            String st = ed.verified ? "manual" : mc.equals(b.mc()) ? b.status() : "user";
+            if (!shown(st)) continue;
+            out.add(new Member(b.key(), ed.name.isBlank() ? b.name() : ed.name, mc, t, ed.note.isBlank() ? b.note() : ed.note, st, b.src(), null, ed.disabled));
         }
         for (ConfigStore.ExtraMember x : ConfigStore.data.extraMembers.getOrDefault(smp.id(), List.of()))
-            out.add(new Member("x:" + x.name + "/" + x.mc, x.name, x.mc.isBlank() ? x.name : x.mc, x.tier, "Added by you.", "user", "", x));
+            out.add(new Member("x:" + x.name + "/" + x.mc, x.name, x.mc.isBlank() ? x.name : x.mc, x.tier, "Added by you.", "user", "", x, x.disabled));
         return out;
     }
 
@@ -115,11 +196,10 @@ public final class Smps {
         ConfigStore.save();
     }
 
-    /** Brings back removed or edited built-in entries and clears rating overrides for this SMP. */
+    /** Brings back built-in entries you removed. Username corrections, verified marks and ratings you made are kept. */
     public static void restoreDefaults(Smp smp) {
         String p = smp.id() + "/";
-        ConfigStore.data.memberEdit.keySet().removeIf(k -> k.startsWith(p));
-        ConfigStore.data.tierOverride.keySet().removeIf(k -> k.startsWith(p));
+        for (var e : ConfigStore.data.memberEdit.entrySet()) if (e.getKey().startsWith(p)) e.getValue().removed = false;
         ConfigStore.save();
     }
 

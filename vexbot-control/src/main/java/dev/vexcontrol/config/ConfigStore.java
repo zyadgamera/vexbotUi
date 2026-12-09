@@ -40,6 +40,8 @@ public final class ConfigStore {
         public int cornerRadius = 8;               // 0 = square
         public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
         public String lastTab = "Home";
+        public boolean showUnverified = false;
+        public List<CustomSmp> customSmps = new ArrayList<>();
 
         // ---- arena
         public List<Place> places = new ArrayList<>();
@@ -58,9 +60,10 @@ public final class ConfigStore {
         public int battleBotsA = 1, battleBotsB = 1;
         public boolean playerFights = true;
     }
-    public static class ExtraMember { public String name = "", mc = ""; public int tier = 2; }
+    public static class ExtraMember { public String name = "", mc = ""; public int tier = 2; public boolean disabled = false; }
+    public static class CustomSmp { public String id = "c:" + Long.toString(System.nanoTime(), 36), name = ""; }
     /** Edit or removal of a built-in roster entry. removed=true hides it; non-empty fields override. */
-    public static class MemberEdit { public boolean removed = false; public String name = "", mc = "", note = ""; }
+    public static class MemberEdit { public boolean removed = false, verified = false, disabled = false; public String name = "", mc = "", note = ""; }
     /** A saved place. dim = overworld | nether | end. */
     public static class Place {
         public String id = Long.toString(System.nanoTime(), 36);
@@ -103,6 +106,8 @@ public final class ConfigStore {
         if (data.places == null) data.places = new ArrayList<>();
         if (data.caves == null) data.caves = new ArrayList<>();
         if (data.memberEdit == null) data.memberEdit = new HashMap<>();
+        if (data.customSmps == null) data.customSmps = new ArrayList<>();
+        if (data.extraMembers == null) data.extraMembers = new HashMap<>();
         data.minimized = false;   // a fresh launch never starts minimized
         dev.vexcontrol.ui.Theme.setAccent(data.accent);
         applyAppearance();

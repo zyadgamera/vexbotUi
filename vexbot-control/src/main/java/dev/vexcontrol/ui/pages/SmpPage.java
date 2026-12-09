@@ -30,7 +30,7 @@ public class SmpPage extends Page {
     private final Map<String, List<String>> wrapCache = new HashMap<>();
 
     @Override
-    public int minHeight() { return 350; }
+    public int minHeight() { return 400; }
     @Override
     protected void init() {
         if (Smps.all().isEmpty()) return;
@@ -41,7 +41,7 @@ public class SmpPage extends Page {
         c2 = Math.max(250, w * 37 / 100);
         c3 = w - c1 - c2 - 16;
         bodyY = y + 30; bodyH = h - 30;
-        rosterH = bodyH - 100;
+        rosterH = bodyH - 118;
         String q = query.toLowerCase(Locale.ROOT);
         List<Smps.Member> all = Smps.members(smp);
         rows = new ArrayList<>();
@@ -50,7 +50,7 @@ public class SmpPage extends Page {
         if (selKey.isEmpty() || all.stream().noneMatch(m -> m.key().equals(selKey))) selKey = all.isEmpty() ? "" : all.get(0).key();
         int x2 = x + c1 + 8;
         field(x2 + 80, y + 4, c2 - 80, 20, "Search roster...", query, v -> { query = v; rosterLv.scroll = 0; host.rebuild(); });
-        int ay = bodyY + rosterH + 4;
+        int ay = bodyY + rosterH + 22;
         int half = (c2 - 8) / 2;
         fName = field(x2, ay + 14, half, 18, "Display name", inName, v -> inName = v);
         fMc = field(x2 + half + 8, ay + 14, c2 - half - 8, 18, "Minecraft username", inMc, v -> inMc = v);
@@ -62,11 +62,11 @@ public class SmpPage extends Page {
         return switch (status) {
             case "sourced" -> new int[]{Theme.OK};
             case "listed" -> new int[]{Theme.WARN};
-            case "user" -> new int[]{Theme.INFO};
+            case "user", "manual" -> new int[]{Theme.INFO};
             default -> new int[]{0xFFFF9A5C};
         };
     }
-    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Listed"; case "user" -> "Yours"; default -> "Unverified"; }; }
+    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Listed"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
 
     @Override
     protected void draw(DrawContext c, int mx, int my) {
@@ -83,7 +83,15 @@ public class SmpPage extends Page {
     // ------------------------------------------------------------------ column 1
     private void drawSmpList(DrawContext c, TextRenderer f) {
         List<Smps.Smp> all = Smps.all();
-        smpLv.render(ui, c, x, bodyY, c1, bodyH, all.size(), all.indexOf(smp), (cc, i, rx, ry, rw, rh, sel, hov) -> {
+        int btnY = bodyY + bodyH - 22, hw = (c1 - 4) / 2;
+        boolean custom = smp.id().startsWith("c:");
+        ui.button(c, f, "+ New SMP", null, x, btnY, custom ? hw : c1, 20, 0, () -> {
+            if (inName.isBlank()) { Toasts.push("Type a name in the Display name field first.", Toasts.WARN); return; }
+            Smps.Smp ns = Smps.createCustom(inName); selSmp = ns.id(); inName = ""; inMc = ""; host.rebuild();
+            Toasts.push("Created " + ns.name(), Toasts.OK);
+        });
+        if (custom) ui.button(c, f, "Delete", null, x + hw + 4, btnY, hw, 20, 0, () -> { Smps.deleteCustom(smp); selSmp = Smps.all().get(0).id(); host.rebuild(); });
+        smpLv.render(ui, c, x, bodyY, c1, bodyH - 26, all.size(), all.indexOf(smp), (cc, i, rx, ry, rw, rh, sel, hov) -> {
             Smps.Smp s = all.get(i);
             cc.drawItem(Icons.item(s.icon()), rx + 6, ry + (rh - 16) / 2);
             Gfx.fit(cc, f, s.name(), rx + 28, ry + 7, rw - 32, Theme.TEXT);
@@ -103,7 +111,14 @@ public class SmpPage extends Page {
         rosterLv.render(ui, c, x2, bodyY, c2, rosterH, rows.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> drawMemberRow(cc, f, rows.get(i), rx, ry, rw, rh), i -> {
             selKey = rows.get(i).key(); host.rebuild();
         });
-        if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? "No verified usernames for this SMP. Add members below." : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
+        if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? (Smps.hiddenCount(smp) > 0 ? "No source states these players' in-game names. Add verified names below, or show the unverified list." : "No members yet. Add members below.") : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
+        int hid = Smps.hiddenCount(smp);
+        boolean su = ConfigStore.data.showUnverified;
+        int ty = bodyY + rosterH + 3;
+        Gfx.rrB(c, x2, ty, 14, 14, 4, su ? Theme.ACCENT : Theme.INPUT, Theme.BORDER);
+        if (su) Gfx.center(c, f, "x", x2 + 7, ty + 3, 0xFFFFFFFF, false);
+        Gfx.fit(c, f, su ? "Showing unverified names (check before fighting)" : "Show unverified" + (hid > 0 ? " (" + hid + " hidden)" : ""), x2 + 20, ty + 3, c2 - 24, hid > 0 || su ? Theme.WARN : Theme.MUTED);
+        ui.hit(x2, ty - 1, c2, 16, () -> { ConfigStore.data.showUnverified = !ConfigStore.data.showUnverified; ConfigStore.save(); rosterLv.scroll = 0; host.rebuild(); });
         // highlight selected row
         for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH)); i++)
             if (rows.get(i).key().equals(selKey)) {
@@ -111,20 +126,28 @@ public class SmpPage extends Page {
                 Gfx.outline(c, x2, ry, c2 - 10, rosterLv.rowH - 2, Theme.ACCENT);
             }
         // add / edit form
-        int ay = bodyY + rosterH + 4;
+        int ay = bodyY + rosterH + 22;
         Gfx.textS(c, f, editing != null ? "Edit member" : "Add member", x2, ay + 2, Theme.TEXT);
         int by = ay + 36, bw = (c2 - 12) / 3;
         if (editing != null) {
             ui.button(c, f, "Save", null, x2, by, bw, 20, 1, this::saveEdit);
             ui.button(c, f, "Cancel", null, x2 + bw + 6, by, bw, 20, 0, () -> { editing = null; inName = ""; inMc = ""; host.rebuild(); });
         } else {
-            ui.button(c, f, "Add", null, x2, by, bw, 20, 1, this::addMember);
-            ui.button(c, f, "Restore defaults", null, x2 + bw + 6, by, bw * 2, 20, 0, () -> { Smps.restoreDefaults(smp); host.rebuild(); });
+            int q = (c2 - 18) / 4;
+            ui.button(c, f, "Add", null, x2, by, q, 20, 1, this::addMember);
+            ui.button(c, f, "Restore", null, x2 + q + 6, by, q, 20, 0, () -> { Smps.restoreDefaults(smp); host.rebuild(); Toasts.push("Removed entries restored. Your edits were kept.", Toasts.INFO); });
+            ui.button(c, f, "Export", null, x2 + 2 * (q + 6), by, q, 20, 0, () -> { dev.vexcontrol.compat.Mc.copy(Smps.exportJson(smp)); Toasts.push("Copied your changes for " + smp.name(), Toasts.OK); });
+            ui.button(c, f, "Import", null, x2 + 3 * (q + 6), by, q, 20, 0, () -> {
+                int n = Smps.importJson(smp, dev.vexcontrol.compat.Mc.client().keyboard.getClipboard());
+                Toasts.push(n < 0 ? "Clipboard does not hold exported SMP data." : "Imported " + n + " member(s).", n < 0 ? Toasts.BAD : Toasts.OK);
+                host.rebuild();
+            });
         }
     }
 
     private void drawMemberRow(DrawContext c, TextRenderer f, Smps.Member m, int rx, int ry, int rw, int rh) {
         Heads.draw(c, f, m.mc(), rx + 5, ry + 5, 20);
+        if (m.disabled()) Gfx.rr(c, rx + 2, ry + 2, rw - 4, rh - 4, 4, 0x88000000);
         String nm = m.name().equals(m.mc()) ? m.name() : m.name() + "  (" + m.mc() + ")";
         Gfx.fit(c, f, nm, rx + 31, ry + 5, rw - 31 - 100, Theme.TEXT);
         for (int i = 0; i < 5; i++) Gfx.rr(c, rx + 31 + i * 8, ry + 18, 6, 6, 2, i < m.tier() ? Theme.ACCENT_HI : Theme.CARD2);
@@ -192,8 +215,12 @@ public class SmpPage extends Page {
         Gfx.fit(c, f, "Username: " + m.mc() + " - " + badgeText(m.status()), fx + 48, fy + 25, fw - 48, col);
         int y2 = fy + 44;
         if (!m.hasUsername()) { Gfx.fit(c, f, "Set a valid username (Edit) before fighting.", fx, y2, fw, Theme.BAD); y2 += 12; }
-        else if (!m.status().equals("sourced") && !m.status().equals("user")) { for (String ln : Gfx.wrap(f, "Username unconfirmed: the bot may get a wrong skin.", fw)) { Gfx.text(c, f, ln, fx, y2, Theme.WARN); y2 += 10; } y2 += 2; }
-        y2 += 4;
+        else if (!m.status().equals("sourced") && !m.status().equals("user") && !m.status().equals("manual")) { for (String ln : Gfx.wrap(f, "Username unconfirmed: the bot may get a wrong skin.", fw)) { Gfx.text(c, f, ln, fx, y2, Theme.WARN); y2 += 10; } y2 += 2; }
+        if (m.disabled()) { Gfx.text(c, f, "Disabled: this member will not be fought.", fx, y2, Theme.WARN); y2 += 12; }
+        int hb = (fw - 4) / 2;
+        if (m.builtin()) ui.button(c, f, m.status().equals("manual") ? "Unmark verified" : "Mark verified", null, fx, y2, hb, 18, 0, () -> { Smps.setVerified(smp, m, !m.status().equals("manual")); host.rebuild(); });
+        ui.button(c, f, m.disabled() ? "Enable" : "Disable", null, fx + hb + 4, y2, m.builtin() ? hb : fw, 18, 0, () -> { Smps.setDisabled(smp, m, !m.disabled()); host.rebuild(); });
+        y2 += 26;
         Gfx.text(c, f, "Difficulty", fx, y2, Theme.MUTED);
         int bw = (fw - 3 * 4) / 4;
         for (int i = 0; i < Smps.DIFFS.length; i++) {
@@ -220,6 +247,8 @@ public class SmpPage extends Page {
         boolean busy = FightRunner.busy();
         ui.button(c, f, busy ? "Setting up..." : "Fight " + m.name(), null, fx, y2, fw - 74, 24, 1, () -> {
             if (busy) return;
+            if (m.disabled()) { Toasts.push(m.name() + " is disabled. Enable them first.", Toasts.WARN); return; }
+            if (!m.hasUsername()) { Toasts.push("Set a valid username first (Edit).", Toasts.WARN); return; }
             FightRunner.start(ArenaPage.planFor(List.of(m), "1v1 Duel", true));
         });
         ui.button(c, f, "Stop", null, fx + fw - 70, y2, 70, 24, 0, FightRunner::stop);
