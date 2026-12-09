@@ -73,7 +73,7 @@ public final class Ui {
         int key = x * 7919 + y * 104729 + w;
         float t = hover(key, on), p = Anim.pulseValue(key);
         int base = style == 0 ? Theme.CARD2 : Theme.ACCENT_DK;
-        int hi = style == 0 ? 0xFF3A3A4D : Theme.ACCENT;
+        int hi = style == 0 ? 0xFF3A3A3A : Theme.ACCENT;
         int border = style == 0 ? Theme.BORDER : Gfx.lerp(Theme.BORDER_HI, Theme.ACCENT_HI, t);
         int fill = Gfx.lerp(Gfx.lerp(base, hi, t * 0.85f), Theme.ACCENT_HI, p * 0.6f);
         Gfx.rrB(c, x, y, w, h, 5, fill, border);

@@ -36,6 +36,7 @@ public class ControlScreen extends Screen {
         TABS.put("Teams", new Tab("white_banner", TeamsPage::new));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
         TABS.put("Arena", new Tab("iron_sword", ArenaPage::new));
+        TABS.put("Locations", new Tab("filled_map", LocationsPage::new));
         TABS.put("Behaviour", new Tab("redstone", () -> new OpsPage("behaviour", "Behaviour", "Difficulty, play style and team orders")));
         TABS.put("Movement", new Tab("leather_boots", () -> new OpsPage("movement", "Movement", "Follow, navigate and saved paths")));
         TABS.put("Appearance", new Tab("leather_chestplate", () -> new OpsPage("appearance", "Appearance", "Nicknames, skins, name pools, language")));
@@ -221,7 +222,7 @@ public class ControlScreen extends Screen {
         if (applyScale()) return;   // the nested resize already laid everything out
         if (!rectReady) initRect(); else clampRect();
         ConfigStore.Data dd = ConfigStore.data;
-        int autoNav = ww < 820 ? 38 : Math.max(112, Math.min(170, ww / 6));
+        int autoNav = Math.max(124, Math.min(170, ww / 6));
         navW = dd.sidebarW > 0 ? Math.max(38, Math.min(200, dd.sidebarW)) : autoNav;
         int g = dd.compactLayout ? 4 : 8;
         int b = btn();
@@ -306,7 +307,7 @@ public class ControlScreen extends Screen {
         Logo.draw(c, wx + 7, wy + 2, 26);
         if (ww >= 600) {
             Gfx.textS(c, f, "VexBot Control", wx + 38, wy + 6, Theme.TEXT);
-            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.1 - VexBot " + VexLink.version() : "Control Center 2.1 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
+            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.2 - VexBot " + VexLink.version() : "Control Center 2.2 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
         }
         // search box background (the TextFieldWidget itself is drawn borderless by super.render)
         Gfx.rrB(c, search.getX() - 6, wy + 5, search.getWidth() + 12, TITLE_H - 10, 5, Theme.INPUT, Theme.BORDER);
@@ -324,7 +325,7 @@ public class ControlScreen extends Screen {
         float t = ui.hover(key, on);
         int hot = kind == 2 ? Theme.BAD : Theme.ACCENT;
         Gfx.rr(c, x, y, s, s, 5, Gfx.lerp(Theme.CARD2, hot, t * 0.85f));
-        int g = Gfx.lerp(0xFFD0D0E0, 0xFFFFFFFF, t), m = s / 2, o = 5;
+        int g = Gfx.lerp(0xFFD0D0D0, 0xFFFFFFFF, t), m = s / 2, o = 5;
         switch (kind) {
             case 0 -> c.fill(x + o, y + m + 3, x + s - o, y + m + 5, g);
             case 1 -> {

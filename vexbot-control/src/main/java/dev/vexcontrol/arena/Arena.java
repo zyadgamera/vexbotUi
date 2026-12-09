@@ -30,6 +30,11 @@ public final class Arena {
         return "execute in " + dimId(dim) + " run tp " + who + " " + x + " " + y + " " + z;
     }
 
+    /** Teleports and also restores where the camera was looking. */
+    public static String tpFacing(String dim, int x, int y, int z, float yaw, float pitch, String who) {
+        return "execute in " + dimId(dim) + " run tp " + who + " " + x + ".5 " + y + " " + z + ".5 " + Math.round(yaw * 10) / 10f + " " + Math.round(pitch * 10) / 10f;
+    }
+
     /** Moves the target onto the highest safe block near x,z (used for the End islands, where Y is unknown). */
     public static String spread(String dim, int x, int z, int range, String who) {
         return "execute in " + dimId(dim) + " run spreadplayers " + x + " " + z + " 0 " + range + " false " + who;

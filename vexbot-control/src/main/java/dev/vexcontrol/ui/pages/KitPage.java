@@ -79,7 +79,7 @@ public class KitPage extends Page {
             c.drawItem(Icons.item(d.mcId()), sx + (cs - 16) / 2, sy + (cs - 16) / 2);
             if (!it.ench.isEmpty()) Gfx.dot(c, sx + cs - 6, sy + 2, 4, Theme.ACCENT_HI);
             if (it.count > 1) { String t = String.valueOf(it.count); c.drawText(f, t, sx + cs - f.getWidth(t) - 1, sy + cs - 9, 0xFFFFFFFF, true); }
-        } else if (hint != null) Gfx.center(c, f, hint, sx + cs / 2, sy + (cs - 8) / 2, 0xFF55556A, false);
+        } else if (hint != null) Gfx.center(c, f, hint, sx + cs / 2, sy + (cs - 8) / 2, 0xFF555555, false);
         ui.hit(sx, sy, cs, cs, () -> selected = slot);
     }
 

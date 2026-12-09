@@ -22,7 +22,7 @@ public class ActivityPage extends Page {
         field(x + 170, y + 28, Math.max(120, w - 170 - 6), 18, "Search history...", query, v -> { query = v; lv.scroll = 0; selected = -1; host.rebuild(); });
     }
 
-    private static int color(String k) { return switch (k) { case "error" -> Theme.BAD; case "warn" -> Theme.WARN; case "bots" -> Theme.OK; case "teams" -> Theme.INFO; case "arena" -> Theme.ACCENT_HI; case "config" -> 0xFFE05CC8; default -> Theme.MUTED; }; }
+    private static int color(String k) { return switch (k) { case "error" -> Theme.BAD; case "warn" -> Theme.WARN; case "bots" -> Theme.OK; case "teams" -> Theme.INFO; case "arena" -> Theme.ACCENT_HI; case "config" -> 0xFFBBBBBB; default -> Theme.MUTED; }; }
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();

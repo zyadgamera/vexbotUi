@@ -56,13 +56,13 @@ public class ArenaPage extends Page {
         ConfigStore.Data d = ConfigStore.data;
         switch (d.arenaKind) {
             case "cave": { CaveRec c = caveById(d.arenaPlaceId); return c == null ? null : new FightRunner.Place(c.dim, c.x, c.y, c.z, "Cave " + c.rank, false, false); }
-            case "custom": { Place p = placeById(d.arenaPlaceId); if (p != null) return new FightRunner.Place(p.dim, p.x, p.y, p.z, p.name, false, false);
+            case "custom": { Place p = placeById(d.arenaPlaceId); if (p != null) return new FightRunner.Place(p.dim, p.x, p.y, p.z, p.name, p.surface, false);
                 return new FightRunner.Place(d.customDim, d.customX, d.customY, d.customZ, "Custom coordinates", false, false); }
             default:
                 return switch (d.endZone) {
                     case "outer" -> new FightRunner.Place("end", 0, 0, 0, "Outer End island", true, true);
                     case "custom" -> new FightRunner.Place("end", d.customX, d.customY, d.customZ, "End custom spot", false, false);
-                    case "saved" -> { Place p = placeById(d.arenaPlaceId); yield p == null ? null : new FightRunner.Place(p.dim, p.x, p.y, p.z, p.name, false, false); }
+                    case "saved" -> { Place p = placeById(d.arenaPlaceId); yield p == null ? null : new FightRunner.Place(p.dim, p.x, p.y, p.z, p.name, p.surface, false); }
                     default -> new FightRunner.Place("end", 0, 0, 0, "Main End island", true, false);
                 };
         }
@@ -250,7 +250,7 @@ public class ArenaPage extends Page {
 
     private void mini(DrawContext c, TextRenderer f, String label, int bx, int by, Runnable r, int col) {
         boolean on = ui.over(bx, by, 14, 16);
-        Gfx.rrB(c, bx, by, 14, 16, 4, on ? 0xFF3A3A4D : Theme.CARD2, Theme.BORDER);
+        Gfx.rrB(c, bx, by, 14, 16, 4, on ? 0xFF3A3A3A : Theme.CARD2, Theme.BORDER);
         Gfx.center(c, f, label, bx + 7, by + 4, col, false);
         ui.hit(bx, by, 14, 16, r);
     }

@@ -30,7 +30,7 @@ public final class Heads {
         Identifier id = READY.get(k);
         if (id != null) { Mc.drawTexture(c, id, x, y, size); return; }
         request(name);
-        int col = 0xFF000000 | (0x30305A + (k.hashCode() & 0x2F2F2F));
+        int col = 0xFF000000 | (0x303030 + (k.hashCode() & 0x2F2F2F));
         Gfx.rr(c, x, y, size, size, 3, col);
         String letter = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT);
         c.drawText(f, letter, x + (size - f.getWidth(letter)) / 2, y + (size - 8) / 2, 0xFFFFFFFF, true);

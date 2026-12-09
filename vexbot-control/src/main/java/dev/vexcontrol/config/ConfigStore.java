@@ -32,7 +32,7 @@ public final class ConfigStore {
         public boolean winMax = false, minimized = false;
         public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
         public float animSpeed = 1f;
-        public int accent = 0x8A4DFF;
+        public int accent = 0x6E6E6E; public int themeVer;
         public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
         public float uiOpacity = 1f;               // 0.3 .. 1
         public boolean compactLayout = false, rememberTab = true;
@@ -41,7 +41,7 @@ public final class ConfigStore {
         public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
         public String lastTab = "Home";
         public boolean showUnverified = false, hideUnverified = false;
-        public String surface = "Charcoal";
+        public String surface = "Black";
         public Map<String, BotCfg> botCfg = new LinkedHashMap<>();
         public Map<String, BotCfg> botProfiles = new LinkedHashMap<>();
         public boolean borders = true, showHeads = true, applyTeamDefault = false;
@@ -91,6 +91,9 @@ public final class ConfigStore {
         public String dim = "overworld";
         public int x, y, z;
         public boolean fav;
+        public float yaw, pitch;
+        public String biome = "", note = "", shot = "";
+        public boolean surface;   // true = Y unknown: teleport onto the surface at x,z
     }
     /** A discovered cave kept in the cache. */
     public static class CaveRec {
@@ -131,7 +134,8 @@ public final class ConfigStore {
         if (data.botProfiles == null) data.botProfiles = new LinkedHashMap<>();
         if (data.teamDefault == null) data.teamDefault = new TeamCfg();
         if (data.homeHide == null) data.homeHide = new ArrayList<>();
-        if (data.surface == null) data.surface = "Charcoal";
+        if (data.surface == null) data.surface = "Black";
+        if (data.themeVer < 3) { data.themeVer = 3; data.accent = 0x6E6E6E; data.surface = "Black"; }
         if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();
         if (data.teamCfg == null) data.teamCfg = new LinkedHashMap<>();
         if (data.teamPresets == null) data.teamPresets = new LinkedHashMap<>();

@@ -39,6 +39,7 @@ public class VexControlClient implements ClientModInitializer {
             KeybindManager.tick();
             FightRunner.tick();
             dev.vexcontrol.arena.CaveScanner.tick();
+            dev.vexcontrol.arena.Locations.tick();
             dev.vexcontrol.arena.DragonGuard.tick();
             dev.vexcontrol.kits.KitDetector.tick();
             ControlScreen.tickStatic();
@@ -47,6 +48,7 @@ public class VexControlClient implements ClientModInitializer {
             String raw = message.getString();
             VexState.onMessage(raw);
             FightRunner.onMessage(raw);
+            dev.vexcontrol.arena.Locations.onMessage(raw);
             boolean hide = VexState.swallow(raw);
             if (!hide && System.currentTimeMillis() < VexLink.expectReplyUntil) {
                 String s = raw.replaceAll("§.", "").trim();

@@ -22,7 +22,8 @@ public class SmpPage extends Page {
     private static String query = "";
     private static String inName = "", inMc = "", editing = null;
     private static int infoScroll = 0;
-    private final ListView smpLv = new ListView(40), rosterLv = new ListView(32);
+    private final ListView smpLv = new ListView(40), rosterLv = new ListView(32), onlineLv = new ListView(24);
+    private int onlineH;
     private List<Smps.Member> rows = List.of();
     private Smps.Smp smp;
     private int c1, c2, c3, bodyY, bodyH, rosterH;
@@ -42,6 +43,7 @@ public class SmpPage extends Page {
         c3 = w - c1 - c2 - 16;
         bodyY = y + 30; bodyH = h - 30;
         rosterH = bodyH - 118;
+        onlineH = smp.id().equals("my") ? Math.max(70, rosterH * 45 / 100) : 0;
         String q = query.toLowerCase(Locale.ROOT);
         List<Smps.Member> all = Smps.members(smp);
         rows = new ArrayList<>();
@@ -108,10 +110,11 @@ public class SmpPage extends Page {
     private void drawRoster(DrawContext c, TextRenderer f) {
         int x2 = x + c1 + 8;
         Gfx.textS(c, f, smp.name(), x2, y + 9, Theme.TEXT);
-        rosterLv.render(ui, c, x2, bodyY, c2, rosterH, rows.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> drawMemberRow(cc, f, rows.get(i), rx, ry, rw, rh), i -> {
+        if (onlineH > 0) drawOnline(c, f, x2);
+        rosterLv.render(ui, c, x2, bodyY + onlineH, c2, rosterH - onlineH, rows.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> drawMemberRow(cc, f, rows.get(i), rx, ry, rw, rh), i -> {
             selKey = rows.get(i).key(); host.rebuild();
         });
-        if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? (Smps.hiddenCount(smp) > 0 ? "No source states these players' in-game names. Add verified names below, or show the unverified list." : "No members yet. Add members below.") : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
+        if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? (Smps.hiddenCount(smp) > 0 ? "No source states these players' in-game names. Add verified names below, or show the unverified list." : "No members yet. Add members below.") : "No matches.", x2 + 8, bodyY + onlineH + 10, c2 - 16, Theme.MUTED);
         int hid = Smps.hiddenCount(smp);
         boolean su = !ConfigStore.data.hideUnverified;
         int ty = bodyY + rosterH + 3;
@@ -120,9 +123,9 @@ public class SmpPage extends Page {
         Gfx.fit(c, f, su ? "Unverified names are shown (tap to hide them)" : "Show unverified (" + hid + " hidden)", x2 + 20, ty + 3, c2 - 24, su ? Theme.MUTED : Theme.WARN);
         ui.hit(x2, ty - 1, c2, 16, () -> { ConfigStore.data.hideUnverified = !ConfigStore.data.hideUnverified; ConfigStore.save(); rosterLv.scroll = 0; host.rebuild(); });
         // highlight selected row
-        for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH)); i++)
+        for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH - onlineH)); i++)
             if (rows.get(i).key().equals(selKey)) {
-                int ry = bodyY + (i - rosterLv.scroll) * rosterLv.rowH;
+                int ry = bodyY + onlineH + (i - rosterLv.scroll) * rosterLv.rowH;
                 Gfx.outline(c, x2, ry, c2 - 10, rosterLv.rowH - 2, Theme.ACCENT);
             }
         // add / edit form
@@ -145,6 +148,21 @@ public class SmpPage extends Page {
         }
     }
 
+    /** My SMP: the players who are on the server you are connected to right now. */
+    private void drawOnline(DrawContext c, TextRenderer f, int x2) {
+        List<String> names = dev.vexcontrol.compat.Mc.onlinePlayerNames();
+        Gfx.fit(c, f, "Online now (" + names.size() + ")" + (names.isEmpty() ? " - join a server to see players" : ""), x2, bodyY + 2, c2, Theme.TEXT);
+        List<Smps.Member> mine = Smps.members(smp);
+        onlineLv.render(ui, c, x2, bodyY + 14, c2, onlineH - 18, names.size(), -1, (cc, i, rx, ry, rw, rh, sel, hov) -> {
+            String n = names.get(i);
+            Heads.draw(cc, f, n, rx + 4, ry + 3, 16);
+            Gfx.fit(cc, f, n, rx + 26, ry + 7, rw - 90, Theme.TEXT);
+            boolean in = mine.stream().anyMatch(m -> m.mc().equalsIgnoreCase(n));
+            if (in) Gfx.fit(cc, f, "In My SMP", rx + rw - 62, ry + 7, 58, Theme.MUTED);
+            else ui.button(cc, f, "+ Add", null, rx + rw - 48, ry + 2, 44, 18, 0, () -> { Smps.add(smp, n, n); host.rebuild(); Toasts.push("Added " + n + " to My SMP", Toasts.OK); });
+        }, i -> {});
+    }
+
     private void drawMemberRow(DrawContext c, TextRenderer f, Smps.Member m, int rx, int ry, int rw, int rh) {
         Heads.draw(c, f, m.mc(), rx + 5, ry + 5, 20);
         if (m.disabled()) Gfx.rr(c, rx + 2, ry + 2, rw - 4, rh - 4, 4, 0x88000000);
@@ -163,7 +181,7 @@ public class SmpPage extends Page {
 
     private void small(DrawContext c, TextRenderer f, String label, int bx, int by, int s, Runnable r, int col) {
         boolean on = ui.over(bx, by, s, s + 2);
-        Gfx.rrB(c, bx, by, s, s + 2, 4, on ? 0xFF3A3A4D : Theme.CARD2, Theme.BORDER);
+        Gfx.rrB(c, bx, by, s, s + 2, 4, on ? 0xFF3A3A3A : Theme.CARD2, Theme.BORDER);
         Gfx.center(c, f, label, bx + s / 2, by + 5, col, false);
         ui.hit(bx, by, s, s + 2, r);
     }

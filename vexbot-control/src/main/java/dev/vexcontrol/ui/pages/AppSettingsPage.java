@@ -13,7 +13,7 @@ public class AppSettingsPage extends Page {
     private static final String[] CATS = {"General", "Appearance", "Controls", "Bots", "Teams", "Arena", "Performance", "Advanced"};
     private static final String[] CAT_ICON = {"repeater", "leather_chestplate", "lever", "armor_stand", "white_banner", "iron_sword", "clock", "command_block"};
     private static int cat = 1;
-    private static final int[] ACCENTS = {0x8A4DFF, 0x4D8AFF, 0x35C46B, 0xFF9A3D, 0xFF4D6A, 0xE05CC8, 0xF0C040, 0x2EC4C4};
+    private static final int[] ACCENTS = {0x6E6E6E, 0xE6E6E6, 0x4D8AFF, 0x35C46B, 0xFF9A3D, 0xFF4D6A, 0xF0C040, 0x2EC4C4, 0x8A4DFF};
     private static final float[] SPEEDS = {0.5f, 1f, 1.5f, 2f};
     private static final int[] SIDEBAR = {0, 38, 90, 120, 150, 180, 200};
     private static final int[] REFRESH = {4, 8, 15, 30};
@@ -82,7 +82,7 @@ public class AppSettingsPage extends Page {
         int y0 = y;
         // theme
         card(c, f, cx, y0, cw, "Theme", 124);
-        Gfx.text(c, f, "Accent", cx + 10, y0 + 22, Theme.MUTED);
+        Gfx.text(c, f, "Accent colour (optional - grey is the default)", cx + 10, y0 + 22, Theme.MUTED);
         for (int i = 0; i < ACCENTS.length; i++) {
             int rgb = ACCENTS[i], sx = cx + 10 + i * 24;
             boolean sel = (d.accent & 0xFFFFFF) == rgb;
@@ -132,7 +132,7 @@ public class AppSettingsPage extends Page {
         Gfx.rrB(c, px, py, pw, 28, 6, Theme.PANEL, Theme.BORDER);
         Logo.draw(c, px + 4, py + 2, 24);
         Gfx.textS(c, f, "VexBot Control", px + 34, py + 6, Theme.TEXT);
-        Gfx.text(c, f, "Control Center 2.1", px + 34, py + 16, Theme.MUTED);
+        Gfx.text(c, f, "Control Center 2.2", px + 34, py + 16, Theme.MUTED);
         py += 34;
         Gfx.rrB(c, px, py, pw, 22, 5, Theme.ACCENT_DK, Theme.ACCENT_HI);
         Gfx.center(c, f, "Primary button", px + pw / 2, py + 7, Theme.TEXT, false);
@@ -228,7 +228,7 @@ public class AppSettingsPage extends Page {
         }
         card(c, f, cx, y0 + 108, cw, "Reset", 76);
         ui.button(c, f, "Reset appearance to defaults", null, cx + 10, y0 + 108 + 24, cw - 20, 20, 0, () -> {
-            d.uiOpacity = 1f; d.compactLayout = false; d.sidebarW = 0; d.cornerRadius = 8; d.guiScale = 0; d.accent = 0x8A4DFF; d.surface = "Charcoal"; d.borders = true;
+            d.uiOpacity = 1f; d.compactLayout = false; d.sidebarW = 0; d.cornerRadius = 8; d.guiScale = 0; d.accent = 0x6E6E6E; d.surface = "Black"; d.borders = true;
             Theme.setAccent(d.accent); ConfigStore.applyAppearance(); ConfigStore.save(); ControlScreen.rescale();
         });
         Gfx.fit(c, f, "Bots, SMPs, teams and keybinds are untouched.", cx + 10, y0 + 108 + 50, cw - 20, Theme.MUTED);
