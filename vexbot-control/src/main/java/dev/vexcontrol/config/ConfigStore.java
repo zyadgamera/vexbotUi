@@ -42,6 +42,8 @@ public final class ConfigStore {
         public String lastTab = "Home";
         public boolean showUnverified = false;
         public String surface = "Charcoal";
+        public Map<String, BotCfg> botCfg = new LinkedHashMap<>();
+        public Map<String, BotCfg> botProfiles = new LinkedHashMap<>();
         public boolean borders = true, showHeads = true, applyTeamDefault = false;
         public int refreshSecs = 8;
         public TeamCfg teamDefault = new TeamCfg();
@@ -77,6 +79,8 @@ public final class ConfigStore {
         public int color = 0x8A4DFF; public String icon = "white_banner";
         public String playstyle = "", level = "", protectboss = "", followboss = "", maintainformation = "", retreatwhenlow = "", formation = "", kit = "";
     }
+    /** What you want a bot to do. "" = not set (nothing is sent). Saved per bot and as named profiles. */
+    public static class BotCfg { public String playstyle = "", level = "", kit = "", follow = ""; }
     public static class CustomSmp { public String id = "c:" + Long.toString(System.nanoTime(), 36), name = ""; }
     /** Edit or removal of a built-in roster entry. removed=true hides it; non-empty fields override. */
     public static class MemberEdit { public boolean removed = false, verified = false, disabled = false; public String name = "", mc = "", note = ""; }
@@ -123,6 +127,8 @@ public final class ConfigStore {
         if (data.caves == null) data.caves = new ArrayList<>();
         if (data.memberEdit == null) data.memberEdit = new HashMap<>();
         if (data.customSmps == null) data.customSmps = new ArrayList<>();
+        if (data.botCfg == null) data.botCfg = new LinkedHashMap<>();
+        if (data.botProfiles == null) data.botProfiles = new LinkedHashMap<>();
         if (data.teamDefault == null) data.teamDefault = new TeamCfg();
         if (data.homeHide == null) data.homeHide = new ArrayList<>();
         if (data.surface == null) data.surface = "Charcoal";
