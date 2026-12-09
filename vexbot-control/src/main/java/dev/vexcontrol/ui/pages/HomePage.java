@@ -43,9 +43,9 @@ public class HomePage extends Page {
         if (mode == 1 && qe != null) { qe.renderPage(c, mx, my); return; }
         if (mode == 2 && ap != null) { ap.renderPage(c, mx, my); return; }
         int gap = 6;
-        boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {!hid("SMP"), !hid("Settings"), !hid("Activity")};
+        boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {false, !hid("Settings"), !hid("Activity")};
         boolean[] rv = {any(v1), any(v2), any(v3)};
-        int[] mn = {112, 120, 104}, wt = {27, 40, 33}, rowH = new int[3];
+        int[] mn = {112, 120, 112}, wt = {27, 40, 33}, rowH = new int[3];
         int nv = 0, sw = 0; for (int i = 0; i < 3; i++) if (rv[i]) { nv++; sw += wt[i]; }
         if (nv == 0) { Gfx.fit(c, f, "All Home panels are hidden. Turn some on in Settings > Advanced.", x + 10, y + 10, w - 20, Theme.MUTED); return; }
         int avail = h - gap * (nv - 1);
@@ -138,12 +138,6 @@ public class HomePage extends Page {
         // ---- row 3
         int[] w33 = split(w, gap, new int[]{1, 1, 1}, v3);
         int w3 = w33[0];
-        if (w3 > 0) {
-        Gfx.card(c, f, x, y3, w3, r3, "SMP & Profiles", "Fight members of popular SMPs");
-        c.drawItem(Icons.item("grass_block"), x + 12, y3 + 34);
-        Gfx.fit(c, f, "Arena + rosters", x + 34, y3 + 38, w3 - 44, Theme.TEXT);
-        ui.button(c, f, "Open SMP Arena", Icons.item("diamond_sword"), x + 8, y3 + r3 - 26, w3 - 16, 20, 1, () -> host.openTab("SMP"));
-        }
         int ws = w33[1];
         int x3 = x + w3 + (w3 > 0 ? gap : 0);
         if (ws > 0) {

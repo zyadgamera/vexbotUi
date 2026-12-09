@@ -25,7 +25,7 @@ public final class Heads {
     private Heads() {}
 
     public static void draw(DrawContext c, TextRenderer f, String name, int x, int y, int size) {
-        if (!dev.vexcontrol.config.ConfigStore.data.showHeads) { dev.vexcontrol.ui.Gfx.rr(c, x, y, size, size, 3, dev.vexcontrol.ui.Theme.CARD2); return; }
+        if (name == null || name.isBlank() || !dev.vexcontrol.config.ConfigStore.data.showHeads) { dev.vexcontrol.ui.Gfx.rr(c, x, y, size, size, 3, dev.vexcontrol.ui.Theme.CARD2); return; }
         String k = name.toLowerCase(Locale.ROOT);
         Identifier id = READY.get(k);
         if (id != null) { Mc.drawTexture(c, id, x, y, size); return; }

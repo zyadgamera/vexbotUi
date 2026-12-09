@@ -66,7 +66,7 @@ public class SmpPage extends Page {
             default -> new int[]{0xFFFF9A5C};
         };
     }
-    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Listed"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
+    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Unverified"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
 
     @Override
     protected void draw(DrawContext c, int mx, int my) {
@@ -113,12 +113,12 @@ public class SmpPage extends Page {
         });
         if (rows.isEmpty()) Gfx.fit(c, f, Smps.members(smp).isEmpty() && query.isEmpty() ? (Smps.hiddenCount(smp) > 0 ? "No source states these players' in-game names. Add verified names below, or show the unverified list." : "No members yet. Add members below.") : "No matches.", x2 + 8, bodyY + 10, c2 - 16, Theme.MUTED);
         int hid = Smps.hiddenCount(smp);
-        boolean su = ConfigStore.data.showUnverified;
+        boolean su = !ConfigStore.data.hideUnverified;
         int ty = bodyY + rosterH + 3;
         Gfx.rrB(c, x2, ty, 14, 14, 4, su ? Theme.ACCENT : Theme.INPUT, Theme.BORDER);
         if (su) Gfx.center(c, f, "x", x2 + 7, ty + 3, 0xFFFFFFFF, false);
-        Gfx.fit(c, f, su ? "Showing unverified names (check before fighting)" : "Show unverified" + (hid > 0 ? " (" + hid + " hidden)" : ""), x2 + 20, ty + 3, c2 - 24, hid > 0 || su ? Theme.WARN : Theme.MUTED);
-        ui.hit(x2, ty - 1, c2, 16, () -> { ConfigStore.data.showUnverified = !ConfigStore.data.showUnverified; ConfigStore.save(); rosterLv.scroll = 0; host.rebuild(); });
+        Gfx.fit(c, f, su ? "Unverified names are shown (tap to hide them)" : "Show unverified (" + hid + " hidden)", x2 + 20, ty + 3, c2 - 24, su ? Theme.MUTED : Theme.WARN);
+        ui.hit(x2, ty - 1, c2, 16, () -> { ConfigStore.data.hideUnverified = !ConfigStore.data.hideUnverified; ConfigStore.save(); rosterLv.scroll = 0; host.rebuild(); });
         // highlight selected row
         for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH)); i++)
             if (rows.get(i).key().equals(selKey)) {

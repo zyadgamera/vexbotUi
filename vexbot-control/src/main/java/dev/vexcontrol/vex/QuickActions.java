@@ -40,7 +40,13 @@ public final class QuickActions {
         return ConfigStore.data.quickActions;
     }
     public static void restoreDefaults() { ConfigStore.data.quickActions = defaults(); ConfigStore.save(); }
-    public static ItemStack icon(ConfigStore.QA q) { return Icons.item(q.icon); }
+    public static ItemStack icon(ConfigStore.QA q) {
+        if ((q.icon == null || q.icon.isEmpty()) && "op".equals(q.kind)) {
+            java.util.Optional<dev.vexcontrol.vex.Operation> o = Catalog.byId(q.ref);
+            if (o.isPresent()) return Icons.forOp(o.get());
+        }
+        return Icons.item(q.icon == null || q.icon.isEmpty() ? "paper" : q.icon);
+    }
 
     public static void run(ConfigStore.QA q, ControlScreen host) {
         if (q.kind.equals("nav")) { host.openTab(q.ref); return; }

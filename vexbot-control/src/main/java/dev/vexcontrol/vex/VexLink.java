@@ -34,7 +34,7 @@ public final class VexLink {
             if (v.isEmpty()) return null;
             cmd = cmd.replace("{" + p.name() + "}", v);
         }
-        return cmd;
+        return cmd.startsWith("/") ? cmd.substring(1) : cmd;
     }
 
     public static boolean run(Operation op, Map<String, String> args) {

@@ -92,13 +92,18 @@ public class OpsPage extends Page {
         String built = VexLink.build(op, cur);
         int by = Math.min(y + h - 62, fy + 6);
         Gfx.fit(c, f, built == null ? "Fill in every field to run this." : "Will send: /" + built, dx + 12, by, dw - 24, built == null ? Theme.WARN : Theme.OK);
-        int bw = (dw - 36) / 3;
+        int bw = (dw - 44) / 4;
         ui.button(c, f, "Run", Icons.item("lime_dye"), dx + 12, by + 14, bw, 22, 1, () -> VexLink.run(op, cur));
         ui.button(c, f, "Bind key", Icons.item("lever"), dx + 16 + bw, by + 14, bw, 22, 0, () -> {
             Binding b = new Binding(); b.actionId = op.id(); b.args = new HashMap<>(cur);
             ConfigStore.bindings().add(b); ConfigStore.save(); KeybindsPage.select(ConfigStore.bindings().size() - 1); host.openTab("Keybinds");
         });
-        ui.button(c, f, "Copy", Icons.item("paper"), dx + 20 + bw * 2, by + 14, bw, 22, 0, () -> { if (built != null) Mc.copy("/" + built); });
+        ui.button(c, f, "Quick action", Icons.item("nether_star"), dx + 20 + bw * 2, by + 14, bw, 22, 0, () -> {
+            if (built == null) { Toasts.push("Fill in every field first.", Toasts.WARN); return; }
+            ConfigStore.QA q = new ConfigStore.QA(); q.label = op.label(); q.kind = "op"; q.ref = op.id(); q.icon = ""; q.args = new HashMap<>(cur);
+            dev.vexcontrol.vex.QuickActions.list().add(q); ConfigStore.save(); Toasts.push("Added to Quick Actions on Home.", Toasts.OK);
+        });
+        ui.button(c, f, "Copy", Icons.item("paper"), dx + 24 + bw * 3, by + 14, bw, 22, 0, () -> { if (built != null) Mc.copy("/" + built); });
     }
 
     @Override public boolean scrolled(double a) { return lv.wheel(a, shown.size(), h - 52); }

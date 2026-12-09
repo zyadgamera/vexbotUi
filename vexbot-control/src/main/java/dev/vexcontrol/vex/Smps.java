@@ -45,7 +45,8 @@ public final class Smps {
                 for (JsonElement me : o.getAsJsonArray("members")) {
                     JsonObject m = me.getAsJsonObject();
                     String mc = m.get("mc").getAsString();
-                    ms.add(new Member(mc, m.get("name").getAsString(), mc, m.get("tier").getAsInt(), str(m, "note"), str(m, "status"), str(m, "src"), null, false));
+                    String key = mc.isBlank() ? "n:" + m.get("name").getAsString() : mc;
+                    ms.add(new Member(key, m.get("name").getAsString(), mc, m.get("tier").getAsInt(), str(m, "note"), str(m, "status"), str(m, "src"), null, false));
                 }
                 List<String> src = new ArrayList<>();
                 for (JsonElement s : o.getAsJsonArray("sources")) src.add(s.getAsString());
@@ -87,11 +88,11 @@ public final class Smps {
         ConfigStore.data.extraMembers.remove(smp.id()); invalidate(); ConfigStore.save();
     }
 
-    private static boolean shown(String status) { return ConfigStore.data.showUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user"); }
+    private static boolean shown(String status) { return !ConfigStore.data.hideUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user"); }
 
     /** Built-in members hidden because no source states their in-game name. */
     public static int hiddenCount(Smp smp) {
-        if (ConfigStore.data.showUnverified) return 0;
+        if (!ConfigStore.data.hideUnverified) return 0;
         int n = 0;
         for (Member b : smp.base()) {
             ConfigStore.MemberEdit ed = ConfigStore.data.memberEdit.get(smp.id() + "/" + b.key());

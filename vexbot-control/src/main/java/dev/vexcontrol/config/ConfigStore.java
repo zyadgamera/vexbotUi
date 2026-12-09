@@ -40,7 +40,7 @@ public final class ConfigStore {
         public int cornerRadius = 8;               // 0 = square
         public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
         public String lastTab = "Home";
-        public boolean showUnverified = false;
+        public boolean showUnverified = false, hideUnverified = false;
         public String surface = "Charcoal";
         public Map<String, BotCfg> botCfg = new LinkedHashMap<>();
         public Map<String, BotCfg> botProfiles = new LinkedHashMap<>();

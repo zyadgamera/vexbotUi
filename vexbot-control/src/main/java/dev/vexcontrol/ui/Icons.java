@@ -17,19 +17,18 @@ public final class Icons {
         return CACHE.computeIfAbsent(id, k -> new ItemStack(Registries.ITEM.get(Identifier.of("minecraft", k))));
     }
 
+    private static final String[][] KEYS = {
+        {"remove all", "tnt"}, {"remove", "barrier"}, {"delete", "barrier"}, {"clear", "barrier"}, {"stop", "barrier"}, {"cancel", "barrier"},
+        {"mass spawn", "zombie_spawn_egg"}, {"spawn", "zombie_spawn_egg"}, {"unfollow", "shears"}, {"follow", "lead"},
+        {"mine", "iron_pickaxe"}, {"attack", "iron_sword"}, {"difficulty", "diamond_sword"}, {"style", "bow"}, {"protect", "shield"},
+        {"go to player", "ender_pearl"}, {"go to", "compass"}, {"goto", "compass"}, {"path", "filled_map"}, {"record", "ender_eye"}, {"pov", "ender_eye"},
+        {"kit", "chest"}, {"gear", "iron_chestplate"}, {"armor", "iron_chestplate"}, {"effect", "potion"}, {"skin", "player_head"},
+        {"nick", "name_tag"}, {"name", "name_tag"}, {"hide", "glass"}, {"freeze", "blue_ice"}, {"formation", "white_banner"},
+        {"any command", "command_block"}, {"list", "book"}, {"teleport", "ender_pearl"}, {"ally", "golden_apple"}};
+
     public static ItemStack forOp(Operation o) {
         String l = o.label().toLowerCase();
-        if (l.contains("remove") || l.contains("delete") || l.contains("clear")) return item("barrier");
-        if (l.contains("spawn")) return item("zombie_spawn_egg");
-        if (l.contains("follow")) return item("lead");
-        if (l.contains("path")) return item("filled_map");
-        if (l.contains("record") || l.contains("pov")) return item("ender_eye");
-        if (l.contains("kit") || l.contains("gear")) return item("chest");
-        if (l.contains("skin")) return item("player_head");
-        if (l.contains("nick") || l.contains("name")) return item("name_tag");
-        if (l.contains("difficulty") || l.contains("style")) return item("diamond_sword");
-        if (l.contains("hide")) return item("glass");
-        if (l.contains("freeze")) return item("blue_ice");
+        for (String[] k : KEYS) if (l.contains(k[0])) return item(k[1]);
         return switch (o.tab()) {
             case "bots" -> item("armor_stand"); case "teams" -> item("white_banner"); case "behaviour" -> item("redstone");
             case "movement" -> item("leather_boots"); case "appearance" -> item("leather_chestplate"); case "equipment" -> item("chest");

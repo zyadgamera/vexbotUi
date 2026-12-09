@@ -17,7 +17,7 @@ public class AppSettingsPage extends Page {
     private static final float[] SPEEDS = {0.5f, 1f, 1.5f, 2f};
     private static final int[] SIDEBAR = {0, 38, 90, 120, 150, 180, 200};
     private static final int[] REFRESH = {4, 8, 15, 30};
-    private static final String[] HOME_PANELS = {"Overview", "Quick Actions", "Active Teams", "Bot List", "Keybinds", "SMP", "Settings", "Activity"};
+    private static final String[] HOME_PANELS = {"Overview", "Quick Actions", "Active Teams", "Bot List", "Keybinds", "Settings", "Activity"};
     private int navW;
 
     @Override public int minHeight() { return cat == 1 ? 400 : 300; }

@@ -18,7 +18,7 @@ public class QuickEditorPage extends Page {
     private final Runnable onDone;
     private final ListView mine = new ListView(24), cat = new ListView(20);
     private int sel = 0, layoutIdx = 0;
-    private String search = "", layoutName = "";
+    private String search = "", layoutName = "", anyCmd = "";
     private List<Entry> entries = new ArrayList<>();
 
     public QuickEditorPage(Runnable onDone) { this.onDone = onDone; }
@@ -36,6 +36,7 @@ public class QuickEditorPage extends Page {
             if (q.isEmpty() || o.label().toLowerCase(Locale.ROOT).contains(q) || o.desc().toLowerCase(Locale.ROOT).contains(q)) entries.add(new Entry(o.label(), "op", o.id(), "paper"));
         int x3 = x + c1 + c2 + 12;
         field(x3 + 6, y + 56, c3 - 12, 18, "Search commands...", search, v -> { search = v; cat.scroll = 0; host.rebuild(); });
+        field(x3 + 6, y + 78, c3 - 12 - 52, 18, "Any command, e.g. give @s diamond 1", anyCmd, v -> anyCmd = v);
         if (l.isEmpty()) return;
         ConfigStore.QA qa = l.get(sel);
         int x2 = x + c1 + 6;
@@ -86,7 +87,7 @@ public class QuickEditorPage extends Page {
             c.drawItem(QuickActions.icon(qa), x2 + 10, iy);
             ui.button(c, f, "Change icon", null, x2 + 34, iy - 2, c2 - 44, 20, 0, () -> {
                 int i = Arrays.asList(QuickActions.ICONS).indexOf(qa.icon);
-                qa.icon = QuickActions.ICONS[(i + 1) % QuickActions.ICONS.length]; ConfigStore.save();
+                qa.icon = i + 1 >= QuickActions.ICONS.length ? "" : QuickActions.ICONS[i + 1]; ConfigStore.save();
             });
             if (qa.kind.equals("op")) {
                 Operation op = Catalog.byId(qa.ref).orElse(null);
@@ -123,7 +124,14 @@ public class QuickEditorPage extends Page {
         // ---- right: catalog
         int x3 = x + c1 + c2 + 12;
         Gfx.card(c, f, x3, top, c3, bh, "Add action", null);
-        cat.render(ui, c, x3 + 6, top + 50, c3 - 12, bh - 56, entries.size(), -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
+        ui.button(c, f, "Add", Icons.item("command_block"), x3 + c3 - 6 - 48, top + 72, 48, 18, 1, () -> {
+            String t = anyCmd.trim(); if (t.startsWith("/")) t = t.substring(1);
+            if (t.isEmpty()) { Toasts.push("Type a command first.", Toasts.WARN); return; }
+            ConfigStore.QA q = QuickActions.op(t.length() > 22 ? t.substring(0, 22) + "..." : t, "command_block", "tools:Any command", "command", t);
+            QuickActions.list().add(q); ConfigStore.save(); sel = QuickActions.list().size() - 1; anyCmd = ""; host.rebuild();
+            Toasts.push("Added /" + t + " to Quick Actions", Toasts.OK);
+        });
+        cat.render(ui, c, x3 + 6, top + 96, c3 - 12, bh - 102, entries.size(), -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
             Entry e = entries.get(i);
             Operation op = e.kind().equals("op") ? Catalog.byId(e.ref()).orElse(null) : null;
             cc.drawItem(op != null ? Icons.forOp(op) : Icons.item(e.icon()), rx + 3, ry + 1);
@@ -131,7 +139,7 @@ public class QuickEditorPage extends Page {
         }, i -> {
             Entry e = entries.get(i);
             ConfigStore.QA q = new ConfigStore.QA(); q.label = e.label(); q.kind = e.kind(); q.ref = e.ref(); q.icon = e.icon();
-            if (e.kind().equals("op")) Catalog.byId(e.ref()).ifPresent(o -> { q.icon = "paper"; for (Operation.Param p : o.params()) q.args.put(p.name(), p.defaultValue()); });
+            if (e.kind().equals("op")) Catalog.byId(e.ref()).ifPresent(o -> { q.icon = ""; for (Operation.Param p : o.params()) q.args.put(p.name(), p.defaultValue()); });
             QuickActions.list().add(q); ConfigStore.save(); sel = QuickActions.list().size() - 1; host.rebuild();
             Toasts.push("Added " + q.label, Toasts.OK);
         });

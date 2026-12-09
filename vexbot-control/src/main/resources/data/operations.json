@@ -2025,5 +2025,21 @@
   "advanced": false,
   "stopLabel": "",
   "id": "teams:Team mine (options)"
+ },
+ {
+  "tab": "tools",
+  "label": "Run any command",
+  "desc": "Send any chat command (no slash needed). Use it to make any command a Quick Action or keybind.",
+  "template": "{command}",
+  "params": [
+   {
+    "name": "command",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tools:Any command"
  }
 ]
