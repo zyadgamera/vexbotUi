@@ -49,3 +49,12 @@ jobs:
           gh release create control-center-2-latest "$JAR" build.log --prerelease --target "$GITHUB_SHA" \
             --title "VexBot Control Center 2.0 (CI build, untested in-game)" \
             --notes "Built by CI from $GITHUB_SHA. Compiles; runtime behaviour has NOT been tested in Minecraft. See vexbot-control/README.md for limitations."
+      - name: Publish release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          JAR=$(ls vexbot-control/build/libs/*.jar | grep -v -- '-sources' | head -1)
+          gh release create "$GITHUB_REF_NAME" "$JAR" build.log --target "$GITHUB_SHA" \
+            --title "VexBot Control Center ${GITHUB_REF_NAME#v} - first release" \
+            --notes "First release of the VexBot Control Center (Fabric, Minecraft 1.21.11, needs Fabric API). Built by CI; compiles but is not yet tested in-game. See vexbot-control/README.md."
