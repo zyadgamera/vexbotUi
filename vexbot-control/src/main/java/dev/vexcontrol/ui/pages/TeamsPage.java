@@ -24,12 +24,13 @@ public class TeamsPage extends Page {
     private static final String[] TRI = {"", "on", "off"};
 
     private final ListView teams = new ListView(28);
+    private String mineOpts = "";
     private String sel = "", newName = "", follow = "", spawnName = "", presetName = "", spawnAmt = "4";
     private boolean confirmDelete;
     private int presetIdx;
     private int c1, c2, c3;
 
-    @Override public int minHeight() { return 420; }
+    @Override public int minHeight() { return 440; }
 
     @Override protected void init() {
         VexState.refreshIfStale();
@@ -40,6 +41,7 @@ public class TeamsPage extends Page {
         field(x2 + 8, y + 186, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
         field(x2 + c2 - 8 - 56, y + 186, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
         field(x3 + 8, y + 182, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
+        field(x3 + 8, y + 342, c3 - 16, 18, "Mine options (as the usage above)", mineOpts, v -> mineOpts = v);
     }
 
     private List<String> teamNames() {
@@ -71,7 +73,9 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Create team", Icons.item("white_banner"), x + 0, top + bh - 30, (c1 - 6) / 2 + 12, 22, 1, () -> {
             String n = newName.trim();
             if (!n.matches("[A-Za-z0-9_]{1,16}")) { Toasts.push("Team names: 1-16 letters, digits or _ .", Toasts.WARN); return; }
-            cmd("vexbot team create " + n); sel = n; newName = ""; host.rebuild();
+            cmd("vexbot team create " + n); sel = n; newName = "";
+            if (ConfigStore.data.applyTeamDefault) ConfigStore.data.teamCfg.put(n, copy(ConfigStore.data.teamDefault));
+            host.rebuild();
         });
         ui.button(c, f, confirmDelete ? "Really delete?" : "Delete", Icons.item("barrier"), x + (c1 - 6) / 2 + 16, top + bh - 30, c1 - 6 - ((c1 - 6) / 2 + 16) + 6, 22, 0, () -> {
             if (sel.isEmpty()) return;
@@ -157,10 +161,29 @@ public class TeamsPage extends Page {
             String n = sel + " preset " + (ConfigStore.data.teamPresets.size() + 1);
             ConfigStore.data.teamPresets.put(n, copy(tc)); ConfigStore.save(); Toasts.push("Saved \"" + n + "\"", Toasts.OK);
         });
+        drawMine(c, f, x3, bw, hw);
         ui.button(c, f, pn.isEmpty() ? "Load preset" : "Load: " + pn.get(presetIdx % pn.size()), null, x3 + 12 + pw, fy, pw, 18, 0, () -> {
             if (pn.isEmpty()) { Toasts.push("No presets saved yet.", Toasts.INFO); return; }
             String n = pn.get(presetIdx % pn.size()); presetIdx++;
             ConfigStore.data.teamCfg.put(sel, copy(ConfigStore.data.teamPresets.get(n))); ConfigStore.save(); Toasts.push("Loaded \"" + n + "\" into " + sel, Toasts.OK);
+        });
+    }
+
+    private void drawMine(DrawContext c, TextRenderer f, int x3, int bw, int hw) {
+        java.util.List<String> us = dev.vexcontrol.vex.CommandTree.usagesContaining("mine");
+        Gfx.text(c, f, "Mining (usage read from your server)", x3 + 8, y + 322, Theme.MUTED);
+        if (us.isEmpty()) Gfx.fit(c, f, "No mine command visible to you on this server.", x3 + 8, y + 332, bw, Theme.WARN);
+        else Gfx.fit(c, f, us.get(0), x3 + 8, y + 332, bw, Theme.ACCENT_HI);
+        boolean stop = false;
+        for (String u : us) if (java.util.Arrays.asList(u.split(" ")).contains("stop")) stop = true;
+        final boolean hasStop = stop;
+        ui.button(c, f, "Mine", Icons.item("iron_pickaxe"), x3 + 8, y + 364, hw, 20, 1, () -> {
+            if (us.isEmpty()) { Toasts.push("The server does not expose a mine command to you.", Toasts.WARN); return; }
+            cmd("vexbot team " + sel + " mine" + (mineOpts.isBlank() ? "" : " " + mineOpts.trim()));
+        });
+        ui.button(c, f, "Stop mining", null, x3 + 12 + hw, y + 364, hw, 20, 0, () -> {
+            if (!hasStop) { Toasts.push("No 'stop' option in the usage. Use Mine options or Command Reference.", Toasts.WARN); return; }
+            cmd("vexbot team " + sel + " mine stop");
         });
     }
 

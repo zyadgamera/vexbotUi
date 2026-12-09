@@ -41,6 +41,11 @@ public final class ConfigStore {
         public int guiScale = 0;                   // -1 = never touch GUI scale, 0 = auto-fit, 1..6 fixed
         public String lastTab = "Home";
         public boolean showUnverified = false;
+        public String surface = "Charcoal";
+        public boolean borders = true, showHeads = true, applyTeamDefault = false;
+        public int refreshSecs = 8;
+        public TeamCfg teamDefault = new TeamCfg();
+        public List<String> homeHide = new ArrayList<>();
         public List<QA> quickActions = null;                                  // null = defaults
         public Map<String, List<QA>> qaLayouts = new LinkedHashMap<>();
         public Map<String, TeamCfg> teamCfg = new LinkedHashMap<>();
@@ -118,6 +123,9 @@ public final class ConfigStore {
         if (data.caves == null) data.caves = new ArrayList<>();
         if (data.memberEdit == null) data.memberEdit = new HashMap<>();
         if (data.customSmps == null) data.customSmps = new ArrayList<>();
+        if (data.teamDefault == null) data.teamDefault = new TeamCfg();
+        if (data.homeHide == null) data.homeHide = new ArrayList<>();
+        if (data.surface == null) data.surface = "Charcoal";
         if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();
         if (data.teamCfg == null) data.teamCfg = new LinkedHashMap<>();
         if (data.teamPresets == null) data.teamPresets = new LinkedHashMap<>();
@@ -130,6 +138,8 @@ public final class ConfigStore {
     public static void applyAppearance() {
         dev.vexcontrol.ui.Gfx.opacity = Math.max(0.3f, Math.min(1f, data.uiOpacity));
         dev.vexcontrol.ui.Gfx.maxRadius = Math.max(0, Math.min(10, data.cornerRadius));
+        dev.vexcontrol.ui.Gfx.borders = data.borders;
+        dev.vexcontrol.ui.Theme.setSurface(data.surface);
     }
 
     public static void save() {

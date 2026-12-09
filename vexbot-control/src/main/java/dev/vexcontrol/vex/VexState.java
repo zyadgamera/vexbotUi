@@ -21,7 +21,7 @@ public final class VexState {
         VexLink.runQuiet("vexbot team list");
     }
 
-    public static void refreshIfStale() { if (System.currentTimeMillis() - lastRefresh > 8000) refresh(); }
+    public static void refreshIfStale() { if (System.currentTimeMillis() - lastRefresh > Math.max(2, dev.vexcontrol.config.ConfigStore.data.refreshSecs) * 1000L) refresh(); }
 
     /** True = hide this chat line (it was a background refresh). */
     public static boolean swallow(String raw) { return System.currentTimeMillis() < silentUntil && raw.startsWith("[VexBot]"); }

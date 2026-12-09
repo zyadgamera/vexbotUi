@@ -42,10 +42,21 @@ public class HomePage extends Page {
         TextRenderer f = host.font();
         if (mode == 1 && qe != null) { qe.renderPage(c, mx, my); return; }
         if (mode == 2 && ap != null) { ap.renderPage(c, mx, my); return; }
-        int gap = 6, r1 = Math.max(112, h * 27 / 100), r2 = Math.max(120, h * 40 / 100), r3 = Math.max(104, h - r1 - r2 - gap * 2);
-        int y2 = y + r1 + gap, y3 = y2 + r2 + gap;
+        int gap = 6;
+        boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {!hid("SMP"), !hid("Settings"), !hid("Activity")};
+        boolean[] rv = {any(v1), any(v2), any(v3)};
+        int[] mn = {112, 120, 104}, wt = {27, 40, 33}, rh = new int[3];
+        int nv = 0, sw = 0; for (int i = 0; i < 3; i++) if (rv[i]) { nv++; sw += wt[i]; }
+        if (nv == 0) { Gfx.fit(c, f, "All Home panels are hidden. Turn some on in Settings > Advanced.", x + 10, y + 10, w - 20, Theme.MUTED); return; }
+        int avail = h - gap * (nv - 1);
+        for (int i = 0; i < 3; i++) if (rv[i]) rh[i] = Math.max(mn[i], avail * wt[i] / sw);
+        int r1 = rh[0], r2 = rh[1], r3 = rh[2];
+        int y2 = y + r1 + (r1 > 0 ? gap : 0), y3 = y2 + r2 + (r2 > 0 ? gap : 0);
         // ---- row 1
-        int ow = (w - gap * 2) * 42 / 100, qw = (w - gap * 2) * 29 / 100, tw = w - ow - qw - gap * 2;
+        int[] w1 = split(w, gap, new int[]{42, 29, 29}, v1);
+        int ow = w1[0], qw = w1[1], tw = w1[2];
+        qx0 = 0; qy0 = 0; qw0 = 0; qh0 = 0;
+        if (ow > 0) {
         Gfx.card(c, f, x, y, ow, r1, "Overview", null);
         Logo.draw(c, x + 10, y + 26, 48);
         Gfx.textS(c, f, "VexBot Control", x + 64, y + 30, Theme.TEXT);
@@ -58,7 +69,9 @@ public class HomePage extends Page {
         Gfx.fit(c, f, "Active bots: " + VexState.bots.size(), x + ow / 3 + 20, sy, ow / 3 - 20, Theme.TEXT);
         c.drawItem(Icons.item("white_banner"), x + ow * 2 / 3, sy - 4);
         Gfx.fit(c, f, "Teams: " + VexState.teams.size(), x + ow * 2 / 3 + 20, sy, ow / 3 - 24, Theme.TEXT);
-        int qx = x + ow + gap;
+        }
+        int qx = x + ow + (ow > 0 ? gap : 0);
+        if (qw > 0) {
         Gfx.card(c, f, qx, y, qw, r1, "Quick Actions", null);
         ui.button(c, f, "Edit", Icons.item("writable_book"), qx + qw - 58, y + 6, 50, 14, 0, () -> openMode(1));
         List<ConfigStore.QA> qas = QuickActions.list();
@@ -70,7 +83,9 @@ public class HomePage extends Page {
             Gfx.fit(cc, f, q.label.isBlank() ? "(no label)" : q.label, rx + 26, ry + (rh - 8) / 2, rw - 30, hv ? 0xFFFFFFFF : Theme.TEXT);
         }, i -> QuickActions.run(qas.get(i), host));
         if (qas.isEmpty()) Gfx.fit(c, f, "No actions. Press Edit to add some.", qx + 12, y + 32, qw - 20, Theme.MUTED);
-        int tx = qx + qw + gap;
+        }
+        int tx = qx + qw + (qw > 0 ? gap : 0);
+        if (tw > 0) {
         Gfx.card(c, f, tx, y, tw, r1, "Active Teams", null);
         ui.button(c, f, "View All", null, tx + tw - 64, y + 6, 56, 14, 0, () -> host.openTab("Teams"));
         int ty = y + 28;
@@ -82,8 +97,11 @@ public class HomePage extends Page {
             Gfx.fit(c, f, e.getValue(), tx + 32, ty + 10, tw - 40, Theme.MUTED);
             ty += 22;
         }
+        }
         // ---- row 2
-        int bw = (w - gap) * 55 / 100, kw = w - bw - gap;
+        int[] w2 = split(w, gap, new int[]{55, 45}, v2);
+        int bw = w2[0], kw = w2[1];
+        if (bw > 0) {
         Gfx.card(c, f, x, y2, bw, r2, "Bot List", "Manage your bots");
         ui.button(c, f, "Refresh", Icons.item("clock"), x + bw - 82, y2 + 7, 74, 16, 0, VexState::refresh);
         bots.rowH = 28;
@@ -96,7 +114,9 @@ public class HomePage extends Page {
             ui.button(cc, f, "Configure", null, rx + rw - 128, ry + 4, 62, rh - 8, 0, () -> host.openTab("Behaviour"));
         }, i -> {});
         if (VexState.bots.isEmpty()) Gfx.fit(c, f, "No bots active. Press Spawn Bots or open Bots.", x + 16, y2 + 44, bw - 30, Theme.MUTED);
-        int kx = x + bw + gap;
+        }
+        int kx = x + bw + (bw > 0 ? gap : 0);
+        if (kw > 0) {
         Gfx.card(c, f, kx, y2, kw, r2, "Keybinds", "Profile: " + ConfigStore.data.activeProfile);
         ui.button(c, f, "Edit", Icons.item("lever"), kx + kw - 58, y2 + 7, 50, 16, 0, () -> host.openTab("Keybinds"));
         List<Binding> bl = ConfigStore.bindings();
@@ -114,23 +134,45 @@ public class HomePage extends Page {
             Gfx.dot(c, kx + kw - 22, ky + 2, 6, !b.enabled ? Theme.MUTED : KeybindManager.hasConflict(b) ? Theme.BAD : Theme.OK);
             ky += 18;
         }
+        }
         // ---- row 3
-        int w3 = (w - gap * 2) / 3;
+        int[] w33 = split(w, gap, new int[]{1, 1, 1}, v3);
+        int w3 = w33[0];
+        if (w3 > 0) {
         Gfx.card(c, f, x, y3, w3, r3, "SMP & Profiles", "Fight members of popular SMPs");
         c.drawItem(Icons.item("grass_block"), x + 12, y3 + 34);
         Gfx.fit(c, f, "Arena + rosters", x + 34, y3 + 38, w3 - 44, Theme.TEXT);
         ui.button(c, f, "Open SMP Arena", Icons.item("diamond_sword"), x + 8, y3 + r3 - 26, w3 - 16, 20, 1, () -> host.openTab("SMP"));
-        int x3 = x + w3 + gap;
-        Gfx.card(c, f, x3, y3, w3, r3, "Settings & Extensions", "Configure everything");
-        ui.button(c, f, "General Settings", Icons.item("repeater"), x3 + 8, y3 + 32, w3 - 16, 18, 0, () -> host.openTab("Settings"));
-        ui.button(c, f, "Extensions", Icons.item("piston"), x3 + 8, y3 + 54, w3 - 16, 18, 0, () -> host.openTab("Extensions"));
-        ui.button(c, f, "Kit Editor", Icons.item("chest"), x3 + 8, y3 + 76, w3 - 16, 18, 0, () -> host.openTab("Equipment"));
-        int x4 = x3 + w3 + gap;
-        Gfx.card(c, f, x4, y3, w - (x4 - x), r3, "Recent Activity", "Commands, bots, teams, errors");
-        ui.button(c, f, "More", null, x4 + w - (x4 - x) - 50, y3 + 7, 42, 14, 0, () -> openMode(2));
+        }
+        int ws = w33[1];
+        int x3 = x + w3 + (w3 > 0 ? gap : 0);
+        if (ws > 0) {
+        Gfx.card(c, f, x3, y3, ws, r3, "Settings & Extensions", "Configure everything");
+        ui.button(c, f, "General Settings", Icons.item("repeater"), x3 + 8, y3 + 32, ws - 16, 18, 0, () -> host.openTab("Settings"));
+        ui.button(c, f, "Extensions", Icons.item("piston"), x3 + 8, y3 + 54, ws - 16, 18, 0, () -> host.openTab("Extensions"));
+        ui.button(c, f, "Kit Editor", Icons.item("chest"), x3 + 8, y3 + 76, ws - 16, 18, 0, () -> host.openTab("Equipment"));
+        }
+        int wa = w33[2];
+        int x4 = x3 + ws + (ws > 0 ? gap : 0);
+        if (wa > 0) {
+        Gfx.card(c, f, x4, y3, wa, r3, "Recent Activity", "Commands, bots, teams, errors");
+        ui.button(c, f, "More", null, x4 + wa - 50, y3 + 7, 42, 14, 0, () -> openMode(2));
         int ay = y3 + 34;
-        for (Activity.Entry e : Activity.view("all", "")) { if (ay + 10 > y3 + r3) break; Gfx.dot(c, x4 + 12, ay + 2, 5, e.kind().equals("error") ? Theme.BAD : e.kind().equals("warn") ? Theme.WARN : Theme.ACCENT); Gfx.fit(c, f, e.text(), x4 + 22, ay, w - (x4 - x) - 30, Theme.MUTED); ay += 11; }
+        for (Activity.Entry e : Activity.view("all", "")) { if (ay + 10 > y3 + r3) break; Gfx.dot(c, x4 + 12, ay + 2, 5, e.kind().equals("error") ? Theme.BAD : e.kind().equals("warn") ? Theme.WARN : Theme.ACCENT); Gfx.fit(c, f, e.text(), x4 + 22, ay, wa - 30, Theme.MUTED); ay += 11; }
         if (Activity.size() == 0) Gfx.fit(c, f, "Nothing yet.", x4 + 12, ay, 100, Theme.MUTED);
+        }
+    }
+
+    private static boolean hid(String n) { return ConfigStore.data.homeHide.contains(n); }
+    private static boolean any(boolean[] v) { for (boolean b : v) if (b) return true; return false; }
+    private static int[] split(int total, int gap, int[] wt, boolean[] vis) {
+        int n = 0, sw = 0; for (int i = 0; i < wt.length; i++) if (vis[i]) { n++; sw += wt[i]; }
+        int[] out = new int[wt.length];
+        if (n == 0) return out;
+        int avail = total - gap * (n - 1), used = 0, last = -1;
+        for (int i = 0; i < wt.length; i++) if (vis[i]) { out[i] = avail * wt[i] / sw; used += out[i]; last = i; }
+        out[last] += avail - used;
+        return out;
     }
 
     @Override public boolean scrolled(double a) {

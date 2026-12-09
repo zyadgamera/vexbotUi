@@ -11,6 +11,7 @@ public final class Gfx {
     private static final int[][] INSETS = new int[16][];
     public static float opacity = 1f;
     public static int maxRadius = 8;
+    public static boolean borders = true;
     private Gfx() {}
 
     public static int lerp(int a, int b, float t) {
@@ -58,6 +59,7 @@ public final class Gfx {
     }
 
     public static void rrB(DrawContext c, int x, int y, int w, int h, int r, int fill, int border) {
+        if (!borders) { rr(c, x, y, w, h, r, fill); return; }
         if (opacity < 0.999f) {   // no double blending: fill once, border as thin strips
             rr(c, x, y, w, h, r, fill);
             int b = alpha(border, opacity);

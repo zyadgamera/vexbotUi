@@ -2004,5 +2004,26 @@
   "advanced": false,
   "stopLabel": "",
   "id": "tools:Give control panel item"
+ },
+ {
+  "tab": "teams",
+  "label": "Team mine (options)",
+  "desc": "Team mining. Type the options exactly as the server's usage shows (see Teams > Mine).",
+  "template": "vexbot team {team} mine {options}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "options",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "teams:Team mine (options)"
  }
 ]

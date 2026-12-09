@@ -19,6 +19,8 @@ public class SettingsPage extends Page {
     private static boolean appMode = false;
     private final AppSettingsPage app = new AppSettingsPage();
     public void focus(String key) { appMode = false; query = key; sel = 0; }
+    public static void showVexBot() { appMode = false; }
+    @Override public int minHeight() { return appMode ? 380 : 330; }
 
     @Override protected void init() {
         if (appMode) { app.layout(host, ui, x, y + 26, w, h - 26); app.initPage(); return; }
