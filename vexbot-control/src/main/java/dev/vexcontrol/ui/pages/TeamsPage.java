@@ -37,9 +37,9 @@ public class TeamsPage extends Page {
         if (sel.isEmpty() || !teamNames().contains(sel)) sel = teamNames().isEmpty() ? "" : teamNames().get(0);
         field(x, y + h - 52, c1 - 6, 18, "New team name", newName, v -> newName = v);
         int x2 = x + c1 + 6, x3 = x2 + c2 + 6;
-        field(x2 + 8, y + 176, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
-        field(x2 + c2 - 8 - 56, y + 176, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
-        field(x3 + 8, y + 160, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
+        field(x2 + 8, y + 186, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
+        field(x2 + c2 - 8 - 56, y + 186, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
+        field(x3 + 8, y + 182, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
     }
 
     private List<String> teamNames() {
@@ -100,7 +100,7 @@ public class TeamsPage extends Page {
             ui.button(c, f, "Show members (in chat)", null, x2 + 8, yy, bw, 20, 0, () -> VexLink.runUi("vexbot team " + sel + " members list")); yy += 26;
             Gfx.text(c, f, "Spawn into team", x2 + 8, yy, Theme.MUTED);
             // fields sit at y+176 (init); buttons below them
-            int sy = y + 198;
+            int sy = y + 208;
             ui.button(c, f, "Spawn bot", null, x2 + 8, sy, hw, 20, 0, () -> cmd("vexbot team " + sel + " spawn" + (spawnName.isBlank() ? "" : " " + spawnName.trim())));
             ui.button(c, f, "Mass spawn", null, x2 + 12 + hw, sy, hw, 20, 0, () -> {
                 String a = spawnAmt.trim();
@@ -137,9 +137,9 @@ public class TeamsPage extends Page {
             if (kits.isEmpty()) { Toasts.push("No saved kits. Build one in Equipment.", Toasts.INFO); return; }
             int i = kits.indexOf(tc.kit); tc.kit = i + 1 >= kits.size() ? "" : kits.get(i + 1); ConfigStore.save();
         }); yy += 22;
-        Gfx.text(c, f, "Follow player (below)", x3 + 8, yy - 2 + 0, Theme.MUTED);
+        Gfx.text(c, f, "Follow player", x3 + 8, y + 171, Theme.MUTED);
         // follow field is at y+160; buttons under it
-        int fy = y + 182;
+        int fy = y + 204;
         ui.button(c, f, "Follow", null, x3 + 8, fy, hw, 18, 1, () -> {
             if (follow.isBlank()) { Toasts.push("Type a player name to follow.", Toasts.WARN); return; }
             String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.Mc.selfName() : follow.trim();
