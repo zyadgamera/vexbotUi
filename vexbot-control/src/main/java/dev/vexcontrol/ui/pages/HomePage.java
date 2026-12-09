@@ -45,12 +45,12 @@ public class HomePage extends Page {
         int gap = 6;
         boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {!hid("SMP"), !hid("Settings"), !hid("Activity")};
         boolean[] rv = {any(v1), any(v2), any(v3)};
-        int[] mn = {112, 120, 104}, wt = {27, 40, 33}, rh = new int[3];
+        int[] mn = {112, 120, 104}, wt = {27, 40, 33}, rowH = new int[3];
         int nv = 0, sw = 0; for (int i = 0; i < 3; i++) if (rv[i]) { nv++; sw += wt[i]; }
         if (nv == 0) { Gfx.fit(c, f, "All Home panels are hidden. Turn some on in Settings > Advanced.", x + 10, y + 10, w - 20, Theme.MUTED); return; }
         int avail = h - gap * (nv - 1);
-        for (int i = 0; i < 3; i++) if (rv[i]) rh[i] = Math.max(mn[i], avail * wt[i] / sw);
-        int r1 = rh[0], r2 = rh[1], r3 = rh[2];
+        for (int i = 0; i < 3; i++) if (rv[i]) rowH[i] = Math.max(mn[i], avail * wt[i] / sw);
+        int r1 = rowH[0], r2 = rowH[1], r3 = rowH[2];
         int y2 = y + r1 + (r1 > 0 ? gap : 0), y3 = y2 + r2 + (r2 > 0 ? gap : 0);
         // ---- row 1
         int[] w1 = split(w, gap, new int[]{42, 29, 29}, v1);
