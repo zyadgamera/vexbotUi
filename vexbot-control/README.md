@@ -47,3 +47,12 @@ Known limitations:
 - Bot team/health/action are not reported by VexBot, so the Bots page does not show them.
 - Server kits: names come from tab-completion; permission and bot-giving support are shown as unverified.
 - Money SMP is combat-only; no economy features exist.
+
+## Control Center 2.1 additions (compiles in CI; not tested in-game)
+- Pages scroll when the window is short; GUI scale auto-fits small screens (restored on close). Appearance settings: opacity, layout, sidebar width, corner radius, GUI scale, remember tab.
+- Orange VEX BOT logo (from the mod icon) in the header and Home.
+- SMP data: only entries with a stated source are shown by default; unverified names are hidden behind "Show unverified". Mark verified, disable, custom SMPs, import/export. Restore keeps your username corrections. Dominion/Afterlife/Life SMP were removed (unverified).
+- Customizable Quick Actions (real catalog commands, parameters, icons, order, saved layouts, key binding via the existing Keybinds).
+- Teams page (create/delete, members, spawn, follow, hide, behaviour settings sent only when set). VexBot reports only member counts.
+- Activity log with search and filters (session only).
+Not done: per-bot profiles/behaviour editor, keybind profile import/export, background blur, panel visibility toggles, "mine"/"combat" actions (no such VexBot command exists in the catalog).
