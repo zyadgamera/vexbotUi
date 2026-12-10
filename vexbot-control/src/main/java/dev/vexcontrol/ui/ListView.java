@@ -21,9 +21,9 @@ public final class ListView {
             float t = ui.hover(x * 31 + ry * 977 + i, hov);
             int bg = sel ? Theme.ACCENT_DK : Gfx.lerp(Theme.CARD, Theme.CARD2, t);
             Gfx.rrB(c, x, ry, w - bar - 2, rowH - 2, 5, bg, sel ? Theme.ACCENT : Theme.BORDER);
-            row.draw(c, i, x, ry, w - bar - 2, rowH - 2, sel, hov);
             int idx = i;
             ui.hit(x, ry, w - bar - 2, rowH - 2, () -> onClick.accept(idx));
+            row.draw(c, i, x, ry, w - bar - 2, rowH - 2, sel, hov);
         }
         if (count > vis) {
             int bh = Math.max(16, h * vis / count), travel = Math.max(1, h - bh), maxScroll = count - vis;

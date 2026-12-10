@@ -21,7 +21,11 @@ public final class DragonGuard {
         cooldown = 20;
         if (Mc.client().world == null || Mc.client().player == null) return;
         if (!"end".equals(Mc.currentDimension())) { status = "Idle (not in the End)"; wasPresent = false; attempts = 0; return; }
-        if (!Mc.dragonPresent()) { status = "Watching: no Ender Dragon present"; wasPresent = false; attempts = 0; return; }
+        if (!Mc.dragonPresent()) {
+            status = "Watching: no Ender Dragon present"; wasPresent = false; attempts = 0;
+            try { Mc.client().inGameHud.getBossBarHud().clear(); } catch (Throwable ignored) { }   // a leftover dragon bar with no dragon
+            return;
+        }
         status = "Ender Dragon detected - removing";
         if (!wasPresent) { wasPresent = true; Toasts.push("Ender Dragon detected - removing it", Toasts.WARN); }
         attempts++;

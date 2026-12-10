@@ -32,8 +32,8 @@ public final class ConfigStore {
         public boolean winMax = false, minimized = false;
         public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
         public float animSpeed = 1f;
-        public java.util.List<String> tabOrder = new java.util.ArrayList<>(), tabHidden = new java.util.ArrayList<>(); public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
-        public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
+        public java.util.List<String> tabOrder = new java.util.ArrayList<>(), tabHidden = new java.util.ArrayList<>(); public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public float uiScale = 1f; public boolean shotsOff, shotsAutoOff; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
+        public String afterCommand = "KEEP";   // KEEP | MINIMIZE | CLOSE
         public float uiOpacity = 1f;               // 0.3 .. 1
         public boolean compactLayout = false, rememberTab = true;
         public int sidebarW = 0;                   // 0 = automatic
@@ -144,6 +144,7 @@ public final class ConfigStore {
                 data.quickActions.add(dev.vexcontrol.vex.QuickActions.op("Allow Wandering", "oak_boat", "tools:Any command", "command", "vexbot settings wander true"));
             }
         }
+        if (data.themeVer < 6) { data.themeVer = 6; data.afterCommand = "KEEP"; data.guiScale = -1; data.uiScale = 1f; }
         if (data.tabOrder == null) data.tabOrder = new java.util.ArrayList<>();
         if (data.tabHidden == null) data.tabHidden = new java.util.ArrayList<>();
         if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();

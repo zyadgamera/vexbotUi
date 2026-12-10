@@ -118,16 +118,17 @@ public class AppSettingsPage extends Page {
         ui.button(c, f, "+", null, bxs + 52, l0 + 61, 20, 18, 0, () -> { d.sidebarW = SIDEBAR[Math.min(SIDEBAR.length - 1, sIdx + 1)]; ConfigStore.save(); host.rebuild(); });
         stepper(c, f, cx + 10, l0 + 88, "Corner radius", d.cornerRadius, 0, 10, v -> { d.cornerRadius = v; ConfigStore.applyAppearance(); });
         // right: scale + preview
-        card(c, f, rx, y0, cw, "GUI scale", 104);
-        String mode = d.guiScale < 0 ? "Game setting (not changed)" : d.guiScale == 0 ? "Auto-fit to this screen" : "Fixed " + d.guiScale;
-        Gfx.fit(c, f, "Mode: " + mode, rx + 10, y0 + 22, cw - 20, Theme.TEXT);
-        int eff = (int) Math.round(Mc.client().getWindow().getScaleFactor());
-        int b3 = (cw - 20 - 8) / 3;
-        ui.button(c, f, "Smaller", null, rx + 10, y0 + 36, b3, 20, 0, () -> { d.guiScale = Math.max(1, eff - 1); ConfigStore.save(); ControlScreen.rescale(); });
-        ui.button(c, f, "Auto", null, rx + 14 + b3, y0 + 36, b3, 20, d.guiScale == 0 ? 2 : 0, () -> { d.guiScale = 0; ConfigStore.save(); ControlScreen.rescale(); });
-        ui.button(c, f, "Larger", null, rx + 18 + b3 * 2, y0 + 36, b3, 20, 0, () -> { d.guiScale = Math.min(6, eff + 1); ConfigStore.save(); ControlScreen.rescale(); });
-        ui.button(c, f, "Do not change the game's GUI scale", null, rx + 10, y0 + 60, cw - 20, 18, d.guiScale < 0 ? 2 : 0, () -> { d.guiScale = -1; ConfigStore.save(); ControlScreen.rescale(); });
-        Gfx.fit(c, f, "Current scale: " + eff + ". Restored when the window closes.", rx + 10, y0 + 84, cw - 20, Theme.MUTED);
+        card(c, f, rx, y0, cw, "Window size", 104);
+        slider(c, f, rx + 10, y0 + 24, cw - 20, "Scale", (Math.max(0.5f, Math.min(3f, d.uiScale)) - 0.5f) / 2.5f,
+            v -> { d.uiScale = Math.round((0.5f + 2.5f * v) * 20f) / 20f; }, Math.round(d.uiScale * 100) + "%", () -> { ConfigStore.save(); ControlScreen.reflow(); });
+        float[] presets = {0.75f, 1f, 1.25f, 1.5f, 2f};
+        int pb = (cw - 20 - 4 * 4) / 5;
+        for (int i = 0; i < presets.length; i++) { float pv = presets[i]; ui.button(c, f, Math.round(pv * 100) + "%", null, rx + 10 + i * (pb + 4), y0 + 50, pb, 18, Math.abs(d.uiScale - pv) < 0.01f ? 2 : 0, () -> { d.uiScale = pv; ConfigStore.save(); ControlScreen.reflow(); }); }
+        ui.button(c, f, "Fit to this screen", null, rx + 10, y0 + 72, cw - 20, 18, 0, () -> {
+            var win = Mc.client().getWindow();
+            d.uiScale = Math.max(0.5f, Math.min(1f, Math.round(Math.min(win.getScaledWidth() / 760f, win.getScaledHeight() / 460f) * 20f) / 20f));
+            ConfigStore.save(); ControlScreen.reflow();
+        });
         // live preview
         int p0 = y0 + 112;
         card(c, f, rx, p0, cw, "Live preview", 150);
@@ -218,6 +219,9 @@ public class AppSettingsPage extends Page {
         card(c, f, rx, y0, cw, "Cave scan limits", 76);
         stepper(c, f, rx + 10, y0 + 24, "Radius (chunks)", d.caveRadius, 2, 16, v -> d.caveRadius = v);
         stepper(c, f, rx + 10, y0 + 48, "Budget (ms per tick)", d.caveBudgetMs, 1, 12, v -> d.caveBudgetMs = v);
+        card(c, f, rx, y0 + 84, cw, "Location screenshots", 70);
+        toggle(c, f, rx + 10, y0 + 84 + 24, cw - 20, "Save a screenshot with each location", !d.shotsOff, () -> { d.shotsOff = !d.shotsOff; d.shotsAutoOff = false; ConfigStore.save(); });
+        Gfx.fit(c, f, d.shotsAutoOff ? "Turned off automatically after a failed capture." : "Hides the HUD and hand for a moment.", rx + 10, y0 + 84 + 48, cw - 20, d.shotsAutoOff ? Theme.WARN : Theme.MUTED);
     }
 
     private void performance(DrawContext c, TextRenderer f, ConfigStore.Data d, int cx, int cw, int rx) {
@@ -304,6 +308,10 @@ public class AppSettingsPage extends Page {
     private static int spacing(ConfigStore.Data d) { return d.panelGap > 0 ? d.panelGap : d.compactLayout ? 4 : 8; }
 
     private void slider(DrawContext c, TextRenderer f, int sx, int sy, int sw, String label, float v01, java.util.function.Consumer<Float> set, String shown) {
+        slider(c, f, sx, sy, sw, label, v01, set, shown, ConfigStore::save);
+    }
+
+    private void slider(DrawContext c, TextRenderer f, int sx, int sy, int sw, String label, float v01, java.util.function.Consumer<Float> set, String shown, Runnable end) {
         Gfx.text(c, f, label, sx, sy + 4, Theme.TEXT);
         int tx = sx + 80, tw = sw - 80 - 40;
         Gfx.rr(c, tx, sy + 7, tw, 4, 2, Theme.INPUT);
@@ -311,6 +319,6 @@ public class AppSettingsPage extends Page {
         Gfx.rr(c, tx, sy + 7, kx - tx, 4, 2, Theme.ACCENT);
         Gfx.rrB(c, kx - 4, sy + 2, 8, 14, 3, Theme.ACCENT_HI, Theme.BORDER);
         Gfx.text(c, f, shown, tx + tw + 8, sy + 4, Theme.MUTED);
-        ui.hit(tx - 4, sy, tw + 8, 18, () -> ui.startDragX(px -> set.accept(Math.max(0f, Math.min(1f, (px - tx) / (float) tw))), ConfigStore::save));
+        ui.hit(tx - 4, sy, tw + 8, 18, () -> ui.startDragX(px -> set.accept(Math.max(0f, Math.min(1f, (px - tx) / (float) tw))), end));
     }
 }

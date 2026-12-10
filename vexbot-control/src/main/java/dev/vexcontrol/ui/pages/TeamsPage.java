@@ -101,8 +101,8 @@ public class TeamsPage extends Page {
             int hw = (bw - 4) / 2;
             ui.button(c, f, "Add all bots", null, x2 + 8, yy, hw, 20, 0, () -> cmd("vexbot team " + sel + " members addall"));
             ui.button(c, f, "Clear members", null, x2 + 12 + hw, yy, hw, 20, 0, () -> cmd("vexbot team " + sel + " members clear")); yy += 24;
-            ui.button(c, f, "Show members (in chat)", null, x2 + 8, yy, bw, 20, 0, () -> VexLink.runUi("vexbot team " + sel + " members list")); yy += 26;
-            Gfx.text(c, f, "Spawn into team", x2 + 8, yy, Theme.MUTED);
+            ui.button(c, f, "List members in chat", null, x2 + 8, yy, bw, 20, 0, () -> VexLink.runUi("vexbot team " + sel + " members list")); yy += 26;
+            Gfx.text(c, f, "Spawn new bots into this team", x2 + 8, yy, Theme.MUTED);
             // fields sit at y+176 (init); buttons below them
             int sy = y + 208;
             ui.button(c, f, "Spawn bot", null, x2 + 8, sy, hw, 20, 0, () -> cmd("vexbot team " + sel + " spawn" + (spawnName.isBlank() ? "" : " " + spawnName.trim())));
@@ -114,7 +114,7 @@ public class TeamsPage extends Page {
             // look: colour + icon (local)
             ConfigStore.TeamCfg tc = cfg();
             int ly = sy + 32;
-            Gfx.text(c, f, "Look (local only)", x2 + 8, ly, Theme.MUTED); ly += 12;
+            Gfx.text(c, f, "Colour and icon (only shown in this mod)", x2 + 8, ly, Theme.MUTED); ly += 12;
             for (int i = 0; i < COLORS.length; i++) {
                 int col = COLORS[i], sx = x2 + 8 + i * 22;
                 Gfx.rrB(c, sx, ly, 18, 16, 4, 0xFF000000 | col, tc.color == col ? 0xFFFFFFFF : Theme.BORDER);
@@ -126,22 +126,22 @@ public class TeamsPage extends Page {
         }
         // ---------------- right: behaviour
         int x3 = x2 + c2 + 6;
-        Gfx.card(c, f, x3, top, c3, bh, "Team behaviour", "Only values you set are sent");
+        Gfx.card(c, f, x3, top, c3, bh, "Team behaviour", "Set values, then press Apply");
         if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x3 + 10, top + 34, c3 - 20, Theme.MUTED); return; }
         ConfigStore.TeamCfg tc = cfg();
         int bw = c3 - 16, yy = top + 32, hw = (bw - 4) / 2;
-        ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "not set" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
-        ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "not set" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
-        ui.button(c, f, "Protect boss: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
-        ui.button(c, f, "Follow boss: " + lbl(tc.followboss), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.followboss = next(TRI, tc.followboss); ConfigStore.save(); }); yy += 22;
-        ui.button(c, f, "Formation keep: " + lbl(tc.maintainformation), null, x3 + 8, yy, hw, 18, 0, () -> { tc.maintainformation = next(TRI, tc.maintainformation); ConfigStore.save(); });
-        ui.button(c, f, "Retreat low: " + lbl(tc.retreatwhenlow), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.retreatwhenlow = next(TRI, tc.retreatwhenlow); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "unchanged" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "unchanged" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Guard leader: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
+        ui.button(c, f, "Stick to leader: " + lbl(tc.followboss), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.followboss = next(TRI, tc.followboss); ConfigStore.save(); }); yy += 22;
+        ui.button(c, f, "Keep formation: " + lbl(tc.maintainformation), null, x3 + 8, yy, hw, 18, 0, () -> { tc.maintainformation = next(TRI, tc.maintainformation); ConfigStore.save(); });
+        ui.button(c, f, "Retreat if hurt: " + lbl(tc.retreatwhenlow), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.retreatwhenlow = next(TRI, tc.retreatwhenlow); ConfigStore.save(); }); yy += 22;
         List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
         ui.button(c, f, tc.kit.isEmpty() ? "Pick a kit..." : "Kit: " + tc.kit + " (click to clear)", null, x3 + 8, yy, bw, 18, 0, () -> {
             if (tc.kit.isEmpty()) { EquipmentPage.openPicker(k -> { tc.kit = k; ConfigStore.save(); }, "Teams"); host.openTab("Equipment"); }
             else { tc.kit = ""; ConfigStore.save(); }
         }); yy += 22;
-        Gfx.text(c, f, "Follow player", x3 + 8, y + 171, Theme.MUTED);
+        Gfx.text(c, f, "Make the team follow a player", x3 + 8, y + 171, Theme.MUTED);
         // follow field is at y+160; buttons under it
         int fy = y + 204;
         ui.button(c, f, "Follow", null, x3 + 8, fy, hw, 18, 1, () -> {
@@ -152,8 +152,8 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Stop follow", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop")); fy += 22;
         ui.button(c, f, "Hide team", null, x3 + 8, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide"));
         ui.button(c, f, "Unhide", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide stop")); fy += 22;
-        ui.button(c, f, "Random gear", null, x3 + 8, fy, bw, 18, 0, () -> cmd("vexbot team " + sel + " gear")); fy += 26;
-        ui.button(c, f, "Apply behaviour to team", Icons.item("redstone"), x3 + 8, fy, bw, 22, 1, () -> apply(tc)); fy += 26;
+        ui.button(c, f, "Give random gear", null, x3 + 8, fy, bw, 18, 0, () -> cmd("vexbot team " + sel + " gear")); fy += 26;
+        ui.button(c, f, "Apply the settings above to the team", Icons.item("redstone"), x3 + 8, fy, bw, 22, 1, () -> apply(tc)); fy += 26;
         // presets
         List<String> pn = new ArrayList<>(ConfigStore.data.teamPresets.keySet());
         int pw = (bw - 4) / 2;
@@ -187,7 +187,7 @@ public class TeamsPage extends Page {
         });
     }
 
-    private static String lbl(String v) { return v.isEmpty() ? "-" : v; }
+    private static String lbl(String v) { return v.isEmpty() ? "unchanged" : v; }
     private static ConfigStore.TeamCfg copy(ConfigStore.TeamCfg s) {
         ConfigStore.TeamCfg t = new ConfigStore.TeamCfg();
         t.color = s.color; t.icon = s.icon; t.playstyle = s.playstyle; t.level = s.level; t.protectboss = s.protectboss; t.followboss = s.followboss;

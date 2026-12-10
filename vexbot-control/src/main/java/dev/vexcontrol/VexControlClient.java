@@ -28,6 +28,7 @@ public class VexControlClient implements ClientModInitializer {
     public void onInitializeClient() {
         Catalog.load();
         Smps.load();
+        dev.vexcontrol.arena.Locations.init();
         ConfigStore.load();
         Mc.registerOpenKey();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> ControlScreen.restoreScale());

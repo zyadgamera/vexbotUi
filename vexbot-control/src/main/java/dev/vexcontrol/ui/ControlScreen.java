@@ -192,6 +192,12 @@ public class ControlScreen extends Screen {
 
     private void toggleMax() { maximized = !maximized; if (!maximized) { ConfigStore.Data d = ConfigStore.data; if (d.winW > 0) { ww = d.winW; wh = d.winH; wx = d.winX; wy = d.winY; } } clampRect(); saveRect(); rebuild(); }
 
+    /** Window scale (0.5x - 3x). The window is drawn through a scaled matrix, so any size works, not only whole GUI scales. */
+    private static float scale() { float s = ConfigStore.data.uiScale; return s < 0.5f || s > 3f ? 1f : s; }
+    private Click sc(Click k) { float s = scale(); return s == 1f ? k : new Click(k.x() / s, k.y() / s, k.buttonInfo()); }
+    /** Re-lays the open window out at the current scale. */
+    public static void reflow() { ControlScreen s = open; if (s != null) s.clearAndInit(); }
+
     private int btn() { return ConfigStore.data.touchMode ? 26 : 22; }
     private int margin() { return ConfigStore.data.touchMode ? 10 : 5; }
 
@@ -218,6 +224,7 @@ public class ControlScreen extends Screen {
     protected void init() {
         if (gone) return;
         open = this;
+        { float sc0 = scale(); var win = Mc.client().getWindow(); this.width = Math.round(win.getScaledWidth() / sc0); this.height = Math.round(win.getScaledHeight() / sc0); }
         if (applyScale()) return;   // the nested resize already laid everything out
         if (!rectReady) initRect(); else clampRect();
         ConfigStore.Data dd = ConfigStore.data;
@@ -245,6 +252,14 @@ public class ControlScreen extends Screen {
     // ---------------------------------------------------------------- drawing
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
+        float s = scale();
+        if (s == 1f) { renderInner(c, mx, my, delta); return; }
+        c.getMatrices().pushMatrix();
+        c.getMatrices().scale(s, s);
+        try { renderInner(c, Math.round(mx / s), Math.round(my / s), delta); } finally { c.getMatrices().popMatrix(); }
+    }
+
+    private void renderInner(DrawContext c, int mx, int my, float delta) {
         if (dirty && System.currentTimeMillis() - lastRebuild > 45 && dragMode != 0) rebuild();
         ui.begin(mx, my);
         TextRenderer f = font();
@@ -386,7 +401,8 @@ public class ControlScreen extends Screen {
 
     // ---------------------------------------------------------------- input
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    public boolean mouseClicked(Click click0, boolean doubled) {
+        Click click = sc(click0);
         double px = click.x(), py = click.y();
         if (!maximized) {
             int e = edgeAt(px, py);
@@ -403,7 +419,8 @@ public class ControlScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(Click click, double dx, double dy) {
+    public boolean mouseDragged(Click click0, double dx0, double dy0) {
+        Click click = sc(click0); double dx = dx0 / scale(), dy = dy0 / scale();
         double px = click.x(), py = click.y();
         if (dragMode == 1) {
             wx = (int) (startX + px - pressX); wy = (int) (startY + py - pressY);
@@ -433,14 +450,15 @@ public class ControlScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(Click click0) {
+        Click click = sc(click0);
         boolean was = dragMode != 0 || ui.dragging();
         if (dragMode != 0) { dragMode = 0; saveRect(); rebuild(); }
         ui.endDrag();
         return was || super.mouseReleased(click);
     }
 
-    @Override public boolean mouseScrolled(double mx, double my, double h, double v) { return page.scrolled(v) || scrollPage(v) || super.mouseScrolled(mx, my, h, v); }
+    @Override public boolean mouseScrolled(double mx, double my, double h, double v) { float s = scale(); return page.scrolled(v) || scrollPage(v) || super.mouseScrolled(mx / s, my / s, h, v); }
     @Override public boolean keyPressed(KeyInput input) { return page.keyPressed(input.key()) || super.keyPressed(input); }
     @Override public boolean shouldPause() { return false; }
 }

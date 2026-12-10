@@ -28,7 +28,16 @@ public final class Locations {
     private static ConfigStore.Place pending;
     private static String biomeWait, waitKind = "Biome";
     private static long biomeUntil;
+    private static boolean hudWas;
+    private static Path marker() { return shotDir().resolve(".capturing"); }
     private Locations() {}
+
+    /** A capture that never finished (crash) turns screenshots off, so a bad capture cannot crash the game twice. */
+    public static void init() {
+        try {
+            if (Files.exists(marker())) { Files.deleteIfExists(marker()); ConfigStore.data.shotsOff = true; ConfigStore.data.shotsAutoOff = true; ConfigStore.save(); }
+        } catch (Throwable ignored) { }
+    }
 
     public static Path shotDir() { return Mc.configDir().resolve("vexbotcontrol").resolve("shots"); }
 
@@ -54,15 +63,15 @@ public final class Locations {
 
     public static boolean inWorld() { return Mc.client().player != null && Mc.client().world != null; }
 
-    /** Saves the current view. Closes the window for a moment so the screenshot shows the world only, then reopens it. */
+    /** Saves the current view. Hides the HUD and hand, closes the window for a moment so the screenshot shows the world only, then reopens it. */
     public static void saveView(String name) {
         if (!inWorld()) { Toasts.push("Join a world first.", Toasts.WARN); return; }
         String n = name == null || name.isBlank() ? (biomeHere().isEmpty() ? "Saved view" : pretty(biomeHere())) : name.trim();
         ConfigStore.Place pl = here(n);
         ConfigStore.data.places.add(pl);
         ConfigStore.save();
-        pending = pl; countdown = 4;
-        Mc.client().setScreen(null);
+        if (ConfigStore.data.shotsOff) { Toasts.push("Location saved (no screenshot)", Toasts.OK); return; }
+        beginCapture(pl);
     }
 
     /** Re-reads position and camera into an existing location (and takes a new screenshot). */
@@ -71,8 +80,22 @@ public final class Locations {
         ConfigStore.Place h = here(pl.name);
         pl.dim = h.dim; pl.x = h.x; pl.y = h.y; pl.z = h.z; pl.yaw = h.yaw; pl.pitch = h.pitch; pl.biome = h.biome; pl.surface = false;
         ConfigStore.save();
-        pending = pl; countdown = 4;
-        Mc.client().setScreen(null);
+        if (ConfigStore.data.shotsOff) { Toasts.push("Location updated (no screenshot)", Toasts.OK); return; }
+        beginCapture(pl);
+    }
+
+    private static void beginCapture(ConfigStore.Place pl) {
+        var cl = Mc.client();
+        try { Files.createDirectories(shotDir()); Files.writeString(marker(), pl.id); } catch (Throwable ignored) { }
+        pending = pl; countdown = 8;
+        hudWas = cl.options.hudHidden;
+        cl.options.hudHidden = true;   // F1 style: no HUD, no hand
+        cl.setScreen(null);
+    }
+
+    private static void endCapture() {
+        try { Mc.client().options.hudHidden = hudWas; } catch (Throwable ignored) { }
+        try { Files.deleteIfExists(marker()); } catch (Throwable ignored) { }
     }
 
     public static void tick() {
@@ -81,25 +104,28 @@ public final class Locations {
         countdown = -1;
         ConfigStore.Place pl = pending; pending = null;
         var cl = Mc.client();
-        if (pl == null) return;
+        if (pl == null || cl.world == null) { endCapture(); return; }
         try {
             net.minecraft.client.util.ScreenshotRecorder.takeScreenshot(cl.getFramebuffer(), img -> {
                 try {
-                    NativeImage small = new NativeImage(TW, TH, false);
-                    for (int yy = 0; yy < TH; yy++) for (int xx = 0; xx < TW; xx++)
-                        small.setColorArgb(xx, yy, img.getColorArgb(xx * img.getWidth() / TW, yy * img.getHeight() / TH) | 0xFF000000);
-                    img.close();
-                    Files.createDirectories(shotDir());
-                    small.writeTo(shotDir().resolve(pl.id + ".png"));
-                    small.close();
-                    pl.shot = pl.id + ".png"; THUMBS.remove(pl.id); FAILED.remove(pl.id);
-                    ConfigStore.save();
-                } catch (Exception e) { dev.vexcontrol.VexControlClient.LOG.warn("screenshot save failed", e); }
-                cl.execute(Locations::reopen);
+                    int iw = img.getWidth(), ih = img.getHeight();
+                    if (iw > 0 && ih > 0) {
+                        NativeImage small = new NativeImage(TW, TH, false);
+                        for (int yy = 0; yy < TH; yy++) for (int xx = 0; xx < TW; xx++)
+                            small.setColorArgb(xx, yy, img.getColorArgb(Math.min(iw - 1, xx * iw / TW), Math.min(ih - 1, yy * ih / TH)) | 0xFF000000);
+                        Files.createDirectories(shotDir());
+                        small.writeTo(shotDir().resolve(pl.id + ".png"));
+                        small.close();
+                        pl.shot = pl.id + ".png"; THUMBS.remove(pl.id); FAILED.remove(pl.id);
+                        ConfigStore.save();
+                    }
+                } catch (Throwable e) { dev.vexcontrol.VexControlClient.LOG.warn("screenshot save failed", e); }
+                finally { try { img.close(); } catch (Throwable ignored) { } }
+                cl.execute(() -> { endCapture(); reopen(); });
             });
         } catch (Throwable t) {
             dev.vexcontrol.VexControlClient.LOG.warn("screenshot unavailable", t);
-            reopen();
+            endCapture(); reopen();
         }
     }
 
