@@ -24,11 +24,11 @@ public final class KitData {
     }
 
     static {
-        for (String m : new String[]{"netherite", "diamond", "iron"}) {
+        for (String m : new String[]{"netherite", "diamond", "iron", "golden", "chainmail", "leather"}) {
             item(m + "_helmet", "Armor", ""); item(m + "_chestplate", "Armor", ""); item(m + "_leggings", "Armor", ""); item(m + "_boots", "Armor", "");
         }
-        item("elytra", "Armor", "");
-        for (String m : new String[]{"netherite", "diamond", "iron", "stone"}) item(m + "_sword", "Weapons", "");
+        item("elytra", "Armor", ""); item("turtle_helmet", "Armor", "");
+        for (String m : new String[]{"netherite", "diamond", "iron", "golden", "stone", "wooden"}) item(m + "_sword", "Weapons", "");
         for (String m : new String[]{"netherite", "diamond", "iron"}) item(m + "_axe", "Weapons", "");
         item("mace", "Weapons", ""); item("shield", "Weapons", ""); item("netherite_pickaxe", "Weapons", "");
         item("bow", "Ranged", ""); item("crossbow", "Ranged", ""); item("trident", "Ranged", ""); item("arrow", "Ranged", ""); item("spectral_arrow", "Ranged", ""); item("wind_charge", "Ranged", "");
@@ -106,6 +106,20 @@ public final class KitData {
         for (String[] g : EXCL_EXTRA) if (Arrays.asList(g).contains(id)) for (String o : g) if (!o.equals(id)) ench.remove(o);
     }
 
+    /** Enchants whose PvP-set membership the user may switch (the protection types and thorns follow the choice group instead). */
+    public static boolean pvpEditable(Ench e) { return !(e.id().equals("thorns") || e.id().endsWith("_protection") && !e.id().equals("protection")); }
+    public static boolean isPvp(Ench e) {
+        var d = dev.vexcontrol.config.ConfigStore.data;
+        if (d.pvpOff.contains(e.id())) return false;
+        if (d.pvpOn.contains(e.id())) return true;
+        return e.pvp();
+    }
+    public static void togglePvp(Ench e) {
+        var d = dev.vexcontrol.config.ConfigStore.data; boolean now = !isPvp(e);
+        d.pvpOn.remove(e.id()); d.pvpOff.remove(e.id());
+        if (now != e.pvp()) (now ? d.pvpOn : d.pvpOff).add(e.id());
+        dev.vexcontrol.config.ConfigStore.save();
+    }
     public static ItemDef def(String key) { for (ItemDef d : ITEMS) if (d.key().equals(key)) return d; return null; }
 
     private static String enchCat(ItemDef d) {

@@ -253,11 +253,11 @@ public class SmpPage extends Page {
         Gfx.text(c, f, "Kit (VexBot kit name, optional)", fx, y2, Theme.MUTED);
         List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
         String kit = ConfigStore.data.fightKit;
-        ui.button(c, f, kit.isBlank() ? "No kit" : kit, null, fx, y2 + 11, fw - 54, 20, 0, () -> {
-            if (kits.isEmpty()) { Toasts.push("No saved kits yet. Build one in Equipment.", Toasts.INFO); return; }
-            int i = kits.indexOf(ConfigStore.data.fightKit);
-            ConfigStore.data.fightKit = i + 1 >= kits.size() ? "" : kits.get(i + 1); ConfigStore.save();
+        ui.button(c, f, kit.isBlank() ? "Pick a server kit..." : kit, Icons.item("chest"), fx, y2 + 11, fw - 54 - 62, 20, 0, () -> {
+            EquipmentPage.openPicker(k -> { ConfigStore.data.fightKit = k; ConfigStore.save(); }, "SMP");
+            host.openTab("Equipment");
         });
+        ui.button(c, f, "Build", Icons.item("anvil"), fx + fw - 54 - 58, y2 + 11, 58, 20, 0, () -> host.openTab("Equipment"));
         ui.button(c, f, "Clear", null, fx + fw - 50, y2 + 11, 50, 20, 0, () -> { ConfigStore.data.fightKit = ""; ConfigStore.save(); });
         y2 += 38;
         Gfx.text(c, f, "Arena", fx, y2, Theme.MUTED);

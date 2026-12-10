@@ -19,6 +19,7 @@ import java.util.*;
 public final class UserVerify {
     private static volatile boolean running;
     private static volatile int done, total, errors;
+    private static volatile long retryAt;
     private UserVerify() {}
 
     private static String k(String mc) { return mc == null ? "" : mc.toLowerCase(Locale.ROOT); }
@@ -29,6 +30,7 @@ public final class UserVerify {
     public static int done() { return done; }
     public static int total() { return total; }
     public static boolean failed() { return errors >= 3; }
+    private static void giveUp() { errors = 3; retryAt = System.currentTimeMillis() + 90_000; }
 
     /** Checks every name that has not been checked yet, in the background. */
     public static void verifyAll() {
@@ -39,6 +41,7 @@ public final class UserVerify {
             for (ConfigStore.ExtraMember x : ConfigStore.data.extraMembers.getOrDefault(s.id(), List.of()))
                 if (x.mc != null && x.mc.matches("[A-Za-z0-9_]{3,16}") && !ConfigStore.data.nameCheck.containsKey(k(x.mc))) todo.add(x.mc);
         }
+        if (errors >= 3 && System.currentTimeMillis() >= retryAt) errors = 0;
         if (todo.isEmpty() || errors >= 3) return;
         running = true; done = 0; total = todo.size();
         Thread t = new Thread(() -> {
@@ -52,9 +55,9 @@ public final class UserVerify {
                             JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
                             ConfigStore.data.nameCheck.put(k(n), o.get("id").getAsString());
                         } else if (r.statusCode() == 204 || r.statusCode() == 404) ConfigStore.data.nameCheck.put(k(n), "none");
-                        else if (r.statusCode() == 429) { errors = 3; break; }
-                        else if (++errors >= 3) break;
-                    } catch (Exception e) { if (++errors >= 3) break; }
+                        else if (r.statusCode() == 429) { giveUp(); break; }
+                        else if (++errors >= 3) { giveUp(); break; }
+                    } catch (Exception e) { if (++errors >= 3) { giveUp(); break; } }
                     done++;
                     Smps.invalidate();
                     try { Thread.sleep(220); } catch (InterruptedException ie) { break; }

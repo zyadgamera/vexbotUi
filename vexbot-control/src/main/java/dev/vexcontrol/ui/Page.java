@@ -43,7 +43,8 @@ public abstract class Page {
 
     protected void title(DrawContext c, String t, String sub) {
         Gfx.rr(c, x, y, 3, 22, 1, Theme.ACCENT);
-        Gfx.textS(c, host.font(), t, x + 9, y + 2, Theme.TEXT);
-        Gfx.text(c, host.font(), sub, x + 9, y + 13, Theme.MUTED);
+        int tw = Math.max(90, w * 56 / 100 - 12);
+        Gfx.textS(c, host.font(), host.font().trimToWidth(t, tw), x + 9, y + 2, Theme.TEXT);
+        Gfx.fit(c, host.font(), sub, x + 9, y + 13, tw, Theme.MUTED);
     }
 }

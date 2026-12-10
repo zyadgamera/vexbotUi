@@ -328,14 +328,15 @@ public class KitStudioPage extends Page {
         }
         int bw3 = (iw - 24) / 3, ey = y + 88;
         ui.button(c, f, "Max all", Icons.item("enchanted_book"), ix + 8, ey, bw3, 18, 1, () -> { it.ench.clear(); for (Ench e : en) if (KitData.wanted(e, en)) it.ench.put(e.id(), e.max()); changed(); });
-        ui.button(c, f, "PvP set", Icons.item("diamond_sword"), ix + 10 + bw3, ey, bw3, 18, 0, () -> { it.ench.clear(); for (Ench e : en) if (e.pvp() && KitData.wanted(e, en)) it.ench.put(e.id(), e.max()); changed(); });
+        ui.button(c, f, "PvP set", Icons.item("diamond_sword"), ix + 10 + bw3, ey, bw3, 18, 0, () -> { it.ench.clear(); for (Ench e : en) if (KitData.isPvp(e) && KitData.wanted(e, en)) it.ench.put(e.id(), e.max()); changed(); });
         ui.button(c, f, "Clear", null, ix + 12 + bw3 * 2, ey, bw3, 18, 0, () -> { it.ench.clear(); changed(); });
         int ly = ey + 22;
         KitData.Group g = KitData.groupFor(en);
         if (g != null) { ui.button(c, f, g.label() + ": " + KitData.nice(KitData.pref(g, en)) + " (click)", null, ix + 8, ly, iw - 16, 18, 0, () -> KitData.nextPref(g, en)); ly += 22; }
         enchLv.render(ui, c, ix + 6, ly, iw - 12, y + h - 8 - ly, en.size(), -1, (cc, i, x0, y0, w0, h0, sl, hv) -> {
             Ench e = en.get(i); int lvl = it.ench.getOrDefault(e.id(), 0);
-            Gfx.fit(cc, f, e.name(), x0 + 6, y0 + 5, w0 - 96, lvl > 0 ? Theme.TEXT : Theme.MUTED);
+            Gfx.fit(cc, f, e.name(), x0 + 6, y0 + 5, w0 - 134, lvl > 0 ? Theme.TEXT : Theme.MUTED);
+            if (KitData.pvpEditable(e)) ui.button(cc, f, "PvP", null, x0 + w0 - 108, y0 + 1, 30, h0 - 2, KitData.isPvp(e) ? 2 : 0, () -> KitData.togglePvp(e));
             ui.button(cc, f, "-", null, x0 + w0 - 74, y0 + 1, 16, h0 - 2, 0, () -> { int v = it.ench.getOrDefault(e.id(), 0) - 1; if (v <= 0) it.ench.remove(e.id()); else it.ench.put(e.id(), v); changed(); });
             Gfx.center(cc, f, lvl + "/" + e.max(), x0 + w0 - 40, y0 + 5, lvl > 0 ? Theme.ACCENT_HI : Theme.MUTED, false);
             ui.button(cc, f, "+", null, x0 + w0 - 22, y0 + 1, 16, h0 - 2, 0, () -> { KitData.applyExclusive(it.ench, e.id()); it.ench.put(e.id(), Math.min(e.max(), it.ench.getOrDefault(e.id(), 0) + 1)); changed(); });
