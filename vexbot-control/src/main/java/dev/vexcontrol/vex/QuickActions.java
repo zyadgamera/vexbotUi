@@ -31,6 +31,8 @@ public final class QuickActions {
         l.add(op("Freeze Movement", "lead", "movement:Freeze movement"));
         l.add(op("Unfreeze Movement", "saddle", "movement:Unfreeze movement"));
         l.add(op("Random Play Style", "bow", "behaviour:Random play style"));
+        l.add(op("Stop Wandering", "lead", "tools:Any command", "command", "vexbot settings wander false"));
+        l.add(op("Allow Wandering", "oak_boat", "tools:Any command", "command", "vexbot settings wander true"));
         l.add(nav("Open Teams", "white_banner", "Teams"));
         l.add(nav("Open Settings", "repeater", "Settings"));
         return l;

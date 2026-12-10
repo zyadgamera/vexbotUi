@@ -20,6 +20,9 @@ public class LocationsPage extends Page {
         "mushroom_fields", "lush_caves", "dripstone_caves", "deep_dark", "pale_garden"};
     private static final String[] NETHER = {"nether_wastes", "crimson_forest", "warped_forest", "soul_sand_valley", "basalt_deltas"};
     private static final String[] END = {"the_end", "end_highlands", "end_midlands", "small_end_islands", "end_barrens"};
+    private static final String[] STRUCTS = {"#village", "ancient_city", "trial_chambers", "mansion", "monument", "pillager_outpost", "stronghold", "desert_pyramid", "jungle_pyramid", "igloo",
+        "swamp_hut", "#shipwreck", "#ruined_portal", "#mineshaft", "trail_ruins", "buried_treasure", "fortress", "bastion_remnant", "end_city", "#ocean_ruin"};
+    private static boolean structMode;
 
     private static String selId = "", biomeQ = "", confirmDel = "", newName = "";
     private final ListView lv = new ListView(46), bio = new ListView(18);
@@ -56,7 +59,7 @@ public class LocationsPage extends Page {
             field(rx + 8 + cw + 6, cy, cw, 18, "Y", "" + p.y, v -> { try { p.y = Integer.parseInt(v.trim()); ConfigStore.save(); } catch (NumberFormatException ignored) {} });
             field(rx + 8 + 2 * (cw + 6), cy, cw, 18, "Z", "" + p.z, v -> { try { p.z = Integer.parseInt(v.trim()); ConfigStore.save(); } catch (NumberFormatException ignored) {} });
         }
-        field(rx + 8, bodyY + detailH + 36, rw - 16 - 66, 18, "Biome id, e.g. cherry_grove", biomeQ, v -> biomeQ = v);
+        field(rx + 8, bodyY + detailH + 36, rw - 16 - 66, 18, structMode ? "Structure, e.g. ancient_city" : "Biome id, e.g. cherry_grove", biomeQ, v -> biomeQ = v);
     }
 
     private int thumbW() { return Math.max(110, Math.min(176, rw * 38 / 100)); }
@@ -160,10 +163,12 @@ public class LocationsPage extends Page {
     private void drawFinder(DrawContext c, TextRenderer f) {
         int fy = bodyY + detailH + 8, fh = y + h - fy;
         if (fh < 90) return;
-        Gfx.card(c, f, rx, fy, rw, fh, "Find a biome", "Uses /locate biome (needs operator). Result is saved as a location.");
-        ui.button(c, f, Locations.searching() ? "..." : "Find", Icons.item("compass"), rx + rw - 8 - 58, bodyY + detailH + 36, 58, 18, 1, () -> Locations.findBiome(biomeQ));
+        Gfx.card(c, f, rx, fy, rw, fh, structMode ? "Find a structure" : "Find a biome", "Uses /locate (needs operator). The result is saved as a location.");
+        ui.button(c, f, "Biomes", null, rx + rw - 142, fy + 6, 66, 18, structMode ? 0 : 2, () -> { structMode = false; biomeQ = ""; host.rebuild(); });
+        ui.button(c, f, "Structures", null, rx + rw - 72, fy + 6, 64, 18, structMode ? 2 : 0, () -> { structMode = true; biomeQ = ""; host.rebuild(); });
+        ui.button(c, f, Locations.searching() ? "..." : "Find", Icons.item("compass"), rx + rw - 8 - 58, bodyY + detailH + 36, 58, 18, 1, () -> { if (structMode) Locations.findStructure(biomeQ); else Locations.findBiome(biomeQ); });
         String dm = Mc.currentDimension();
-        String[] src = dm.equals("nether") ? NETHER : dm.equals("end") ? END : OW;
+        String[] src = structMode ? STRUCTS : dm.equals("nether") ? NETHER : dm.equals("end") ? END : OW;
         String q = biomeQ.toLowerCase().replace(' ', '_');
         List<String> list = new ArrayList<>();
         for (String s : src) if (q.isEmpty() || s.contains(q)) list.add(s);
@@ -171,7 +176,7 @@ public class LocationsPage extends Page {
         if (lh < 18) return;
         if (list.isEmpty()) Gfx.fit(c, f, "No match in the list. You can still type any biome id and press Find.", rx + 10, ly + 4, rw - 20, Theme.MUTED);
         bio.render(ui, c, rx + 8, ly, rw - 16, lh, list.size(), -1, (cc, i, x0, y0, w0, h0, sel, hov) -> {
-            Gfx.fit(cc, f, Locations.pretty(list.get(i)), x0 + 8, y0 + 4, w0 - 16, Theme.TEXT);
+            Gfx.fit(cc, f, Locations.pretty(list.get(i).replace("#", "")) + (list.get(i).startsWith("#") ? " (any kind)" : ""), x0 + 8, y0 + 4, w0 - 16, Theme.TEXT);
         }, i -> { biomeQ = list.get(i); host.rebuild(); });
     }
 

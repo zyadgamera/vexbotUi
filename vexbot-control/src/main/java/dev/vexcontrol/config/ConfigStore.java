@@ -32,7 +32,7 @@ public final class ConfigStore {
         public boolean winMax = false, minimized = false;
         public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
         public float animSpeed = 1f;
-        public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
+        public java.util.List<String> tabOrder = new java.util.ArrayList<>(), tabHidden = new java.util.ArrayList<>(); public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
         public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
         public float uiOpacity = 1f;               // 0.3 .. 1
         public boolean compactLayout = false, rememberTab = true;
@@ -137,6 +137,15 @@ public final class ConfigStore {
         if (data.surface == null) data.surface = "Black";
         if (data.themeVer < 3) { data.themeVer = 3; data.accent = 0x6E6E6E; data.surface = "Black"; }
         if (data.themeVer < 4) { data.themeVer = 4; data.hideUnverified = true; }
+        if (data.themeVer < 5) {
+            data.themeVer = 5;
+            if (data.quickActions != null) {
+                data.quickActions.add(dev.vexcontrol.vex.QuickActions.op("Stop Wandering", "lead", "tools:Any command", "command", "vexbot settings wander false"));
+                data.quickActions.add(dev.vexcontrol.vex.QuickActions.op("Allow Wandering", "oak_boat", "tools:Any command", "command", "vexbot settings wander true"));
+            }
+        }
+        if (data.tabOrder == null) data.tabOrder = new java.util.ArrayList<>();
+        if (data.tabHidden == null) data.tabHidden = new java.util.ArrayList<>();
         if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();
         if (data.teamCfg == null) data.teamCfg = new LinkedHashMap<>();
         if (data.teamPresets == null) data.teamPresets = new LinkedHashMap<>();

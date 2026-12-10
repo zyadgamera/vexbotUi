@@ -10,8 +10,8 @@ import net.minecraft.client.gui.DrawContext;
 
 /** Settings for this window, grouped like a normal settings screen: category list on the left, options on the right. */
 public class AppSettingsPage extends Page {
-    private static final String[] CATS = {"General", "Appearance", "Controls", "Bots", "Teams", "Arena", "Performance", "Advanced"};
-    private static final String[] CAT_ICON = {"repeater", "leather_chestplate", "lever", "armor_stand", "white_banner", "iron_sword", "clock", "command_block"};
+    private static final String[] CATS = {"General", "Appearance", "Controls", "Bots", "Teams", "Arena", "Performance", "Advanced", "Layout"};
+    private static final String[] CAT_ICON = {"repeater", "leather_chestplate", "lever", "armor_stand", "white_banner", "iron_sword", "clock", "command_block", "item_frame"};
     private static int cat = 1;
     private static final int[] ACCENTS = {0x6E6E6E, 0xE6E6E6, 0x4D8AFF, 0x35C46B, 0xFF9A3D, 0xFF4D6A, 0xF0C040, 0x2EC4C4, 0x8A4DFF};
     private static final float[] SPEEDS = {0.5f, 1f, 1.5f, 2f};
@@ -20,7 +20,7 @@ public class AppSettingsPage extends Page {
     private static final String[] HOME_PANELS = {"Overview", "Quick Actions", "Active Teams", "Bot List", "Keybinds", "Settings", "Activity"};
     private int navW;
 
-    @Override public int minHeight() { return cat == 1 ? 400 : 300; }
+    @Override public int minHeight() { return cat == 1 ? 400 : cat == 8 ? 390 : 300; }
 
     @Override protected void init() {
         navW = Math.max(96, Math.min(132, w * 18 / 100));
@@ -58,6 +58,7 @@ public class AppSettingsPage extends Page {
             case 4 -> teams(c, f, d, cx, cw, rx);
             case 5 -> arena(c, f, d, cx, cw, rx);
             case 6 -> performance(c, f, d, cx, cw, rx);
+            case 8 -> layout(c, f, d, cx, cw, rx);
             default -> advanced(c, f, d, cx, cw, rx);
         }
     }
@@ -145,6 +146,25 @@ public class AppSettingsPage extends Page {
         Gfx.rrB(c, px, py, 14, 14, 4, Theme.ACCENT, Theme.BORDER); Gfx.center(c, f, "x", px + 7, py + 3, 0xFFFFFFFF, false);
         Gfx.text(c, f, "Option enabled", px + 20, py + 3, Theme.TEXT);
         Gfx.text(c, f, "Muted text", px + pw - f.getWidth("Muted text"), py + 3, Theme.MUTED);
+    }
+
+    private void layout(DrawContext c, TextRenderer f, ConfigStore.Data d, int cx, int cw, int rx) {
+        java.util.List<String> all = ControlScreen.orderedTabs();
+        card(c, f, cx, y, cw + 0, "Sidebar tabs", 30 + all.size() * 20 + 8);
+        for (int i = 0; i < all.size(); i++) {
+            String n = all.get(i); int ry = y + 28 + i * 20, idx = i;
+            boolean hid = d.tabHidden.contains(n), fixed = n.equals("Home") || n.equals("Settings");
+            c.drawItem(Icons.item(ControlScreen.tabIcon(n)), cx + 8, ry);
+            Gfx.fit(c, f, n, cx + 28, ry + 4, cw - 130, hid ? Theme.MUTED : Theme.TEXT);
+            ui.button(c, f, "Up", null, cx + cw - 96, ry, 28, 17, 0, () -> { d.tabOrder = new java.util.ArrayList<>(all); if (idx > 0) java.util.Collections.swap(d.tabOrder, idx, idx - 1); ConfigStore.save(); host.rebuild(); });
+            ui.button(c, f, "Dn", null, cx + cw - 66, ry, 28, 17, 0, () -> { d.tabOrder = new java.util.ArrayList<>(all); if (idx < all.size() - 1) java.util.Collections.swap(d.tabOrder, idx, idx + 1); ConfigStore.save(); host.rebuild(); });
+            if (!fixed) ui.button(c, f, hid ? "Show" : "Hide", null, cx + cw - 36, ry, 32, 17, hid ? 1 : 0, () -> { if (!d.tabHidden.remove(n)) d.tabHidden.add(n); ConfigStore.save(); host.rebuild(); });
+        }
+        card(c, f, rx, y, cw, "Make it yours", 96);
+        Gfx.fit(c, f, "Reorder the sidebar, hide tabs you never use.", rx + 10, y + 24, cw - 20, Theme.MUTED);
+        Gfx.fit(c, f, "Home and Settings always stay.", rx + 10, y + 35, cw - 20, Theme.MUTED);
+        ui.button(c, f, "Reset sidebar", null, rx + 10, y + 52, cw - 20, 18, 0, () -> { d.tabOrder = new java.util.ArrayList<>(); d.tabHidden = new java.util.ArrayList<>(); ConfigStore.save(); host.rebuild(); });
+        ui.button(c, f, "Edit Home buttons", Icons.item("compass"), rx + 10, y + 72, cw - 20, 18, 1, () -> host.openTab("Home"));
     }
 
     private void controls(DrawContext c, TextRenderer f, ConfigStore.Data d, int cx, int cw, int rx) {

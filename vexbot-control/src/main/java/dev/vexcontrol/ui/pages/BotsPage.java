@@ -28,7 +28,7 @@ public class BotsPage extends Page {
     private String filter = "", follow = "", profName = "", selProf = "", teamPick = "";
     private int c1, c2, c3;
 
-    @Override public int minHeight() { return 420; }
+    @Override public int minHeight() { return 450; }
 
     @Override protected void init() {
         if (cmds) { ops.layout(host, ui, x, y + 26, w, h - 26); ops.initPage(); return; }
@@ -86,7 +86,9 @@ public class BotsPage extends Page {
         ui.button(c, f, "Select none", null, x2 + 12 + hw, yy, hw, 18, 0, BotSelection::none); yy += 24;
         ui.button(c, f, "Hide selected", null, x2 + 8, yy, hw, 18, 0, () -> each(chosen, b -> "vexbot hide " + b));
         ui.button(c, f, "Unhide", null, x2 + 12 + hw, yy, hw, 18, 0, () -> each(chosen, b -> "vexbot hide " + b + " stop")); yy += 22;
-        ui.button(c, f, "Stop following", null, x2 + 8, yy, bw, 18, 0, () -> each(chosen, b -> "vexbot follow " + b + " stop")); yy += 28;
+        ui.button(c, f, "Stop following", null, x2 + 8, yy, bw, 18, 0, () -> each(chosen, b -> "vexbot follow " + b + " stop")); yy += 22;
+        ui.button(c, f, "Stop wandering", Icons.item("lead"), x2 + 8, yy, hw, 18, 0, () -> VexLink.runUi("vexbot settings wander false"));
+        ui.button(c, f, "Allow wandering", null, x2 + 12 + hw, yy, hw, 18, 0, () -> VexLink.runUi("vexbot settings wander true")); yy += 28;
         List<String> tn = new ArrayList<>(VexState.teams.keySet());
         if (teamPick.isEmpty() && !tn.isEmpty()) teamPick = tn.get(0);
         final String tp = teamPick;

@@ -26,7 +26,7 @@ public final class Locations {
     private static final Set<String> FAILED = new HashSet<>();
     private static int countdown = -1;
     private static ConfigStore.Place pending;
-    private static String biomeWait;
+    private static String biomeWait, waitKind = "Biome";
     private static long biomeUntil;
     private Locations() {}
 
@@ -104,7 +104,7 @@ public final class Locations {
     }
 
     private static void reopen() {
-        ControlScreen.currentTab = "Locations";
+        ControlScreen.currentTab = "Arena"; dev.vexcontrol.ui.pages.ArenaHubPage.showPlaces();
         Mc.client().setScreen(new ControlScreen());
         Toasts.push("Location saved", Toasts.OK);
     }
@@ -152,9 +152,20 @@ public final class Locations {
         String b = biome.trim().toLowerCase().replace(' ', '_');
         if (b.isEmpty()) { Toasts.push("Pick or type a biome.", Toasts.WARN); return; }
         if (!b.contains(":")) b = "minecraft:" + b;
-        biomeWait = b; biomeUntil = System.currentTimeMillis() + 15000;
+        biomeWait = b; waitKind = "Biome"; biomeUntil = System.currentTimeMillis() + 15000;
         Toasts.push("Searching for " + pretty(b) + "...", Toasts.INFO);
         VexLink.runRaw("locate biome " + b);
+    }
+
+    /** Finds the nearest structure (village, ancient_city, ...). A leading # means a structure tag such as #village. */
+    public static void findStructure(String id) {
+        String b = id.trim().toLowerCase().replace(' ', '_');
+        if (b.isEmpty()) { Toasts.push("Pick or type a structure.", Toasts.WARN); return; }
+        boolean tag = b.startsWith("#"); if (tag) b = b.substring(1);
+        if (!b.contains(":")) b = "minecraft:" + b;
+        biomeWait = b; waitKind = "Structure"; biomeUntil = System.currentTimeMillis() + 15000;
+        Toasts.push("Searching for " + pretty(b) + "...", Toasts.INFO);
+        VexLink.runRaw("locate structure " + (tag ? "#" : "") + b);
     }
 
     public static boolean searching() { return biomeWait != null && System.currentTimeMillis() < biomeUntil; }
@@ -166,13 +177,13 @@ public final class Locations {
         Matcher m = COORDS.matcher(s);
         if (!m.find()) return;
         ConfigStore.Place pl = new ConfigStore.Place();
-        pl.name = "Biome: " + pretty(biomeWait); pl.biome = biomeWait.substring(biomeWait.indexOf(':') + 1);
+        pl.name = waitKind + ": " + pretty(biomeWait); pl.biome = waitKind.equals("Biome") ? biomeWait.substring(biomeWait.indexOf(':') + 1) : "";
         String d = Mc.currentDimension();
         pl.dim = d.equals("nether") || d.equals("end") ? d : "overworld";
         pl.x = Integer.parseInt(m.group(1)); pl.z = Integer.parseInt(m.group(3));
         pl.y = m.group(2).equals("~") ? 0 : Integer.parseInt(m.group(2));
         pl.surface = m.group(2).equals("~");
-        pl.note = "Found with /locate biome";
+        pl.note = "Found with /locate " + waitKind.toLowerCase();
         ConfigStore.data.places.add(pl); ConfigStore.save();
         biomeWait = null;
         Toasts.push("Found " + pl.name + " at " + pl.x + ", " + pl.z, Toasts.OK);

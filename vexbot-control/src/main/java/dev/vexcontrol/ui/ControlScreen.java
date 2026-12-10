@@ -33,10 +33,9 @@ public class ControlScreen extends Screen {
     static {
         TABS.put("Home", new Tab("compass", HomePage::new));
         TABS.put("Bots", new Tab("armor_stand", BotsPage::new));
-        TABS.put("Teams", new Tab("white_banner", TeamsPage::new));
+        TABS.put("Teams", new Tab("white_banner", TeamsHubPage::new));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
-        TABS.put("Arena", new Tab("iron_sword", ArenaPage::new));
-        TABS.put("Locations", new Tab("filled_map", LocationsPage::new));
+        TABS.put("Arena", new Tab("iron_sword", ArenaHubPage::new));
         TABS.put("Behaviour", new Tab("redstone", () -> new OpsPage("behaviour", "Behaviour", "Difficulty, play style and team orders")));
         TABS.put("Movement", new Tab("leather_boots", () -> new OpsPage("movement", "Movement", "Follow, navigate and saved paths")));
         TABS.put("Appearance", new Tab("leather_chestplate", () -> new OpsPage("appearance", "Appearance", "Nicknames, skins, name pools, language")));
@@ -340,23 +339,37 @@ public class ControlScreen extends Screen {
         ui.hit(x, y, s, s, act, key);
     }
 
+    /** Tabs in the order and visibility you chose (Home and Settings can never be hidden). */
+    public static java.util.List<String> orderedTabs() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String n : ConfigStore.data.tabOrder) if (TABS.containsKey(n) && !out.contains(n)) out.add(n);
+        for (String n : TABS.keySet()) if (!out.contains(n)) out.add(n);
+        return out;
+    }
+    public static java.util.List<String> visibleTabs() {
+        java.util.List<String> out = orderedTabs();
+        out.removeIf(n -> ConfigStore.data.tabHidden.contains(n) && !n.equals("Home") && !n.equals("Settings"));
+        return out;
+    }
+    public static String tabIcon(String n) { Tab t = TABS.get(n); return t == null ? "paper" : t.icon(); }
+
     private void drawSidebar(DrawContext c, TextRenderer f) {
         int sx = wx + 6, sy = wy + TITLE_H + 6, sh = wh - TITLE_H - 12;
         Gfx.rrB(c, sx, sy, navW, sh, 6, Theme.PANEL, Theme.BORDER);
         boolean compact = navW < 60;
         int statusH = compact ? 0 : 40;
-        int rowH = Math.max(18, Math.min(ConfigStore.data.compactLayout ? 22 : 27, (sh - 12 - statusH) / TABS.size()));
+        int rowH = Math.max(18, Math.min(ConfigStore.data.compactLayout ? 22 : 27, (sh - 12 - statusH) / Math.max(1, visibleTabs().size())));
         int ny = sy + 6, idx = 0, selIdx = -1;
-        for (String name : TABS.keySet()) { if (searchQuery.isEmpty() && name.equals(currentTab)) selIdx = idx; idx++; }
+        java.util.List<String> vis = visibleTabs();
+        for (String name : vis) { if (searchQuery.isEmpty() && name.equals(currentTab)) selIdx = idx; idx++; }
         if (selIdx >= 0) {   // animated selection pill
             float yy = Anim.to(K_SEL, ny + selIdx * rowH, 200f);
             Gfx.rr(c, sx + 4, (int) yy, navW - 8, rowH - 2, 5, Theme.ACCENT);
         }
-        for (var e : TABS.entrySet()) {
-            String name = e.getKey();
+        for (String name : vis) {
             boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(sx + 4, ny, navW - 8, rowH - 2);
             if (!sel) { float t = ui.hover(ny * 13 + 5, hov); if (t > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, t)); }
-            c.drawItem(Icons.item(e.getValue().icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
+            c.drawItem(Icons.item(TABS.get(name).icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
             if (!compact) Gfx.fit(c, f, name, sx + 28, ny + (rowH - 10) / 2, navW - 32, sel ? 0xFFFFFFFF : Theme.TEXT);
             String n2 = name;
             ui.hit(sx + 4, ny, navW - 8, rowH - 2, () -> openTab(n2));
