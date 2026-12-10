@@ -71,6 +71,7 @@ public class ControlScreen extends Screen {
     private boolean gone;
     private static boolean tabInit, scaleBusy;
     private static Integer savedGuiScale;
+    private static float appliedScale = 1f;
 
     public ControlScreen() {
         super(Text.literal("VexBot Control"));
@@ -217,7 +218,7 @@ public class ControlScreen extends Screen {
         // Window dimensions are stored in logical UI coordinates. Convert through
         // physical pixels when the scale changes so the window does not suddenly
         // become tiny or oversized after moving the scale slider.
-        float oldScale = scale();
+        float oldScale = appliedScale;
         int physicalW = Math.round(s.ww * oldScale);
         int physicalH = Math.round(s.wh * oldScale);
         int physicalX = Math.round(s.wx * oldScale);
@@ -259,7 +260,8 @@ public class ControlScreen extends Screen {
     protected void init() {
         if (gone) return;
         open = this;
-        { float sc0 = scale(); var win = Mc.client().getWindow(); this.width = Math.round(win.getScaledWidth() / sc0); this.height = Math.round(win.getScaledHeight() / sc0); }
+        float sc0 = scale();
+        { var win = Mc.client().getWindow(); this.width = Math.round(win.getScaledWidth() / sc0); this.height = Math.round(win.getScaledHeight() / sc0); }
         if (applyScale()) return;   // the nested resize already laid everything out
         if (!rectReady) initRect(); else clampRect();
         ConfigStore.Data dd = ConfigStore.data;
@@ -280,6 +282,7 @@ public class ControlScreen extends Screen {
         pageScroll = Math.max(0, Math.min(pageScroll, pageVh - ch));
         page.layout(this, ui, cx, cy - pageScroll, pageVh > ch ? cw - 10 : cw, pageVh);
         page.initPage();
+        appliedScale = sc0;
     }
 
     @Override public void renderBackground(DrawContext c, int mx, int my, float d) { /* no vanilla blur/dim: drawn in render() */ }
