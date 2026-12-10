@@ -25,14 +25,14 @@ public final class ConfigStore {
         public Map<String, Integer> tierOverride = new HashMap<>();          // "smpId/mcName" -> 1..5
         public Map<String, List<ExtraMember>> extraMembers = new HashMap<>(); // smpId -> members added by the user
         public Map<String, MemberEdit> memberEdit = new HashMap<>();          // "smpId/builtInKey" -> edit or removal
-        public String fightSmp = "lifesteal", fightMember = "", fightLocation = "here", fightDifficulty = "Normal", fightKit = "", fightStyle = "default";
+        public String fightSmp = "strength", fightMember = "", fightLocation = "here", fightDifficulty = "Normal", fightKit = "", fightStyle = "default";
 
         // ---- window / interface settings
         public int winX = -1, winY = -1, winW = 0, winH = 0;
         public boolean winMax = false, minimized = false;
         public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
         public float animSpeed = 1f;
-        public int accent = 0x6E6E6E; public int themeVer;
+        public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
         public String afterCommand = "MINIMIZE";   // KEEP | MINIMIZE | CLOSE
         public float uiOpacity = 1f;               // 0.3 .. 1
         public boolean compactLayout = false, rememberTab = true;
@@ -136,6 +136,7 @@ public final class ConfigStore {
         if (data.homeHide == null) data.homeHide = new ArrayList<>();
         if (data.surface == null) data.surface = "Black";
         if (data.themeVer < 3) { data.themeVer = 3; data.accent = 0x6E6E6E; data.surface = "Black"; }
+        if (data.themeVer < 4) { data.themeVer = 4; data.hideUnverified = true; }
         if (data.qaLayouts == null) data.qaLayouts = new LinkedHashMap<>();
         if (data.teamCfg == null) data.teamCfg = new LinkedHashMap<>();
         if (data.teamPresets == null) data.teamPresets = new LinkedHashMap<>();
@@ -147,6 +148,7 @@ public final class ConfigStore {
 
     public static void applyAppearance() {
         dev.vexcontrol.ui.Gfx.opacity = Math.max(0.3f, Math.min(1f, data.uiOpacity));
+        dev.vexcontrol.ui.Gfx.bgOpacity = Math.max(0.2f, Math.min(1f, data.bgOpacity <= 0 ? 1f : data.bgOpacity));
         dev.vexcontrol.ui.Gfx.maxRadius = Math.max(0, Math.min(10, data.cornerRadius));
         dev.vexcontrol.ui.Gfx.borders = data.borders;
         dev.vexcontrol.ui.Theme.setSurface(data.surface);

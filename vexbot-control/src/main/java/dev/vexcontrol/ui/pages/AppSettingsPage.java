@@ -98,12 +98,14 @@ public class AppSettingsPage extends Page {
         }
         // transparency
         int t0 = y0 + 132;
-        card(c, f, cx, t0, cw, "Transparency", 70);
-        slider(c, f, cx + 10, t0 + 22, cw - 20, "UI opacity", (d.uiOpacity - 0.3f) / 0.7f, v -> { d.uiOpacity = 0.3f + 0.7f * v; ConfigStore.applyAppearance(); }, Math.round(d.uiOpacity * 100) + "%");
-        toggle(c, f, cx + 10, t0 + 46, cw - 20, "Transparent mode (45%)", d.uiOpacity < 0.5f, () -> { d.uiOpacity = d.uiOpacity < 0.5f ? 1f : 0.45f; ConfigStore.applyAppearance(); });
+        card(c, f, cx, t0, cw, "Transparency", 94);
+        slider(c, f, cx + 10, t0 + 22, cw - 20, "Panels", (d.uiOpacity - 0.3f) / 0.7f, v -> { d.uiOpacity = 0.3f + 0.7f * v; ConfigStore.applyAppearance(); }, Math.round(d.uiOpacity * 100) + "%");
+        slider(c, f, cx + 10, t0 + 44, cw - 20, "Window", (d.bgOpacity - 0.2f) / 0.8f, v -> { d.bgOpacity = 0.2f + 0.8f * v; ConfigStore.applyAppearance(); }, Math.round(d.bgOpacity * 100) + "%");
+        toggle(c, f, cx + 10, t0 + 68, cw - 20, "Transparent mode (45%)", d.uiOpacity < 0.5f, () -> { d.uiOpacity = d.uiOpacity < 0.5f ? 1f : 0.45f; d.bgOpacity = d.uiOpacity < 0.5f ? 0.6f : 1f; ConfigStore.applyAppearance(); });
         // layout
-        int l0 = t0 + 78;
-        card(c, f, cx, l0, cw, "Layout", 118);
+        int l0 = t0 + 102;
+        card(c, f, cx, l0, cw, "Layout", 140);
+        slider(c, f, cx + 10, l0 + 114, cw - 20, "Spacing", (spacing(d) - 2f) / 14f, v -> { d.panelGap = Math.round(2 + 14 * v); }, spacing(d) + " px");
         toggle(c, f, cx + 10, l0 + 22, cw - 20, "Compact layout", d.compactLayout, () -> { d.compactLayout = !d.compactLayout; host.rebuild(); });
         toggle(c, f, cx + 10, l0 + 42, cw - 20, "Panel borders", d.borders, () -> { d.borders = !d.borders; ConfigStore.applyAppearance(); });
         int si = 0; for (int i = 0; i < SIDEBAR.length; i++) if (SIDEBAR[i] == d.sidebarW) si = i;
@@ -147,10 +149,11 @@ public class AppSettingsPage extends Page {
 
     private void controls(DrawContext c, TextRenderer f, ConfigStore.Data d, int cx, int cw, int rx) {
         int y0 = y;
-        card(c, f, cx, y0, cw, "Input", 96);
+        card(c, f, cx, y0, cw, "Input", 116);
         toggle(c, f, cx + 10, y0 + 22, cw - 20, "Touch mode (bigger window controls)", d.touchMode, () -> { d.touchMode = !d.touchMode; host.rebuild(); });
         toggle(c, f, cx + 10, y0 + 44, cw - 20, "UI click sounds", d.uiSounds, () -> d.uiSounds = !d.uiSounds);
-        Gfx.fit(c, f, "Touch mode widens resize edges and scrollbars.", cx + 10, y0 + 70, cw - 20, Theme.MUTED);
+        toggle(c, f, cx + 10, y0 + 66, cw - 20, "Only open on VexBot servers (needs op)", d.onlyVexbotServers, () -> { d.onlyVexbotServers = !d.onlyVexbotServers; ConfigStore.save(); });
+        Gfx.fit(c, f, "Touch mode widens resize edges and scrollbars.", cx + 10, y0 + 92, cw - 20, Theme.MUTED);
         card(c, f, rx, y0, cw, "Keybinds", 96);
         Gfx.fit(c, f, "Key bindings for bots, teams and Quick Actions", rx + 10, y0 + 24, cw - 20, Theme.MUTED);
         Gfx.fit(c, f, "are managed in the Keybinds tab.", rx + 10, y0 + 35, cw - 20, Theme.MUTED);
@@ -228,7 +231,7 @@ public class AppSettingsPage extends Page {
         }
         card(c, f, cx, y0 + 108, cw, "Reset", 76);
         ui.button(c, f, "Reset appearance to defaults", null, cx + 10, y0 + 108 + 24, cw - 20, 20, 0, () -> {
-            d.uiOpacity = 1f; d.compactLayout = false; d.sidebarW = 0; d.cornerRadius = 8; d.guiScale = 0; d.accent = 0x6E6E6E; d.surface = "Black"; d.borders = true;
+            d.uiOpacity = 1f; d.bgOpacity = 1f; d.panelGap = 0; d.compactLayout = false; d.sidebarW = 0; d.cornerRadius = 8; d.guiScale = 0; d.accent = 0x6E6E6E; d.surface = "Black"; d.borders = true;
             Theme.setAccent(d.accent); ConfigStore.applyAppearance(); ConfigStore.save(); ControlScreen.rescale();
         });
         Gfx.fit(c, f, "Bots, SMPs, teams and keybinds are untouched.", cx + 10, y0 + 108 + 50, cw - 20, Theme.MUTED);
@@ -277,6 +280,8 @@ public class AppSettingsPage extends Page {
         Gfx.center(c, f, "" + v, bx + 36, sy + 5, Theme.TEXT, false);
         ui.button(c, f, "+", null, bx + 52, sy, 20, 18, 0, () -> { set.accept(Math.min(hi, v + 1)); ConfigStore.save(); });
     }
+
+    private static int spacing(ConfigStore.Data d) { return d.panelGap > 0 ? d.panelGap : d.compactLayout ? 4 : 8; }
 
     private void slider(DrawContext c, TextRenderer f, int sx, int sy, int sw, String label, float v01, java.util.function.Consumer<Float> set, String shown) {
         Gfx.text(c, f, label, sx, sy + 4, Theme.TEXT);

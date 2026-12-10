@@ -88,7 +88,15 @@ public final class Smps {
         ConfigStore.data.extraMembers.remove(smp.id()); invalidate(); ConfigStore.save();
     }
 
-    private static boolean shown(String status) { return !ConfigStore.data.hideUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user"); }
+    private static boolean shown(String status) { return !ConfigStore.data.hideUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user") || status.equals("verified"); }
+
+    /** An entry whose username was checked against Mojang becomes "verified" (account exists) or "missing" (no such account). */
+    private static String eff(String mc, String st) {
+        if (st.equals("manual") || st.equals("sourced")) return st;
+        if (UserVerify.ok(mc)) return "verified";
+        if (UserVerify.none(mc)) return "missing";
+        return st;
+    }
 
     /** Built-in members hidden because no source states their in-game name. */
     public static int hiddenCount(Smp smp) {
@@ -97,7 +105,7 @@ public final class Smps {
         for (Member b : smp.base()) {
             ConfigStore.MemberEdit ed = ConfigStore.data.memberEdit.get(smp.id() + "/" + b.key());
             if (ed != null && ed.removed) continue;
-            if (!shown(b.status()) && (ed == null || !ed.verified) && (ed == null || ed.mc.isBlank() || ed.mc.equals(b.mc()))) n++;
+            if (!shown(eff(ed != null && !ed.mc.isBlank() ? ed.mc : b.mc(), b.status())) && (ed == null || !ed.verified) && (ed == null || ed.mc.isBlank() || ed.mc.equals(b.mc()))) n++;
         }
         return n;
     }
@@ -153,15 +161,15 @@ public final class Smps {
         for (Member b : smp.base()) {
             ConfigStore.MemberEdit ed = ConfigStore.data.memberEdit.get(smp.id() + "/" + b.key());
             int t = ConfigStore.data.tierOverride.getOrDefault(smp.id() + "/" + b.key(), b.tier());
-            if (ed == null) { if (shown(b.status())) out.add(t == b.tier() ? b : new Member(b.key(), b.name(), b.mc(), t, b.note(), b.status(), b.src(), null, false)); continue; }
+            if (ed == null) { String es = eff(b.mc(), b.status()); if (shown(es)) out.add(new Member(b.key(), b.name(), b.mc(), t, b.note(), es, b.src(), null, false)); continue; }
             if (ed.removed) continue;
             String mc = ed.mc.isBlank() ? b.mc() : ed.mc;
-            String st = ed.verified ? "manual" : mc.equals(b.mc()) ? b.status() : "user";
+            String st = ed.verified ? "manual" : eff(mc, mc.equals(b.mc()) ? b.status() : "user");
             if (!shown(st)) continue;
             out.add(new Member(b.key(), ed.name.isBlank() ? b.name() : ed.name, mc, t, ed.note.isBlank() ? b.note() : ed.note, st, b.src(), null, ed.disabled));
         }
         for (ConfigStore.ExtraMember x : ConfigStore.data.extraMembers.getOrDefault(smp.id(), List.of()))
-            out.add(new Member("x:" + x.name + "/" + x.mc, x.name, x.mc.isBlank() ? x.name : x.mc, x.tier, "Added by you.", "user", "", x, x.disabled));
+            out.add(new Member("x:" + x.name + "/" + x.mc, x.name, x.mc.isBlank() ? x.name : x.mc, x.tier, "Added by you.", eff(x.mc.isBlank() ? x.name : x.mc, "user"), "", x, x.disabled));
         return out;
     }
 

@@ -33,15 +33,17 @@ public final class KitData {
         item("mace", "Weapons", ""); item("shield", "Weapons", ""); item("netherite_pickaxe", "Weapons", "");
         item("bow", "Ranged", ""); item("crossbow", "Ranged", ""); item("trident", "Ranged", ""); item("arrow", "Ranged", ""); item("spectral_arrow", "Ranged", ""); item("wind_charge", "Ranged", "");
         for (String s : new String[]{"totem_of_undying", "ender_pearl", "end_crystal", "respawn_anchor", "glowstone", "obsidian", "cobweb", "tnt", "firework_rocket", "water_bucket", "lava_bucket", "flint_and_steel", "tnt_minecart", "cobblestone"}) item(s, "Combat", "");
-        pot("splash_healing", "splash_potion", "strong_healing", "Splash Healing II");
-        pot("splash_swiftness", "splash_potion", "strong_swiftness", "Splash Speed II");
-        pot("splash_strength", "splash_potion", "strong_strength", "Splash Strength II");
-        pot("splash_fire_res", "splash_potion", "fire_resistance", "Splash Fire Resistance");
-        pot("drink_healing", "potion", "strong_healing", "Healing II");
-        pot("drink_swiftness", "potion", "strong_swiftness", "Speed II");
-        pot("drink_strength", "potion", "strong_strength", "Strength II");
-        pot("drink_fire_res", "potion", "fire_resistance", "Fire Resistance");
-        for (String s : new String[]{"golden_apple", "enchanted_golden_apple", "cooked_beef", "golden_carrot", "cooked_porkchop"}) item(s, "Food", "");
+        String[][] pots = {
+            {"healing", "strong_healing", "Healing II"}, {"swiftness", "strong_swiftness", "Speed II"}, {"strength", "strong_strength", "Strength II"},
+            {"fire_res", "long_fire_resistance", "Fire Resistance (long)"}, {"regeneration", "strong_regeneration", "Regeneration II"},
+            {"resistance", "strong_turtle_master", "Turtle Master II"}, {"slow_falling", "long_slow_falling", "Slow Falling (long)"},
+            {"leaping", "strong_leaping", "Leaping II"}, {"invisibility", "long_invisibility", "Invisibility (long)"}, {"night_vision", "long_night_vision", "Night Vision (long)"},
+            {"water_breathing", "long_water_breathing", "Water Breathing (long)"}, {"harming", "strong_harming", "Harming II"}, {"poison", "strong_poison", "Poison II"},
+            {"weakness", "long_weakness", "Weakness (long)"}, {"slowness", "strong_slowness", "Slowness IV"}};
+        for (String[] pt : pots) pot("splash_" + pt[0], "splash_potion", pt[1], "Splash " + pt[2]);
+        for (String[] pt : pots) pot("drink_" + pt[0], "potion", pt[1], pt[2]);
+        for (String s : new String[]{"experience_bottle", "ender_chest", "shulker_box", "anvil", "powder_snow_bucket", "scaffolding", "ladder", "slime_block", "piston", "sticky_piston", "bone_meal", "fishing_rod", "shears"}) item(s, "Combat", "");
+        for (String s : new String[]{"golden_apple", "enchanted_golden_apple", "cooked_beef", "golden_carrot", "cooked_porkchop", "cooked_chicken", "cooked_mutton", "baked_potato", "cooked_salmon", "bread", "suspicious_stew"}) item(s, "Food", "");
 
         // enchant tables: id:max, '*' = recommended for PvP
         String prot = "protection:4*,blast_protection:4,fire_protection:4,projectile_protection:4,thorns:3,unbreaking:3*,mending:1*";
@@ -62,6 +64,46 @@ public final class KitData {
         List<Ench> l = new ArrayList<>();
         for (String s : spec.split(",")) { boolean pvp = s.endsWith("*"); s = s.replace("*", ""); String[] p = s.split(":"); l.add(new Ench(p[0], nice(p[0]), Integer.parseInt(p[1]), pvp)); }
         ENCH.put(cat, l);
+    }
+
+    // ---- enchantment choices (so you decide which protection / damage type you want) ----
+    public record Group(String label, String[] ids) {}
+    public static final Group[] PREF_GROUPS = {
+        new Group("Protection type", new String[]{"protection", "blast_protection", "fire_protection", "projectile_protection"}),
+        new Group("Damage type", new String[]{"sharpness", "smite", "bane_of_arthropods"}),
+        new Group("Mace damage", new String[]{"density", "breach", "smite", "bane_of_arthropods"}),
+        new Group("Bow", new String[]{"infinity", "mending"}),
+        new Group("Crossbow", new String[]{"multishot", "piercing"})};
+    private static final String[][] EXCL_EXTRA = {{"riptide", "loyalty"}, {"riptide", "channeling"}};
+    private static final Map<String, String> PREF = new HashMap<>();
+
+    private static boolean has(List<Ench> en, String id) { for (Ench e : en) if (e.id().equals(id)) return true; return false; }
+    /** The choice group that applies to this item (its first id must be on the item), or null. */
+    public static Group groupFor(List<Ench> en) {
+        for (Group g : PREF_GROUPS) if (has(en, g.ids()[0])) { int n = 0; for (String id : g.ids()) if (has(en, id)) n++; if (n >= 2) return g; }
+        return null;
+    }
+    public static String pref(Group g, List<Ench> en) {
+        String v = PREF.get(g.label());
+        if (v != null && has(en, v)) return v;
+        for (String id : g.ids()) if (has(en, id)) return id;
+        return g.ids()[0];
+    }
+    public static void nextPref(Group g, List<Ench> en) {
+        List<String> opts = new ArrayList<>(); for (String id : g.ids()) if (has(en, id)) opts.add(id);
+        int i = opts.indexOf(pref(g, en)); PREF.put(g.label(), opts.get((i + 1) % opts.size()));
+    }
+    /** Should "Max all" / "PvP set" include this enchantment? Conflicting types are limited to the one you picked. */
+    public static boolean wanted(Ench e, List<Ench> en) {
+        if (e.id().equals("riptide") && (has(en, "loyalty") || has(en, "channeling"))) return false;
+        Group g = groupFor(en);
+        if (g != null && Arrays.asList(g.ids()).contains(e.id())) return e.id().equals(pref(g, en));
+        return true;
+    }
+    /** Adding this enchantment removes the ones it cannot coexist with. */
+    public static void applyExclusive(Map<String, Integer> ench, String id) {
+        for (Group g : PREF_GROUPS) if (Arrays.asList(g.ids()).contains(id)) for (String o : g.ids()) if (!o.equals(id)) ench.remove(o);
+        for (String[] g : EXCL_EXTRA) if (Arrays.asList(g).contains(id)) for (String o : g) if (!o.equals(id)) ench.remove(o);
     }
 
     public static ItemDef def(String key) { for (ItemDef d : ITEMS) if (d.key().equals(key)) return d; return null; }

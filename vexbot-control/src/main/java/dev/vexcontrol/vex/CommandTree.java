@@ -31,6 +31,14 @@ public final class CommandTree {
         return filter(word);
     }
 
+    /** True when the server sent a /vexbot command to this client (so VexBot is installed there and you may use it). */
+    public static boolean hasRoot(String root) {
+        try {
+            ClientPlayNetworkHandler h = Mc.client().getNetworkHandler();
+            return h != null && h.getCommandDispatcher().getRoot().getChild(root) != null;
+        } catch (Throwable t) { return false; }
+    }
+
     private static List<String> filter(String word) {
         List<String> out = new ArrayList<>();
         for (String u : cache) if (Arrays.asList(u.split(" ")).contains(word)) out.add("vexbot " + u);

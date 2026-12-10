@@ -11,6 +11,18 @@ public final class VexLink {
 
     private static Boolean installed; private static String ver; private static boolean verInit;
     public static long expectReplyUntil = 0;
+    /** Null when the menu may open, otherwise the reason it may not. */
+    public static String menuBlockedReason() {
+        if (!dev.vexcontrol.config.ConfigStore.data.onlyVexbotServers) return null;
+        if (!CommandTree.hasRoot("vexbot")) return "VexBot Control only opens on servers that run VexBot, and only for operators.";
+        try {
+            var p = Mc.client().player;
+            java.lang.reflect.Method m = p.getClass().getMethod("hasPermissionLevel", int.class);
+            if (!(Boolean) m.invoke(p, 2)) return "You need operator permission to open VexBot Control.";
+        } catch (Throwable ignored) { /* permission check unavailable: the command tree check above still applies */ }
+        return null;
+    }
+
     public static boolean installedLocally() { if (installed == null) installed = Mc.modLoaded("vexbot"); return installed; }
     public static String version() { if (!verInit) { ver = Mc.modVersion("vexbot"); verInit = true; } return ver; }
 

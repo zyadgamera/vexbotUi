@@ -13,6 +13,23 @@ public final class Icons {
     private static final Map<String, ItemStack> CACHE = new HashMap<>();
     private Icons() {}
 
+    private static final java.util.Map<String, ItemStack> DEF = new java.util.HashMap<>();
+    /** Icon for a kit item, including the real potion type for potions. */
+    public static ItemStack forDef(String mcId, String comp) {
+        if (comp == null || !comp.contains("potion:")) return item(mcId);
+        String key = mcId + comp;
+        ItemStack st = DEF.get(key);
+        if (st != null) return st;
+        st = item(mcId);
+        try {
+            String pid = comp.substring(comp.indexOf("minecraft:", comp.indexOf("potion:")) + 10, comp.indexOf('"', comp.indexOf("minecraft:", comp.indexOf("potion:"))));
+            var entry = net.minecraft.registry.Registries.POTION.getEntry(net.minecraft.util.Identifier.of("minecraft", pid));
+            if (entry.isPresent()) st = net.minecraft.component.type.PotionContentsComponent.createStack(st.getItem(), entry.get());
+        } catch (Throwable ignored) { }
+        DEF.put(key, st);
+        return st;
+    }
+
     public static ItemStack item(String id) {
         return CACHE.computeIfAbsent(id, k -> new ItemStack(Registries.ITEM.get(Identifier.of("minecraft", k))));
     }

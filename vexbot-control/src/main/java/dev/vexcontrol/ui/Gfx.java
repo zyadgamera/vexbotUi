@@ -9,7 +9,7 @@ import net.minecraft.client.gui.DrawContext;
  */
 public final class Gfx {
     private static final int[][] INSETS = new int[16][];
-    public static float opacity = 1f;
+    public static float opacity = 1f, bgOpacity = 1f;
     public static int maxRadius = 8;
     public static boolean borders = true;
     private Gfx() {}

@@ -1,17 +1,34 @@
 package dev.vexcontrol.ui.pages;
 
+import dev.vexcontrol.config.ConfigStore;
+import dev.vexcontrol.kits.KitDetector;
 import dev.vexcontrol.ui.*;
+import dev.vexcontrol.vex.VexLink;
 import net.minecraft.client.gui.DrawContext;
 
-/** Equipment = Kit Editor (build kits visually) + the VexBot kit commands. */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+
+/** Equipment = Kit Editor (build kits visually) + the VexBot kit commands + the kits that exist on the server. */
 public class EquipmentPage extends Page {
-    private static int mode = 0; // 0 editor, 1 commands, 2 server kits
-    private final ListView serverList = new ListView(24);
+    private static int mode = 2; // 0 editor, 1 commands, 2 server kits
+    private static String q = "", returnTab = "";
+    private static Consumer<String> pick;
+    private final ListView serverList = new ListView(26);
     private final KitPage kit = new KitPage();
     private final OpsPage cmds = new OpsPage("equipment", "Kit Commands", "VexBot kits, random gear, restocking");
 
+    /** Opens the server kit list; choosing a kit calls back and returns to the tab you came from. */
+    public static void openPicker(Consumer<String> onPick, String fromTab) { pick = onPick; returnTab = fromTab; mode = 2; }
+
     @Override protected void init() {
-        if (mode == 2) return;
+        if (mode == 2) {
+            if (System.currentTimeMillis() - KitDetector.lastScan > 30000) KitDetector.scan();
+            field(x + 8, y + 30 + 34, w - 16 - 80, 18, "Search " + KitDetector.KITS.size() + " kits...", q, v -> { q = v; serverList.scroll = 0; });
+            return;
+        }
         Page p = mode == 0 ? kit : cmds;
         p.layout(host, ui, x, y + 26, w, h - 26);
         p.initPage();
@@ -19,34 +36,51 @@ public class EquipmentPage extends Page {
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         var f = host.font();
-        title(c, "Equipment", "Build kits visually, then give them to bots");
-        ui.button(c, f, "Server Kits", Icons.item("ender_chest"), x + w - 376, y, 120, 20, mode == 2 ? 2 : 0, () -> { mode = 2; dev.vexcontrol.kits.KitDetector.scan(); host.rebuild(); });
-        ui.button(c, f, "Kit Editor", Icons.item("anvil"), x + w - 250, y, 120, 20, mode == 0 ? 2 : 0, () -> { mode = 0; host.rebuild(); });
-        ui.button(c, f, "Kit Commands", Icons.item("chest"), x + w - 126, y, 120, 20, mode == 1 ? 2 : 0, () -> { mode = 1; host.rebuild(); });
+        title(c, "Equipment", pick != null ? "Choose a kit" : "Kits on the server, your own kit builder, kit commands");
+        int bw = Math.max(90, Math.min(124, (w - 190) / 3));
+        ui.button(c, f, "Server Kits", Icons.item("ender_chest"), x + w - bw * 3 - 8, y, bw, 20, mode == 2 ? 2 : 0, () -> { mode = 2; host.rebuild(); });
+        ui.button(c, f, "Kit Builder", Icons.item("anvil"), x + w - bw * 2 - 4, y, bw, 20, mode == 0 ? 2 : 0, () -> { mode = 0; pick = null; host.rebuild(); });
+        ui.button(c, f, "Commands", Icons.item("chest"), x + w - bw, y, bw, 20, mode == 1 ? 2 : 0, () -> { mode = 1; pick = null; host.rebuild(); });
         if (mode == 2) { drawServer(c, f); return; }
         (mode == 0 ? kit : cmds).renderPage(c, mx, my);
     }
 
-    @Override public boolean scrolled(double a) { if (mode == 2) return serverList.wheel(a, dev.vexcontrol.kits.KitDetector.KITS.size(), 100);
-        return (mode == 0 ? kit : cmds).scrolled(a); }
+    @Override public boolean scrolled(double a) {
+        if (mode == 2) return serverList.wheel(a, filtered().size(), h - 100);
+        return (mode == 0 ? kit : cmds).scrolled(a);
+    }
+
+    private List<KitDetector.Kit> filtered() {
+        List<KitDetector.Kit> out = new ArrayList<>();
+        String s = q.toLowerCase(Locale.ROOT).trim();
+        synchronized (KitDetector.KITS) { for (var k : KitDetector.KITS) if (s.isEmpty() || k.name().toLowerCase(Locale.ROOT).contains(s)) out.add(k); }
+        return out;
+    }
 
     private void drawServer(DrawContext c, net.minecraft.client.font.TextRenderer f) {
         int top = y + 30;
-        Gfx.card(c, f, x, top, w, 52, "Server kit detection", null);
-        Gfx.fit(c, f, dev.vexcontrol.kits.KitDetector.status, x + 12, top + 24, w - 130, Theme.MUTED);
-        ui.button(c, f, "Rescan", Icons.item("clock"), x + w - 80, top + 6, 72, 16, 1, dev.vexcontrol.kits.KitDetector::scan);
-        Gfx.fit(c, f, "Give-to-bots: " + dev.vexcontrol.kits.KitDetector.botGiveSupport(), x + 12, top + 37, w - 24, Theme.MUTED);
-        var list = dev.vexcontrol.kits.KitDetector.KITS;
-        synchronized (list) {
-            serverList.render(ui, c, x, top + 58, w, h - 90, list.size(), -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
-                var k = list.get(i);
-                cc.drawItem(Icons.item("chest"), rx + 4, ry + 3);
-                Gfx.textS(cc, f, k.name(), rx + 26, ry + 3, Theme.TEXT);
-                Gfx.fit(cc, f, "/" + k.command() + "  -  " + k.status(), rx + 26, ry + 13, rw - 130, Theme.MUTED);
-                ui.button(cc, f, "Run", null, rx + rw - 100, ry + 3, 46, rh - 6, 1, () -> dev.vexcontrol.vex.VexLink.runUi(k.command()));
-                ui.button(cc, f, "Copy", null, rx + rw - 50, ry + 3, 46, rh - 6, 0, () -> dev.vexcontrol.compat.Mc.copy("/" + k.command()));
-            }, i -> {});
+        Gfx.card(c, f, x, top, w, 58, "Server kits", null);
+        Gfx.fit(c, f, KitDetector.status, x + 76, top + 9, w - 170, Theme.MUTED);
+        ui.button(c, f, "Refresh", Icons.item("clock"), x + w - 80, top + 6, 72, 20, 1, KitDetector::scan);
+        if (pick != null) ui.button(c, f, "Cancel", null, x + w - 80, top + 34, 72, 18, 0, () -> { pick = null; host.openTab(returnTab); });
+        List<KitDetector.Kit> list = filtered();
+        int ly = top + 64, lh = h - 30 - 64;
+        if (list.isEmpty()) {
+            Gfx.fit(c, f, KitDetector.KITS.isEmpty() ? "No kits found yet. Press Refresh. Names come from the server's own /vexbot givekit list." : "No kit matches your search.", x + 8, ly + 6, w - 16, Theme.MUTED);
+            return;
         }
-        if (list.isEmpty()) Gfx.fit(c, f, "No kits listed. Local VexBot kits are in the Kit Editor tab.", x + 12, top + 70, w - 24, Theme.MUTED);
+        String chosen = ConfigStore.data.pickedKit;
+        String me = dev.vexcontrol.compat.Mc.client().player == null ? "@s" : dev.vexcontrol.compat.Mc.client().player.getName().getString();
+        serverList.render(ui, c, x, ly, w, lh, list.size(), -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
+            var k = list.get(i);
+            cc.drawItem(Icons.item(k.name().equals(chosen) ? "enchanted_book" : "chest"), rx + 5, ry + 4);
+            Gfx.fit(cc, f, k.name(), rx + 28, ry + 9, rw - (pick != null ? 110 : 190), k.name().equals(chosen) ? Theme.ACCENT_HI : Theme.TEXT);
+            if (pick != null) ui.button(cc, f, "Use this kit", null, rx + rw - 100, ry + 3, 94, rh - 6, 1, () -> { ConfigStore.data.pickedKit = k.name(); ConfigStore.save(); Consumer<String> cb = pick; pick = null; cb.accept(k.name()); host.openTab(returnTab); });
+            else {
+                ui.button(cc, f, "Give me", null, rx + rw - 182, ry + 3, 56, rh - 6, 1, () -> VexLink.runUi("vexbot givekit " + k.name() + " " + me));
+                ui.button(cc, f, "All bots", null, rx + rw - 122, ry + 3, 58, rh - 6, 0, () -> VexLink.runUi("vexbot givekitall " + k.name()));
+                ui.button(cc, f, "Copy", null, rx + rw - 60, ry + 3, 52, rh - 6, 0, () -> dev.vexcontrol.compat.Mc.copy("/vexbot givekit " + k.name() + " " + me));
+            }
+        }, i -> { ConfigStore.data.pickedKit = list.get(i).name(); ConfigStore.save(); });
     }
 }

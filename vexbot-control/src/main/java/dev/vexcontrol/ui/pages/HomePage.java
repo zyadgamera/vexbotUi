@@ -42,7 +42,7 @@ public class HomePage extends Page {
         TextRenderer f = host.font();
         if (mode == 1 && qe != null) { qe.renderPage(c, mx, my); return; }
         if (mode == 2 && ap != null) { ap.renderPage(c, mx, my); return; }
-        int gap = 6;
+        int gap = ConfigStore.data.panelGap > 0 ? Math.max(3, ConfigStore.data.panelGap - 2) : 6;
         boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {false, !hid("Settings"), !hid("Activity")};
         boolean[] rv = {any(v1), any(v2), any(v3)};
         int[] mn = {112, 120, 112}, wt = {27, 40, 33}, rowH = new int[3];

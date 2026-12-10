@@ -105,9 +105,9 @@ public class BotsPage extends Page {
             ui.button(c, f, "Play style: " + (bc.playstyle.isEmpty() ? "not set" : bc.playstyle), null, x3 + 8, top + 30, bw3, 18, 0, () -> { String v = next(STYLES, bc.playstyle); for (String b : chosen) cfgOf(b).playstyle = v; ConfigStore.save(); });
             ui.button(c, f, "Difficulty: " + (bc.level.isEmpty() ? "not set" : bc.level), null, x3 + 8, top + 52, bw3, 18, 0, () -> { String v = next(LEVELS, bc.level); for (String b : chosen) cfgOf(b).level = v; ConfigStore.save(); });
             List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
-            ui.button(c, f, "Kit: " + (bc.kit.isEmpty() ? "none" : bc.kit), null, x3 + 8, top + 74, bw3, 18, 0, () -> {
-                if (kits.isEmpty()) { Toasts.push("No saved kits. Build one in Equipment.", Toasts.INFO); return; }
-                int i = kits.indexOf(bc.kit); String v = i + 1 >= kits.size() ? "" : kits.get(i + 1); for (String b : chosen) cfgOf(b).kit = v; ConfigStore.save();
+            ui.button(c, f, bc.kit.isEmpty() ? "Pick a kit..." : "Kit: " + bc.kit + " (click to clear)", null, x3 + 8, top + 74, bw3, 18, 0, () -> {
+                if (bc.kit.isEmpty()) { EquipmentPage.openPicker(k -> { for (String b : chosen) cfgOf(b).kit = k; ConfigStore.save(); }, "Bots"); host.openTab("Equipment"); }
+                else { for (String b : chosen) cfgOf(b).kit = ""; ConfigStore.save(); }
             });
             ui.button(c, f, "Apply to selected", Icons.item("redstone"), x3 + 8, top + 120, bw3, 22, 1, () -> apply(chosen));
             int tw3 = (bw3 - 4) / 2;

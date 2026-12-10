@@ -20,6 +20,7 @@ public final class KitDetector {
     public static final List<Kit> KITS = new ArrayList<>();
     public static final List<String> COMMANDS = new ArrayList<>();
     public static String status = "Not scanned";
+    public static long lastScan;
     private static boolean pending;
     private static long deadline;
 
@@ -29,7 +30,7 @@ public final class KitDetector {
     }
 
     public static void scan() {
-        KITS.clear(); COMMANDS.clear();
+        KITS.clear(); COMMANDS.clear(); lastScan = System.currentTimeMillis();
         CommandDispatcher<net.minecraft.client.network.ClientCommandSource> d = dispatcher();
         if (d == null) { status = "Not connected to a server"; return; }
         Set<String> seen = new LinkedHashSet<>();
@@ -37,10 +38,26 @@ public final class KitDetector {
             String nm = n.getName();
             for (String r : ROOTS) if (nm.equalsIgnoreCase(r)) seen.add(nm);
         }
+        boolean vex = dev.vexcontrol.vex.CommandTree.hasRoot("vexbot");
         COMMANDS.addAll(seen);
-        if (seen.isEmpty()) { status = "No kit command visible to you on this server (unavailable or no permission)"; return; }
-        status = "Found: /" + String.join(", /", seen) + " - asking server for kit names...";
-        pending = true; deadline = System.currentTimeMillis() + 4000;
+        if (seen.isEmpty() && !vex) { status = "No kit command visible to you on this server"; return; }
+        status = "Asking the server for kit names...";
+        pending = true; deadline = System.currentTimeMillis() + 6000;
+        if (vex) {
+            try {
+                ParseResults<net.minecraft.client.network.ClientCommandSource> p = d.parse("vexbot givekit ", Mc.client().getNetworkHandler().getCommandSource());
+                d.getCompletionSuggestions(p).thenAccept(s -> {
+                    synchronized (KITS) {
+                        Set<String> have = new HashSet<>(); for (Kit k : KITS) have.add(k.name.toLowerCase());
+                        for (var sg : s.getList()) {
+                            String name = sg.getText();
+                            if (name.isEmpty() || name.equalsIgnoreCase("list") || !have.add(name.toLowerCase())) continue;
+                            KITS.add(new Kit(name, "vexbot givekit " + name, "VexBot kit"));
+                        }
+                    }
+                });
+            } catch (Throwable t) { status = "Scan error: " + t.getClass().getSimpleName(); }
+        }
         for (String root : seen) {
             try {
                 ParseResults<net.minecraft.client.network.ClientCommandSource> p = d.parse(root + " ", Mc.client().getNetworkHandler().getCommandSource());
@@ -64,7 +81,7 @@ public final class KitDetector {
         synchronized (KITS) {
             status = KITS.isEmpty()
                 ? "Kit command exists (/" + String.join(", /", COMMANDS) + ") but the server did not list kit names"
-                : KITS.size() + " kit name(s) listed by server";
+                : KITS.size() + " kits found on the server";
         }
     }
 

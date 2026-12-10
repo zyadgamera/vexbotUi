@@ -224,7 +224,7 @@ public class ControlScreen extends Screen {
         ConfigStore.Data dd = ConfigStore.data;
         int autoNav = Math.max(124, Math.min(170, ww / 6));
         navW = dd.sidebarW > 0 ? Math.max(38, Math.min(200, dd.sidebarW)) : autoNav;
-        int g = dd.compactLayout ? 4 : 8;
+        int g = dd.panelGap > 0 ? dd.panelGap : dd.compactLayout ? 4 : 8;
         int b = btn();
         int searchW = Math.max(100, Math.min(210, ww / 4));
         int sx = wx + ww - 6 - b * 3 - 12 - searchW;
@@ -251,7 +251,9 @@ public class ControlScreen extends Screen {
         TextRenderer f = font();
         float open = Anim.to(K_OPEN, 1f, 200f);
         if (ConfigStore.data.dimBackground) c.fill(0, 0, width, height, Gfx.alpha(Theme.SCRIM, 0.40f * open));
+        float po = Gfx.opacity; Gfx.opacity = po * Gfx.bgOpacity;
         Gfx.rrB(c, wx, wy, ww, wh, 8, Theme.WINDOW, Theme.BORDER_HI);
+        Gfx.opacity = po;
         drawTitleBar(c, f, mx, my);
         drawSidebar(c, f);
         c.enableScissor(cx, cy, cx + cw, cy + ch);

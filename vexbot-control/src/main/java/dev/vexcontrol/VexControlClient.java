@@ -34,7 +34,9 @@ public class VexControlClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.of(ID, "overlay"), (ctx, tick) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (Mc.openKeyConsumePress() && client.currentScreen == null && client.player != null) {
-                client.setScreen(new ControlScreen());
+                String why = dev.vexcontrol.vex.VexLink.menuBlockedReason();
+                if (why == null) client.setScreen(new ControlScreen());
+                else dev.vexcontrol.ui.Toasts.push(why, dev.vexcontrol.ui.Toasts.WARN);
             }
             KeybindManager.tick();
             FightRunner.tick();

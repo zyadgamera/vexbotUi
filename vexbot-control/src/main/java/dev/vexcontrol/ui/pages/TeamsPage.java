@@ -109,7 +109,7 @@ public class TeamsPage extends Page {
             ui.button(c, f, "Mass spawn", null, x2 + 12 + hw, sy, hw, 20, 0, () -> {
                 String a = spawnAmt.trim();
                 if (!a.matches("\\d{1,3}") || Integer.parseInt(a) < 1) { Toasts.push("Amount must be a number.", Toasts.WARN); return; }
-                cmd("vexbot team " + sel + " massspawn " + a);
+                { int n = Math.min(50, Integer.parseInt(a)); java.util.List<String> q = new ArrayList<>(); for (int i = 0; i < n; i++) q.add("vexbot team " + sel + " spawn"); VexLink.queue(q); Toasts.push("Spawning " + n + " bots into " + sel, Toasts.INFO); }
             });
             // look: colour + icon (local)
             ConfigStore.TeamCfg tc = cfg();
@@ -137,9 +137,9 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Formation keep: " + lbl(tc.maintainformation), null, x3 + 8, yy, hw, 18, 0, () -> { tc.maintainformation = next(TRI, tc.maintainformation); ConfigStore.save(); });
         ui.button(c, f, "Retreat low: " + lbl(tc.retreatwhenlow), null, x3 + 12 + hw, yy, hw, 18, 0, () -> { tc.retreatwhenlow = next(TRI, tc.retreatwhenlow); ConfigStore.save(); }); yy += 22;
         List<String> kits = new ArrayList<>(ConfigStore.data.kits.keySet());
-        ui.button(c, f, "Kit: " + (tc.kit.isEmpty() ? "none" : tc.kit), null, x3 + 8, yy, bw, 18, 0, () -> {
-            if (kits.isEmpty()) { Toasts.push("No saved kits. Build one in Equipment.", Toasts.INFO); return; }
-            int i = kits.indexOf(tc.kit); tc.kit = i + 1 >= kits.size() ? "" : kits.get(i + 1); ConfigStore.save();
+        ui.button(c, f, tc.kit.isEmpty() ? "Pick a kit..." : "Kit: " + tc.kit + " (click to clear)", null, x3 + 8, yy, bw, 18, 0, () -> {
+            if (tc.kit.isEmpty()) { EquipmentPage.openPicker(k -> { tc.kit = k; ConfigStore.save(); }, "Teams"); host.openTab("Equipment"); }
+            else { tc.kit = ""; ConfigStore.save(); }
         }); yy += 22;
         Gfx.text(c, f, "Follow player", x3 + 8, y + 171, Theme.MUTED);
         // follow field is at y+160; buttons under it

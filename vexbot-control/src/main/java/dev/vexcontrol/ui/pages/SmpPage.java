@@ -35,6 +35,7 @@ public class SmpPage extends Page {
     @Override
     protected void init() {
         if (Smps.all().isEmpty()) return;
+        dev.vexcontrol.vex.UserVerify.verifyAll();
         if (selSmp.isEmpty()) selSmp = ConfigStore.data.fightSmp.isEmpty() ? Smps.all().get(0).id() : ConfigStore.data.fightSmp;
         smp = Smps.byId(selSmp);
         selSmp = smp.id();
@@ -62,20 +63,21 @@ public class SmpPage extends Page {
 
     private static int[] badge(String status) {
         return switch (status) {
-            case "sourced" -> new int[]{Theme.OK};
+            case "sourced", "verified" -> new int[]{Theme.OK};
+            case "missing" -> new int[]{Theme.BAD};
             case "listed" -> new int[]{Theme.WARN};
             case "user", "manual" -> new int[]{Theme.INFO};
             default -> new int[]{0xFFFF9A5C};
         };
     }
-    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "listed" -> "Unverified"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
+    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "verified" -> "Verified account"; case "missing" -> "No such account"; case "listed" -> "Unverified"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
 
     @Override
     protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
         Gfx.rr(c, x, y, 3, 22, 1, Theme.ACCENT);
         Gfx.textS(c, f, "SMP", x + 9, y + 2, Theme.TEXT);
-        Gfx.fit(c, f, "Rosters and verification", x + 9, y + 13, c1 - 14, Theme.MUTED);
+        Gfx.fit(c, f, dev.vexcontrol.vex.UserVerify.running() ? "Checking names " + dev.vexcontrol.vex.UserVerify.done() + "/" + dev.vexcontrol.vex.UserVerify.total() : dev.vexcontrol.vex.UserVerify.failed() ? "Name check offline" : "Rosters", x + 9, y + 13, c1 - 14, Theme.MUTED);
         if (smp == null) { Gfx.text(c, f, "SMP data failed to load.", x, y + 40, Theme.BAD); return; }
         drawSmpList(c, f);
         drawRoster(c, f);
@@ -120,7 +122,7 @@ public class SmpPage extends Page {
         int ty = bodyY + rosterH + 3;
         Gfx.rrB(c, x2, ty, 14, 14, 4, su ? Theme.ACCENT : Theme.INPUT, Theme.BORDER);
         if (su) Gfx.center(c, f, "x", x2 + 7, ty + 3, 0xFFFFFFFF, false);
-        Gfx.fit(c, f, su ? "Unverified names are shown (tap to hide them)" : "Show unverified (" + hid + " hidden)", x2 + 20, ty + 3, c2 - 24, su ? Theme.MUTED : Theme.WARN);
+        Gfx.fit(c, f, su ? "Showing unconfirmed names too (tap to hide them)" : hid > 0 ? hid + " unconfirmed names hidden (tap to show)" : "All listed names are confirmed accounts", x2 + 20, ty + 3, c2 - 24, su ? Theme.MUTED : Theme.WARN);
         ui.hit(x2, ty - 1, c2, 16, () -> { ConfigStore.data.hideUnverified = !ConfigStore.data.hideUnverified; ConfigStore.save(); rosterLv.scroll = 0; host.rebuild(); });
         // highlight selected row
         for (int i = rosterLv.scroll; i < Math.min(rows.size(), rosterLv.scroll + rosterLv.visible(rosterH - onlineH)); i++)
