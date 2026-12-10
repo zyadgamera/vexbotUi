@@ -193,10 +193,45 @@ public class ControlScreen extends Screen {
     private void toggleMax() { maximized = !maximized; if (!maximized) { ConfigStore.Data d = ConfigStore.data; if (d.winW > 0) { ww = d.winW; wh = d.winH; wx = d.winX; wy = d.winY; } } clampRect(); saveRect(); rebuild(); }
 
     /** Window scale (0.5x - 3x). The window is drawn through a scaled matrix, so any size works, not only whole GUI scales. */
-    private static float scale() { float s = ConfigStore.data.uiScale; return s < 0.5f || s > 3f ? 1f : s; }
+    private static float scale() {
+        float requested = ConfigStore.data.uiScale;
+        if (requested < 0.5f || requested > 3f) requested = 1f;
+        // Keep enough logical space for the window's minimum layout. Without this cap,
+        // high UI scales shrink the coordinate space below the page layouts' minimum
+        // widths, causing columns and labels to collapse into each other on small screens.
+        try {
+            var win = Mc.client().getWindow();
+            float fitW = win.getScaledWidth() / (float) (MIN_W + 24);
+            float fitH = win.getScaledHeight() / (float) (MIN_H + 24);
+            float maxFit = Math.max(0.5f, Math.min(3f, Math.min(fitW, fitH)));
+            return Math.min(requested, maxFit);
+        } catch (Throwable ignored) {
+            return requested;
+        }
+    }
     private Click sc(Click k) { float s = scale(); return s == 1f ? k : new Click(k.x() / s, k.y() / s, k.buttonInfo()); }
     /** Re-lays the open window out at the current scale. */
-    public static void reflow() { ControlScreen s = open; if (s != null) s.clearAndInit(); }
+    public static void reflow() {
+        ControlScreen s = open;
+        if (s == null) return;
+        // Window dimensions are stored in logical UI coordinates. Convert through
+        // physical pixels when the scale changes so the window does not suddenly
+        // become tiny or oversized after moving the scale slider.
+        float oldScale = scale();
+        int physicalW = Math.round(s.ww * oldScale);
+        int physicalH = Math.round(s.wh * oldScale);
+        int physicalX = Math.round(s.wx * oldScale);
+        int physicalY = Math.round(s.wy * oldScale);
+        float newScale = scale();
+        if (oldScale > 0f && newScale > 0f && s.rectReady && !s.maximized) {
+            s.ww = Math.max(1, Math.round(physicalW / newScale));
+            s.wh = Math.max(1, Math.round(physicalH / newScale));
+            s.wx = Math.round(physicalX / newScale);
+            s.wy = Math.round(physicalY / newScale);
+            s.clampRect();
+        }
+        s.clearAndInit();
+    }
 
     private int btn() { return ConfigStore.data.touchMode ? 26 : 22; }
     private int margin() { return ConfigStore.data.touchMode ? 10 : 5; }
