@@ -132,10 +132,12 @@ public final class KitData {
     }
 
     public static String slotCommand(String target, String slot, SlotItem it) {
+        String mc = itemId(it);
+        if (mc.isEmpty()) return null;
         ItemDef d = def(it.key);
-        if (d == null) return null;
         List<String> comps = new ArrayList<>();
-        if (!d.comp().isEmpty()) comps.add(d.comp());
+        if (d != null && !d.comp().isEmpty()) comps.add(d.comp());
+        if (it.extra != null && !it.extra.isEmpty()) comps.add(it.extra);
         if (!it.ench.isEmpty()) {
             StringBuilder sb = new StringBuilder("enchantments={");
             boolean first = true;
@@ -143,10 +145,19 @@ public final class KitData {
             sb.append('}');
             if (!first) comps.add(sb.toString());
         }
-        String item = "minecraft:" + d.mcId() + (comps.isEmpty() ? "" : "[" + String.join(",", comps) + "]");
+        String item = "minecraft:" + mc + (comps.isEmpty() ? "" : "[" + String.join(",", comps) + "]");
         return "item replace entity " + target + " " + slot + " with " + item + (it.count > 1 ? " " + it.count : "");
     }
 
+    /** The plain item id (no namespace) of a slot item, catalogue or imported. */
+    public static String itemId(SlotItem it) { ItemDef d = def(it.key); return d != null ? d.mcId() : (it.id == null ? "" : it.id); }
+    /** Item as a give-style string, e.g. minecraft:iron_helmet[trim={...}]. */
+    public static String itemString(SlotItem it) {
+        String c = slotCommand("@s", "x", it);
+        if (c == null) return null;
+        int i = c.indexOf(" with "); String r = c.substring(i + 6);
+        return it.count > 1 && r.endsWith(" " + it.count) ? r.substring(0, r.length() - (" " + it.count).length()) : r;
+    }
     public static List<String> applyCommands(String target, Map<String, SlotItem> slots, boolean clearFirst) {
         List<String> out = new ArrayList<>();
         if (clearFirst) out.add("clear " + target);

@@ -106,7 +106,7 @@ public final class ConfigStore {
         public transient byte[] preview;   // 0..255 openness per cell of a top-down map, session only
         public transient int pw, ph;
     }
-    public static class SlotItem { public String key = ""; public int count = 1; public Map<String, Integer> ench = new LinkedHashMap<>(); }
+    public static class SlotItem { public String key = ""; public int count = 1; public Map<String, Integer> ench = new LinkedHashMap<>(); /** Items outside the catalogue (imported from a server kit): the item id and any other components, kept as-is. */ public String id = "", extra = ""; }
     public static class Kit { public String name = ""; public Map<String, SlotItem> slots = new LinkedHashMap<>(); }
     public static class SmpProfile {
         public String name = "";
