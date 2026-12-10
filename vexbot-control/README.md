@@ -56,3 +56,14 @@ Known limitations:
 - Teams page (create/delete, members, spawn, follow, hide, behaviour settings sent only when set). VexBot reports only member counts.
 - Activity log with search and filters (session only).
 Not done: per-bot profiles/behaviour editor, keybind profile import/export, background blur, panel visibility toggles, "mine"/"combat" actions (no such VexBot command exists in the catalog).
+
+## 2.2 changes
+- Default theme is black/grey; accent colour is optional (Settings > Appearance). Panel, window opacity and panel spacing are separate settings.
+- Menu opens only on servers that send you the /vexbot command (VexBot installed and you may use it). Toggle: Settings > Controls.
+- SMPs: Strength, Bliss, Money, Unstable, Infuse, My SMP. Usernames are checked against Mojang from your game; "Verified account" means the account exists, not that it belongs to that SMP. Unconfirmed names are hidden by default.
+- My SMP lists the players online on your current server.
+- Equipment: server kits are read from the server's own tab-completion of /vexbot givekit (works for hundreds of kits, with search). Kit builder uses lists instead of a big item grid, real potion types, XP bottles, and you choose which protection / damage type "Max all" applies.
+- Arena tab includes Places: save what you look at (with screenshot), find biomes and structures with /locate, use any place as the fight location.
+- Teams tab: "Team fight" sets up two teams, kits, styles, places them and starts the fight. Friends can be added to a team by name.
+- Settings > Layout: reorder and hide sidebar tabs. Quick actions can be any command.
+- Not tested in-game. Only the CI compile is verified.
