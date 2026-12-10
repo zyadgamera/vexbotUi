@@ -9,7 +9,6 @@ import dev.vexcontrol.ui.*;
 import dev.vexcontrol.vex.VexLink;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -241,7 +240,9 @@ public class KitStudioPage extends Page {
             try {
                 Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-tilt)).rotateY((float) Math.toRadians(yaw));
                 int size = Math.max(20, (sy2 - sy1) * 42 / 100);
-                InventoryScreen.drawEntity(c, sx1, sy1, sx2, sy2, size, new Vector3f(0f, 1.05f, 0f), rot, null, stand);
+                @SuppressWarnings({"rawtypes", "unchecked"}) net.minecraft.client.render.entity.EntityRenderer r = Mc.client().getEntityRenderDispatcher().getRenderer(stand);
+                net.minecraft.client.render.entity.state.EntityRenderState st = r.getAndUpdateRenderState(stand, 1.0f);
+                c.addEntity(st, (float) size, new Vector3f(0f, 1.05f, 0f), rot, null, sx1, sy1, sx2, sy2);
             } catch (Throwable t) { Gfx.fit(c, f, "3D preview not available here.", sx1 + 8, sy1 + 8, sx2 - sx1 - 16, Theme.MUTED); }
         }
         ui.hit(sx1, sy1, sx2 - sx1, sy2 - sy1, () -> { lastX = Integer.MIN_VALUE; ui.startDragX(xx -> { if (lastX != Integer.MIN_VALUE) yaw = (yaw + (xx - lastX) * 1.1f) % 360f; lastX = xx; }, () -> lastX = Integer.MIN_VALUE); });
