@@ -81,7 +81,12 @@ public final class FightRunner {
     }
 
     private static void queueTeleport(Place p) {
-        if (p.safeSurface()) STEPS.add(new Step(Arena.spread(p.dim(), p.x(), p.z(), 24, "@s"), 60));
+        if (p.safeSurface()) {
+            // Land softly first: the End has void gaps, and the located point is the city itself, so aim well beside it.
+            STEPS.add(new Step("effect give @s minecraft:slow_falling 90 0 true", 2));
+            STEPS.add(new Step("effect give @s minecraft:resistance 30 4 true", 2));
+            STEPS.add(new Step(Arena.spread(p.dim(), p.x() + (p.dim().equals("end") ? 70 : 0), p.z(), 48, "@s"), 60));
+        }
         else STEPS.add(new Step(Arena.tp(p.dim(), p.x(), p.y(), p.z(), "@s"), 40));
     }
 
@@ -95,6 +100,7 @@ public final class FightRunner {
             int dz = ((n % 3) - 1) * 3, dx = 4 + (n / 3) * 2;
             n++;
             STEPS.add(new Step("vexbot spawn " + b.mc() + " ~" + dx + " ~ ~" + dz, 8));
+            if (plan.place() != null && plan.place().safeSurface()) STEPS.add(new Step("effect give " + b.mc() + " minecraft:slow_falling 60 0 true", 1));
             SPAWNED.add(b.mc());
             if (!b.team().isEmpty()) STEPS.add(new Step("vexbot team " + b.team() + " members add " + b.mc(), 4));
             STEPS.add(new Step("vexbot difficulty player " + b.mc() + " preset " + b.preset(), 3));

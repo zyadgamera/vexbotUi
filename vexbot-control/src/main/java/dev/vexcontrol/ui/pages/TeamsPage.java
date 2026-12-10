@@ -29,6 +29,8 @@ public class TeamsPage extends Page {
     private boolean confirmDelete;
     private int presetIdx;
     private int c1, c2, c3;
+    private static int rightTab = 0;
+    private String formation = "", radius = "20", allyTeam = "", effect = "", skin = "", namesPool = "";
 
     @Override public int minHeight() { return 440; }
 
@@ -40,8 +42,17 @@ public class TeamsPage extends Page {
         int x2 = x + c1 + 6, x3 = x2 + c2 + 6;
         field(x2 + 8, y + 186, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
         field(x2 + c2 - 8 - 56, y + 186, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
-        field(x3 + 8, y + 182, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
-        field(x3 + 8, y + 342, c3 - 16, 18, "Mine options (as the usage above)", mineOpts, v -> mineOpts = v);
+        if (rightTab == 0) field(x3 + 8, y + 182, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
+        else {
+            int fw = c3 - 16 - 66;
+            field(x3 + 8, y + 128, fw, 18, "Formation shape (e.g. line, circle)", formation, v -> formation = v);
+            field(x3 + 8, y + 152, fw, 18, "Radius", radius, v -> radius = v);
+            field(x3 + 8, y + 176, fw, 18, "Other team", allyTeam, v -> allyTeam = v);
+            field(x3 + 8, y + 200, fw, 18, "Effect and seconds, e.g. speed 60", effect, v -> effect = v);
+            field(x3 + 8, y + 224, fw, 18, "Skin name", skin, v -> skin = v);
+            field(x3 + 8, y + 248, fw, 18, "Name pool", namesPool, v -> namesPool = v);
+            field(x3 + 8, y + 342, c3 - 16, 18, "Mine options (as the usage above)", mineOpts, v -> mineOpts = v);
+        }
     }
 
     private List<String> teamNames() {
@@ -126,10 +137,12 @@ public class TeamsPage extends Page {
         }
         // ---------------- right: behaviour
         int x3 = x2 + c2 + 6;
-        Gfx.card(c, f, x3, top, c3, bh, "Team behaviour", "Set values, then press Apply");
+        Gfx.card(c, f, x3, top, c3, bh, rightTab == 0 ? "Team behaviour" : "Leader & actions", null);
+        ui.button(c, f, rightTab == 0 ? "Leader & actions >" : "< Behaviour", null, x3 + c3 - 112, top + 4, 106, 16, 2, () -> { rightTab = 1 - rightTab; host.rebuild(); });
         if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x3 + 10, top + 34, c3 - 20, Theme.MUTED); return; }
         ConfigStore.TeamCfg tc = cfg();
         int bw = c3 - 16, yy = top + 32, hw = (bw - 4) / 2;
+        if (rightTab == 1) { drawActions(c, f, x3, top, bw, hw); return; }
         ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "unchanged" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "unchanged" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Guard leader: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
@@ -161,12 +174,35 @@ public class TeamsPage extends Page {
             String n = sel + " preset " + (ConfigStore.data.teamPresets.size() + 1);
             ConfigStore.data.teamPresets.put(n, copy(tc)); ConfigStore.save(); Toasts.push("Saved \"" + n + "\"", Toasts.OK);
         });
-        drawMine(c, f, x3, bw, hw);
         ui.button(c, f, pn.isEmpty() ? "Load preset" : "Load: " + pn.get(presetIdx % pn.size()), null, x3 + 12 + pw, fy, pw, 18, 0, () -> {
             if (pn.isEmpty()) { Toasts.push("No presets saved yet.", Toasts.INFO); return; }
             String n = pn.get(presetIdx % pn.size()); presetIdx++;
             ConfigStore.data.teamCfg.put(sel, copy(ConfigStore.data.teamPresets.get(n))); ConfigStore.save(); Toasts.push("Loaded \"" + n + "\" into " + sel, Toasts.OK);
         });
+    }
+
+    private void drawActions(DrawContext c, TextRenderer f, int x3, int top, int bw, int hw) {
+        String me = dev.vexcontrol.compat.Mc.selfName();
+        List<String> who = new ArrayList<>(); if (!me.isEmpty()) who.add(me); for (String n : dev.vexcontrol.compat.Mc.onlinePlayerNames()) if (!who.contains(n)) who.add(n);
+        Gfx.text(c, f, "Leader = the player the team follows and guards", x3 + 8, y + 62, Theme.MUTED);
+        ui.button(c, f, "Leader: " + (follow.isBlank() ? "nobody (click)" : follow), Icons.item("player_head"), x3 + 8, y + 74, bw, 18, 0, () -> { if (who.isEmpty()) return; int i = who.indexOf(follow); follow = who.get((i + 1) % who.size()); });
+        ui.button(c, f, "Make leader + follow", null, x3 + 8, y + 96, hw, 18, 1, () -> { if (follow.isBlank()) { Toasts.push("Pick a leader first.", Toasts.WARN); return; } cmd("vexbot team " + sel + " follow " + follow.trim() + (formation.isBlank() ? "" : " " + formation.trim())); });
+        ui.button(c, f, "Stop following", null, x3 + 12 + hw, y + 96, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop"));
+        int bx = x3 + c3 - 8 - 62, bwid = 62;
+        Gfx.text(c, f, "Formation", x3 + 8, y + 117, Theme.MUTED);
+        ui.button(c, f, "Set", null, bx, y + 128, bwid, 18, 0, () -> { if (!formation.isBlank()) cmd("vexbot team " + sel + " settings formation " + formation.trim()); });
+        ui.button(c, f, "Add near", null, bx, y + 152, bwid, 18, 0, () -> { if (radius.trim().matches("\\d{1,3}")) cmd("vexbot team " + sel + " members addnear " + radius.trim()); else Toasts.push("Radius must be a number.", Toasts.WARN); });
+        ui.button(c, f, "Ally +", null, bx, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " allies add " + allyTeam.trim()); });
+        ui.button(c, f, "Ally -", null, bx + 32, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " allies remove " + allyTeam.trim()); });
+        ui.button(c, f, "Effect", null, bx, y + 200, bwid, 18, 0, () -> { if (!effect.isBlank()) cmd("vexbot team " + sel + " effect " + effect.trim()); });
+        ui.button(c, f, "Skin", null, bx, y + 224, 30, 18, 0, () -> { if (!skin.isBlank()) cmd("vexbot team " + sel + " skin " + skin.trim()); });
+        ui.button(c, f, "Clear", null, bx + 32, y + 224, 30, 18, 0, () -> cmd("vexbot team " + sel + " skin clear"));
+        ui.button(c, f, "Names", null, bx, y + 248, bwid, 18, 0, () -> { if (!namesPool.isBlank()) cmd("vexbot team " + sel + " names " + namesPool.trim()); });
+        var pl = dev.vexcontrol.compat.Mc.client().player;
+        ui.button(c, f, "Teleport team to me", Icons.item("ender_pearl"), x3 + 8, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " tp " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
+        ui.button(c, f, "Walk team to me", Icons.item("compass"), x3 + 12 + hw, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " goto " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
+        ui.button(c, f, "Stop walking", null, x3 + 8, y + 294, bw, 18, 0, () -> cmd("vexbot team " + sel + " goto stop"));
+        drawMine(c, f, x3, bw, hw);
     }
 
     private void drawMine(DrawContext c, TextRenderer f, int x3, int bw, int hw) {

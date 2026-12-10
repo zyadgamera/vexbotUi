@@ -49,6 +49,7 @@ public final class ConfigStore {
         public int refreshSecs = 8;
         public TeamCfg teamDefault = new TeamCfg();
         public List<String> homeHide = new ArrayList<>();
+        public String homeNote = ""; public int[] homeRows = {30, 40, 30};
         public List<QA> quickActions = null;                                  // null = defaults
         public Map<String, List<QA>> qaLayouts = new LinkedHashMap<>();
         public Map<String, TeamCfg> teamCfg = new LinkedHashMap<>();

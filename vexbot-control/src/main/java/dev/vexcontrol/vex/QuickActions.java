@@ -37,6 +37,17 @@ public final class QuickActions {
         l.add(nav("Open Settings", "repeater", "Settings"));
         return l;
     }
+    /** Ready-made one-click buttons the Home editor can add. */
+    public static final String[][] PRESETS = {
+        {"Retreat when low: on", "golden_apple", "vexbot settings retreat true"}, {"Retreat when low: off", "rotten_flesh", "vexbot settings retreat false"},
+        {"Use potions: on", "splash_potion", "vexbot settings usepotions true"}, {"Revenge mode: on", "iron_sword", "vexbot settings revengemode true"},
+        {"Revenge mode: off", "wooden_sword", "vexbot settings revengemode false"}, {"Auto-target: on", "bow", "vexbot settings autotarget true"},
+        {"Auto-target: off", "barrier", "vexbot settings autotarget false"}, {"Bunnyhop: smart", "rabbit_foot", "vexbot settings bunnyhop smart"},
+        {"Pick up loot: on", "hopper", "vexbot settings pickuploot true"}, {"Use cobwebs: on", "cobweb", "vexbot settings usecobwebs true"},
+        {"Elytra mace combo: on", "mace", "vexbot settings elytramace true"}, {"Silent messages: on", "bell", "vexbot settings silent true"},
+        {"Bots ignore creative", "command_block", "vexbot settings ignorecreative true"}, {"List teams", "white_banner", "vexbot team list"},
+        {"Leave my team", "oak_door", "vexbot team leave"}, {"Wander: off", "lead", "vexbot settings wander false"}};
+    public static void addPreset(String[] p) { list().add(op(p[0], p[1], "tools:Any command", "command", p[2])); ConfigStore.save(); }
     public static List<ConfigStore.QA> list() {
         if (ConfigStore.data.quickActions == null) ConfigStore.data.quickActions = defaults();
         return ConfigStore.data.quickActions;

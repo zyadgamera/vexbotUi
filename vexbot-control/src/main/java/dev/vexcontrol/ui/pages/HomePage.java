@@ -22,7 +22,9 @@ import java.util.Map;
 /** Dashboard like the concept art: overview, quick actions, teams, bots, keybinds, SMP, settings, activity. */
 public class HomePage extends Page {
     private final ListView bots = new ListView(28);
-    private int mode;                       // 0 dashboard, 1 quick-action editor, 2 activity
+    private int mode;                       // 0 dashboard, 1 quick-action editor, 2 activity, 3 customize Home
+    private final ListView presetLv = new ListView(22);
+    private static final String[] PANELS = {"Overview", "Quick Actions", "Active Teams", "Bot List", "Keybinds", "Settings", "Notes", "Activity"};
     private QuickEditorPage qe;
     private ActivityPage ap;
     private final ListView qaList = new ListView(22);
@@ -35,17 +37,53 @@ public class HomePage extends Page {
     @Override protected void init() {
         if (mode == 1 && qe != null) { qe.layout(host, ui, x, y, w, h); qe.initPage(); }
         if (mode == 2 && ap != null) { ap.layout(host, ui, x, y, w, h); ap.initPage(); }
+        if (mode == 3) field(x + 10, y + h - 40, w / 2 - 20, 18, "A note shown on Home", ConfigStore.data.homeNote, v -> ConfigStore.data.homeNote = v);
     }
-    @Override public int minHeight() { return 360; }
+    @Override public int minHeight() { return 470; }
+
+    private void drawCustomize(DrawContext c, TextRenderer f) {
+        title(c, "Customize Home", "Show or hide panels, resize rows, write a note, add one-click buttons");
+        ui.button(c, f, "Done", null, x + w - 70, y, 70, 20, 1, () -> { ConfigStore.save(); mode = 0; host.rebuild(); });
+        int half = w / 2 - 4, top = y + 30;
+        Gfx.card(c, f, x, top, half, h - 30, "Panels", null);
+        int bw = (half - 24) / 2;
+        for (int i = 0; i < PANELS.length; i++) {
+            String n = PANELS[i];
+            ui.button(c, f, (hid(n) ? "Show " : "Hide ") + n, null, x + 8 + (i % 2) * (bw + 8), top + 24 + (i / 2) * 22, bw, 18, hid(n) ? 0 : 2, () -> { if (!ConfigStore.data.homeHide.remove(n)) ConfigStore.data.homeHide.add(n); ConfigStore.save(); });
+        }
+        int ry = top + 24 + 4 * 22 + 8;
+        Gfx.text(c, f, "Row heights (top / middle / bottom)", x + 10, ry, Theme.MUTED);
+        String[] rn = {"Top", "Middle", "Bottom"};
+        for (int i = 0; i < 3; i++) {
+            int ri = i, yy = ry + 12 + i * 22;
+            if (ConfigStore.data.homeRows == null || ConfigStore.data.homeRows.length < 3) ConfigStore.data.homeRows = new int[]{30, 40, 30};
+            Gfx.text(c, f, rn[i], x + 12, yy + 5, Theme.TEXT);
+            ui.button(c, f, "-", null, x + 80, yy, 20, 18, 0, () -> { ConfigStore.data.homeRows[ri] = Math.max(10, ConfigStore.data.homeRows[ri] - 5); ConfigStore.save(); });
+            Gfx.center(c, f, String.valueOf(ConfigStore.data.homeRows[i]), x + 118, yy + 5, Theme.ACCENT_HI, false);
+            ui.button(c, f, "+", null, x + 136, yy, 20, 18, 0, () -> { ConfigStore.data.homeRows[ri] = Math.min(70, ConfigStore.data.homeRows[ri] + 5); ConfigStore.save(); });
+        }
+        ui.button(c, f, "Reset layout", null, x + 170, ry + 12, 90, 18, 0, () -> { ConfigStore.data.homeRows = new int[]{30, 40, 30}; ConfigStore.data.homeHide.clear(); ConfigStore.save(); });
+        Gfx.text(c, f, "Note (shown in the Notes panel)", x + 10, y + h - 54, Theme.MUTED);
+        int px = x + half + 8, pw = w - half - 8;
+        Gfx.card(c, f, px, top, pw, h - 30, "One-click buttons (click to add to Quick Actions)", null);
+        String[][] ps = QuickActions.PRESETS;
+        presetLv.render(ui, c, px + 6, top + 24, pw - 12, h - 30 - 30, ps.length, -1, (cc, i, rx, ry2, rw, rh, s2, hv) -> {
+            cc.drawItem(Icons.item(ps[i][1]), rx + 4, ry2 + (rh - 16) / 2);
+            Gfx.fit(cc, f, ps[i][0], rx + 26, ry2 + (rh - 8) / 2, rw - 80, Theme.TEXT);
+            ui.button(cc, f, "Add", null, rx + rw - 48, ry2 + 1, 44, rh - 2, 1, () -> { QuickActions.addPreset(ps[i]); Toasts.push("Added " + ps[i][0], Toasts.OK); });
+        }, i -> {});
+    }
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
         if (mode == 1 && qe != null) { qe.renderPage(c, mx, my); return; }
         if (mode == 2 && ap != null) { ap.renderPage(c, mx, my); return; }
+        if (mode == 3) { drawCustomize(c, f); return; }
         int gap = ConfigStore.data.panelGap > 0 ? Math.max(3, ConfigStore.data.panelGap - 2) : 6;
-        boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {false, !hid("Settings"), !hid("Activity")};
+        boolean[] v1 = {!hid("Overview"), !hid("Quick Actions"), !hid("Active Teams")}, v2 = {!hid("Bot List"), !hid("Keybinds")}, v3 = {!hid("Notes"), !hid("Settings"), !hid("Activity")};
         boolean[] rv = {any(v1), any(v2), any(v3)};
-        int[] mn = {112, 120, 112}, wt = {27, 40, 33}, rowH = new int[3];
+        int[] hr = ConfigStore.data.homeRows == null || ConfigStore.data.homeRows.length < 3 ? new int[]{30, 40, 30} : ConfigStore.data.homeRows;
+        int[] mn = {150, 160, 130}, wt = {hr[0], hr[1], hr[2]}, rowH = new int[3];
         int nv = 0, sw = 0; for (int i = 0; i < 3; i++) if (rv[i]) { nv++; sw += wt[i]; }
         if (nv == 0) { Gfx.fit(c, f, "All Home panels are hidden. Turn some on in Settings > Advanced.", x + 10, y + 10, w - 20, Theme.MUTED); return; }
         int avail = h - gap * (nv - 1);
@@ -74,14 +112,18 @@ public class HomePage extends Page {
         if (qw > 0) {
         Gfx.card(c, f, qx, y, qw, r1, "Quick Actions", null);
         ui.button(c, f, "Edit", Icons.item("writable_book"), qx + qw - 58, y + 6, 50, 14, 0, () -> openMode(1));
+        ui.button(c, f, "Home", Icons.item("compass"), qx + qw - 112, y + 6, 50, 14, 0, () -> openMode(3));
         List<ConfigStore.QA> qas = QuickActions.list();
         qx0 = qx; qy0 = y; qw0 = qw; qh0 = r1;
-        qaList.rowH = 22;
-        qaList.render(ui, c, qx + 8, y + 26, qw - 16, r1 - 32, qas.size(), -1, (cc, i, rx, ry, rw, rh, sl, hv) -> {
-            ConfigStore.QA q = qas.get(i);
-            cc.drawItem(QuickActions.icon(q), rx + 4, ry + (rh - 16) / 2);
-            Gfx.fit(cc, f, q.label.isBlank() ? "(no label)" : q.label, rx + 26, ry + (rh - 8) / 2, rw - 30, hv ? 0xFFFFFFFF : Theme.TEXT);
-        }, i -> QuickActions.run(qas.get(i), host));
+        int cols = qw - 16 >= 230 ? 2 : 1, nrows = (qas.size() + cols - 1) / cols, tw0 = (qw - 16 - (cols - 1) * 4 - 8) / cols;
+        qaList.rowH = 26;
+        qaList.render(ui, c, qx + 8, y + 26, qw - 16, r1 - 32, nrows, -1, (cc, i, rx, ry, rw, rh, sl, hv) -> {
+            for (int k = 0; k < cols; k++) {
+                int qi = i * cols + k; if (qi >= qas.size()) break;
+                ConfigStore.QA q = qas.get(qi);
+                ui.button(cc, f, q.label.isBlank() ? "(no label)" : q.label, QuickActions.icon(q), rx + 2 + k * (tw0 + 4), ry + 1, tw0, rh - 2, 0, () -> QuickActions.run(q, host));
+            }
+        }, i -> {});
         if (qas.isEmpty()) Gfx.fit(c, f, "No actions. Press Edit to add some.", qx + 12, y + 32, qw - 20, Theme.MUTED);
         }
         int tx = qx + qw + (qw > 0 ? gap : 0);
@@ -139,6 +181,14 @@ public class HomePage extends Page {
         int[] w33 = split(w, gap, new int[]{1, 1, 1}, v3);
         int w3 = w33[0];
         int ws = w33[1];
+        if (w3 > 0) {
+            Gfx.card(c, f, x, y3, w3, r3, "Notes", null);
+            ui.button(c, f, "Edit", null, x + w3 - 50, y3 + 7, 42, 14, 0, () -> openMode(3));
+            String note = ConfigStore.data.homeNote == null ? "" : ConfigStore.data.homeNote;
+            int ny = y3 + 28;
+            if (note.isBlank()) Gfx.fit(c, f, "Your own notes. Press Edit to write something.", x + 10, ny, w3 - 20, Theme.MUTED);
+            else for (String l : Gfx.wrap(f, note, w3 - 20)) { if (ny + 10 > y3 + r3) break; Gfx.text(c, f, l, x + 10, ny, Theme.TEXT); ny += 11; }
+        }
         int x3 = x + w3 + (w3 > 0 ? gap : 0);
         if (ws > 0) {
         Gfx.card(c, f, x3, y3, ws, r3, "Settings & Extensions", "Configure everything");
@@ -172,7 +222,8 @@ public class HomePage extends Page {
     @Override public boolean scrolled(double a) {
         if (mode == 1 && qe != null) return qe.scrolled(a);
         if (mode == 2 && ap != null) return ap.scrolled(a);
-        if (ui.mx >= qx0 && ui.mx < qx0 + qw0 && ui.my >= qy0 && ui.my < qy0 + qh0) return qaList.wheel(a, QuickActions.list().size(), qh0 - 32);
+        if (mode == 3) return presetLv.wheel(a, QuickActions.PRESETS.length, h - 60);
+        if (ui.mx >= qx0 && ui.mx < qx0 + qw0 && ui.my >= qy0 && ui.my < qy0 + qh0) return qaList.wheel(a, (QuickActions.list().size() + 1) / 2, qh0 - 32);
         return bots.wheel(a, VexState.bots.size(), 100);
     }
 }

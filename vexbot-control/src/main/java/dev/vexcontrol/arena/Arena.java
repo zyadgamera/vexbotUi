@@ -35,6 +35,15 @@ public final class Arena {
         return "execute in " + dimId(dim) + " run tp " + who + " " + x + ".5 " + y + " " + z + ".5 " + Math.round(yaw * 10) / 10f + " " + Math.round(pitch * 10) / 10f;
     }
 
+    /** Panic button: puts you on solid ground near where you are (and cushions the fall). */
+    public static java.util.List<String> rescue() {
+        var p = dev.vexcontrol.compat.Mc.client().player;
+        if (p == null) return java.util.List.of();
+        String dim = dev.vexcontrol.compat.Mc.currentDimension();
+        return java.util.List.of("effect give @s minecraft:slow_falling 60 0 true", "effect give @s minecraft:resistance 20 4 true",
+            "execute in " + dimId(dim) + " run spreadplayers " + (int) Math.floor(p.getX()) + " " + (int) Math.floor(p.getZ()) + " 2 40 false @s");
+    }
+
     /** Moves the target onto the highest safe block near x,z (used for the End islands, where Y is unknown). */
     public static String spread(String dim, int x, int z, int range, String who) {
         return "execute in " + dimId(dim) + " run spreadplayers " + x + " " + z + " 0 " + range + " false " + who;
