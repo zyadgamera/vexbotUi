@@ -102,7 +102,8 @@ public class ControlScreen extends Screen {
     public TextRenderer font() { return this.textRenderer; }
     public <T extends Element & Drawable & Selectable> T add(T widget) { return this.addDrawableChild(widget); }
     public void rebuild() { lastRebuild = System.currentTimeMillis(); dirty = false; this.clearAndInit(); }
-    public void openTab(String name) { currentTab = name; pageScroll = 0; searchQuery = ""; Anim.restart(K_PAGE + name.hashCode()); rebuild(); }
+    private boolean editBar; private int barY, barH;
+    public void openTab(String name) { editBar = false; currentTab = name; pageScroll = 0; searchQuery = ""; Anim.restart(K_PAGE + name.hashCode()); rebuild(); }
 
     public void minimize() {
         ConfigStore.data.minimized = true;
@@ -278,7 +279,10 @@ public class ControlScreen extends Screen {
         this.addDrawableChild(search);
         if (!searchQuery.isEmpty()) this.setInitialFocus(search);
         cx = wx + 6 + navW + g; cy = wy + TITLE_H + g; cw = wx + ww - 6 - cx; ch = wy + wh - 6 - cy;
-        page = searchQuery.isEmpty() ? PAGES.computeIfAbsent(currentTab, k -> TABS.get(k).factory().get()) : new SearchPage(searchQuery);
+        barH = 0;
+        { ConfigStore.PageBar pb = ConfigStore.data.pageBars.get(currentTab);
+          if (!editBar && searchQuery.isEmpty() && pb != null && pb.size > 0 && (!pb.note.isBlank() || !pb.buttons.isEmpty())) { barH = PageBarEditorPage.SIZES[Math.min(3, pb.size)]; barY = cy; cy += barH + g; ch -= barH + g; } }
+        page = editBar ? new PageBarEditorPage(currentTab, () -> { editBar = false; rebuild(); }) : searchQuery.isEmpty() ? PAGES.computeIfAbsent(currentTab, k -> TABS.get(k).factory().get()) : new SearchPage(searchQuery);
         pageVh = Math.max(ch, page.minHeight());
         pageScroll = Math.max(0, Math.min(pageScroll, pageVh - ch));
         page.layout(this, ui, cx, cy - pageScroll, pageVh > ch ? cw - 10 : cw, pageVh);
@@ -309,6 +313,7 @@ public class ControlScreen extends Screen {
         Gfx.opacity = po;
         drawTitleBar(c, f, mx, my);
         drawSidebar(c, f);
+        if (barH > 0) drawBar(c, f);
         c.enableScissor(cx, cy, cx + cw, cy + ch);
         ui.clip(cx, cy, cw, ch);
         page.renderPage(c, mx, my);
@@ -326,6 +331,24 @@ public class ControlScreen extends Screen {
         if (pf < 1f && dragMode == 0) c.fill(cx, cy, cx + cw, cy + ch, Gfx.alpha(Theme.WINDOW, 1f - pf));
         if (open < 1f && dragMode == 0) c.fill(wx, wy, wx + ww, wy + wh, Gfx.alpha(Theme.WINDOW, 1f - open));
         Toasts.render(c, f, wx + ww - 10, wy + TITLE_H + 10);
+    }
+
+    private void drawBar(DrawContext c, TextRenderer f) {
+        ConfigStore.PageBar pb = ConfigStore.data.pageBars.get(currentTab);
+        if (pb == null) return;
+        int bx = cx, bw = cw;
+        Gfx.rrB(c, bx, barY, bw, barH, 6, Gfx.alpha(0xFF000000 | pb.color, 0.30f), 0xFF000000 | pb.color);
+        int right = bx + bw - 8, rows = Math.max(1, (barH - 6) / 22);
+        int n = pb.buttons.size(), per = Math.max(1, (n + rows - 1) / rows), bwid = Math.min(140, Math.max(70, bw / 3 / Math.max(1, per)));
+        for (int i = 0; i < n; i++) {
+            var q = pb.buttons.get(i); int col = i / rows, row = i % rows;
+            int px = right - (col + 1) * (bwid + 4) + 4;
+            if (px < bx + bw / 3) break;
+            ui.button(c, f, q.label, dev.vexcontrol.vex.QuickActions.icon(q), px, barY + 4 + row * 22, bwid, 18, 0, () -> dev.vexcontrol.vex.QuickActions.run(q, this));
+        }
+        int tw = Math.max(40, right - (per * (bwid + 4)) - bx - 20);
+        int ty = barY + 6;
+        for (String l : Gfx.wrap(f, pb.note, tw)) { if (ty + 9 > barY + barH) break; Gfx.text(c, f, l, bx + 10, ty, Theme.TEXT); ty += 11; }
     }
 
     private void drawPageScrollbar(DrawContext c) {
@@ -366,6 +389,7 @@ public class ControlScreen extends Screen {
         }
         // search box background (the TextFieldWidget itself is drawn borderless by super.render)
         Gfx.rrB(c, search.getX() - 6, wy + 5, search.getWidth() + 12, TITLE_H - 10, 5, Theme.INPUT, Theme.BORDER);
+        ui.button(c, f, "", Icons.item("writable_book"), search.getX() - 6 - 26, wy + 5, 22, TITLE_H - 10, editBar ? 2 : 0, () -> { editBar = !editBar; pageScroll = 0; rebuild(); });
         // window controls
         int b = btn(), by = wy + (TITLE_H - b) / 2 + 1, bx = wx + ww - 6 - b * 3 - 4;
         windowButton(c, bx, by, b, 0, mx, my);

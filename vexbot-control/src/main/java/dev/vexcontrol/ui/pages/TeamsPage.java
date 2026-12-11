@@ -43,7 +43,7 @@ public class TeamsPage extends Page {
         field(x2 + 8, y + 186, c2 - 16 - 64, 18, "Bot name (optional)", spawnName, v -> spawnName = v);
         field(x2 + c2 - 8 - 56, y + 186, 56, 18, "Amount", spawnAmt, v -> spawnAmt = v);
         if (rightTab == 0) field(x3 + 8, y + 182, c3 - 16, 18, "Player to follow", follow, v -> follow = v);
-        else {
+        else if (rightTab == 1) {
             int fw = c3 - 16 - 66;
             field(x3 + 8, y + 128, fw, 18, "Formation shape (e.g. line, circle)", formation, v -> formation = v);
             field(x3 + 8, y + 152, fw, 18, "Radius", radius, v -> radius = v);
@@ -137,12 +137,13 @@ public class TeamsPage extends Page {
         }
         // ---------------- right: behaviour
         int x3 = x2 + c2 + 6;
-        Gfx.card(c, f, x3, top, c3, bh, rightTab == 0 ? "Team behaviour" : "Leader & actions", null);
-        ui.button(c, f, rightTab == 0 ? "Leader & actions >" : "< Behaviour", null, x3 + c3 - 112, top + 4, 106, 16, 2, () -> { rightTab = 1 - rightTab; host.rebuild(); });
+        Gfx.card(c, f, x3, top, c3, bh, rightTab == 0 ? "Team behaviour" : rightTab == 1 ? "Leader & actions" : "All-bot behaviour", null);
+        ui.button(c, f, rightTab == 0 ? "Leader & actions >" : rightTab == 1 ? "All-bot toggles >" : "< Team behaviour", null, x3 + c3 - 112, top + 4, 106, 16, 2, () -> { rightTab = (rightTab + 1) % 3; host.rebuild(); });
         if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x3 + 10, top + 34, c3 - 20, Theme.MUTED); return; }
         ConfigStore.TeamCfg tc = cfg();
         int bw = c3 - 16, yy = top + 32, hw = (bw - 4) / 2;
         if (rightTab == 1) { drawActions(c, f, x3, top, bw, hw); return; }
+        if (rightTab == 2) { drawGlobal(c, f, x3, top, bw); return; }
         ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "unchanged" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "unchanged" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Guard leader: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
@@ -179,6 +180,24 @@ public class TeamsPage extends Page {
             String n = pn.get(presetIdx % pn.size()); presetIdx++;
             ConfigStore.data.teamCfg.put(sel, copy(ConfigStore.data.teamPresets.get(n))); ConfigStore.save(); Toasts.push("Loaded \"" + n + "\" into " + sel, Toasts.OK);
         });
+    }
+
+    private static final String[][] GLOBAL = {
+        {"retreat", "Retreat to heal when low"}, {"usepotions", "Use potions"}, {"revengemode", "Hit back when hit"}, {"autotarget", "Hunt on their own"},
+        {"targetplayers", "Target real players"}, {"targetmobs", "Target hostile mobs"}, {"targetbots", "Target other bots"}, {"ignorecreative", "Ignore creative players"},
+        {"enderpearl", "Pearl away when low"}, {"pearlchasing", "Pearl toward target"}, {"usebows", "Use bows at range"}, {"usecobwebs", "Place cobwebs"},
+        {"equiparmor", "Auto-equip better armour"}, {"pickuploot", "Pick up loot"}, {"wander", "Wander when idle"}, {"strafeincombo", "Strafe while comboing"},
+        {"backstab", "Backstab shields"}, {"stunslam", "Axe-stun then slam"}, {"shieldmacedive", "Shield vs mace dives"}, {"elytramace", "Elytra mace combo"},
+        {"riptidechase", "Riptide chase"}, {"waterbucketclutch", "Water-bucket clutch"}, {"chorusescape", "Chorus escape"}, {"fireescape", "Fire escape (water)"}};
+    private final ListView glob = new ListView(22);
+    private void drawGlobal(DrawContext c, TextRenderer f, int x3, int top, int bw) {
+        Gfx.fit(c, f, "VexBot has these per bot, not per team: they change ALL bots.", x3 + 8, y + 60, bw, Theme.MUTED);
+        glob.render(ui, c, x3 + 6, y + 74, c3 - 12, h - 100 - 0, GLOBAL.length, -1, (cc, i, rx, ry, rw, rh, s, hv) -> {
+            String[] g = GLOBAL[i];
+            Gfx.fit(cc, f, g[1], rx + 6, ry + (rh - 8) / 2, rw - 90, Theme.TEXT);
+            ui.button(cc, f, "On", null, rx + rw - 82, ry + 1, 38, rh - 2, 1, () -> cmd("vexbot settings " + g[0] + " true"));
+            ui.button(cc, f, "Off", null, rx + rw - 42, ry + 1, 38, rh - 2, 0, () -> cmd("vexbot settings " + g[0] + " false"));
+        }, i -> {});
     }
 
     private void drawActions(DrawContext c, TextRenderer f, int x3, int top, int bw, int hw) {
@@ -248,5 +267,5 @@ public class TeamsPage extends Page {
         dev.vexcontrol.ui.ControlScreen.afterCommand();
     }
 
-    @Override public boolean scrolled(double a) { return teams.wheel(a, teamNames().size(), 100); }
+    @Override public boolean scrolled(double a) { if (rightTab == 2 && ui.mx > x + c1 + c2 + 12) return glob.wheel(a, GLOBAL.length, h - 100); return teams.wheel(a, teamNames().size(), 100); }
 }

@@ -50,6 +50,7 @@ public final class ConfigStore {
         public int refreshSecs = 8;
         public TeamCfg teamDefault = new TeamCfg();
         public List<String> homeHide = new ArrayList<>();
+        public Map<String, PageBar> pageBars = new LinkedHashMap<>();
         public String homeNote = ""; public int[] homeRows = {30, 40, 30};
         public List<QA> quickActions = null;                                  // null = defaults
         public Map<String, List<QA>> qaLayouts = new LinkedHashMap<>();
@@ -110,6 +111,8 @@ public final class ConfigStore {
         public transient int pw, ph;
     }
     public static class SlotItem { public String key = ""; public int count = 1; public Map<String, Integer> ench = new LinkedHashMap<>(); /** Items outside the catalogue (imported from a server kit): the item id and any other components, kept as-is. */ public String id = "", extra = ""; }
+    /** A strip a user can add above any page: a coloured note plus their own one-click buttons. */
+    public static class PageBar { public String note = ""; public int color = 0x6E6E6E; public int size = 0; public List<QA> buttons = new ArrayList<>(); }
     public static class Kit { public String name = ""; public Map<String, SlotItem> slots = new LinkedHashMap<>(); }
     public static class SmpProfile {
         public String name = "";
