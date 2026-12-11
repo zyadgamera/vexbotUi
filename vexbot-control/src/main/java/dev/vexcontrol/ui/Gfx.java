@@ -67,8 +67,15 @@ public final class Gfx {
             c.fill(x, y + 1, x + 1, y + h - 1, b); c.fill(x + w - 1, y + 1, x + w, y + h - 1, b);
             return;
         }
-        rr(c, x, y, w, h, r, border);
-        rr(c, x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1), fill);
+        // Draw the rounded fill once, then the thin outline as four strips.
+        // The previous outer+inner rounded rectangles doubled the fill work for
+        // every card and button (the most common operation in the menu).
+        rr(c, x, y, w, h, r, fill);
+        int b = border;
+        c.fill(x + 1, y, x + w - 1, y + 1, b);
+        c.fill(x + 1, y + h - 1, x + w - 1, y + h, b);
+        c.fill(x, y + 1, x + 1, y + h - 1, b);
+        c.fill(x + w - 1, y + 1, x + w, y + h - 1, b);
     }
 
     public static void text(DrawContext c, TextRenderer f, String s, int x, int y, int col) { c.drawText(f, s, x, y, col, false); }
