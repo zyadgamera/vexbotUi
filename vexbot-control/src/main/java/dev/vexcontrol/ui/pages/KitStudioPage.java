@@ -51,7 +51,6 @@ public class KitStudioPage extends Page {
     private static final Map<String, ItemStack> stacks = new HashMap<>();
     private static ArmorStandEntity stand;
     private static Object standWorld;
-    private static net.minecraft.client.render.entity.EntityRenderer previewRenderer;
     private static net.minecraft.client.render.entity.state.EntityRenderState previewState;
     private static float previewHeight = 1.975f;
     private static String swapQ = "";
@@ -191,7 +190,7 @@ public class KitStudioPage extends Page {
             stand = new ArmorStandEntity(EntityType.ARMOR_STAND, mc.world);
             stand.setShowArms(true);
             standWorld = mc.world; appliedVer = -1;
-            previewRenderer = null; previewState = null; previewHeight = 1.975f;
+            previewState = null; previewHeight = 1.975f;
         }
         if (appliedVer == ver) return;
         stand.equipStack(EquipmentSlot.HEAD, stackOf("armor.head"));
@@ -257,7 +256,6 @@ public class KitStudioPage extends Page {
                 if (previewState == null) {
                     @SuppressWarnings({"rawtypes", "unchecked"})
                     net.minecraft.client.render.entity.EntityRenderer r = Mc.client().getEntityRenderDispatcher().getRenderer(stand);
-                    previewRenderer = r;
                     previewState = r.getAndUpdateRenderState(stand, 1.0f);
                     previewState.light = 15728880;
                     previewState.shadowPieces.clear();
