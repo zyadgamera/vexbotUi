@@ -88,7 +88,7 @@ public final class Smps {
         ConfigStore.data.extraMembers.remove(smp.id()); invalidate(); ConfigStore.save();
     }
 
-    private static boolean shown(String status) { return !ConfigStore.data.hideUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user") || status.equals("verified"); }
+    private static boolean shown(String status) { return !ConfigStore.data.hideUnverified || status.equals("sourced") || status.equals("manual") || status.equals("user") || status.equals("verified") || status.equals("listed"); }
 
     /** An entry whose username was checked against Mojang becomes "verified" (account exists) or "missing" (no such account). */
     private static String eff(String mc, String st) {

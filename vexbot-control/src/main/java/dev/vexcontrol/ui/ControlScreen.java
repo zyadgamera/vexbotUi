@@ -386,11 +386,11 @@ public class ControlScreen extends Screen {
         Logo.draw(c, wx + 7, wy + 2, 26);
         if (ww >= 600) {
             Gfx.textS(c, f, "VexBot Control", wx + 38, wy + 6, Theme.TEXT);
-            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.2 - VexBot " + VexLink.version() : "Control Center 2.2 - server commands", wx + 38, wy + 17, Math.max(60, search.getX() - wx - 50), Theme.MUTED);
+            Gfx.fit(c, f, VexLink.installedLocally() ? "Control Center 2.2 - VexBot " + VexLink.version() : "Control Center 2.2 - server commands", wx + 38, wy + 17, Math.max(40, search.getX() - wx - 50 - 34), Theme.MUTED);
         }
         // search box background (the TextFieldWidget itself is drawn borderless by super.render)
         Gfx.rrB(c, search.getX() - 6, wy + 5, search.getWidth() + 12, TITLE_H - 10, 5, Theme.INPUT, Theme.BORDER);
-        ui.button(c, f, "", Icons.item("writable_book"), search.getX() - 6 - 26, wy + 5, 22, TITLE_H - 10, editBar ? 2 : 0, () -> { editBar = !editBar; pageScroll = 0; rebuild(); });
+        ui.button(c, f, "", Icons.item("writable_book"), search.getX() - 6 - 28, wy + 5, 22, TITLE_H - 10, editBar ? 2 : 0, () -> { editBar = !editBar; pageScroll = 0; rebuild(); });
         // window controls
         int b = btn(), by = wy + (TITLE_H - b) / 2 + 1, bx = wx + ww - 6 - b * 3 - 4;
         windowButton(c, bx, by, b, 0, mx, my);
@@ -448,7 +448,7 @@ public class ControlScreen extends Screen {
         for (String name : vis) {
             boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(sx + 4, ny, navW - 8, rowH - 2);
             if (!sel) { float t = ui.hover(ny * 13 + 5, hov); if (t > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, t)); }
-            if (ConfigStore.data.pixelIcons && Glyphs.has(name)) Glyphs.draw(c, name, sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.TEXT, Theme.ACCENT_HI, 0.35f));
+            if (Glyphs.has(name)) Glyphs.draw(c, name, sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2, sel, ui.hover(ny * 13 + 5, hov));
             else c.drawItem(Icons.item(TABS.get(name).icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
             if (!compact) Gfx.fit(c, f, name, sx + 28, ny + (rowH - 10) / 2, navW - 32, sel ? 0xFFFFFFFF : Theme.TEXT);
             String n2 = name;

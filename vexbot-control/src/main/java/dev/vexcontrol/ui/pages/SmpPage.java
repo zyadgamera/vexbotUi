@@ -70,7 +70,7 @@ public class SmpPage extends Page {
             default -> new int[]{0xFFFF9A5C};
         };
     }
-    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "verified" -> "Verified account"; case "missing" -> "No such account"; case "listed" -> "Unverified"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unverified"; }; }
+    private static String badgeText(String s) { return switch (s) { case "sourced" -> "Sourced"; case "verified" -> "Verified account"; case "missing" -> "No such account"; case "listed" -> "Unconfirmed"; case "user" -> "Yours"; case "manual" -> "Verified by you"; default -> "Unconfirmed"; }; }
 
     @Override
     protected void draw(DrawContext c, int mx, int my) {
@@ -169,11 +169,11 @@ public class SmpPage extends Page {
         Heads.draw(c, f, m.mc(), rx + 5, ry + 5, 20);
         if (m.disabled()) Gfx.rr(c, rx + 2, ry + 2, rw - 4, rh - 4, 4, 0x88000000);
         String nm = m.name().equals(m.mc()) ? m.name() : m.name() + "  (" + m.mc() + ")";
-        Gfx.fit(c, f, nm, rx + 31, ry + 5, rw - 31 - 100, Theme.TEXT);
-        for (int i = 0; i < 5; i++) Gfx.rr(c, rx + 31 + i * 8, ry + 18, 6, 6, 2, i < m.tier() ? Theme.ACCENT_HI : Theme.CARD2);
+        Gfx.fit(c, f, nm, rx + 31, ry + 5, rw - 31 - 58, Theme.TEXT);
+        for (int i = 0; i < 5; i++) Gfx.rr(c, rx + rw - 48 + i * 8, ry + 19, 6, 6, 2, i < m.tier() ? Theme.ACCENT_HI : Theme.CARD2);
         int col = badge(m.status())[0];
-        Gfx.dot(c, rx + 76, ry + 19, 5, col);
-        Gfx.fit(c, f, badgeText(m.status()), rx + 84, ry + 17, 70, col);
+        Gfx.dot(c, rx + 33, ry + 20, 5, col);
+        Gfx.fit(c, f, badgeText(m.status()), rx + 41, ry + 17, Math.max(30, rw - 41 - 54), col);
         int bx = rx + rw - 18;
         small(c, f, "x", bx, ry + 5, 14, () -> { Smps.remove(smp, m); host.rebuild(); }, Theme.BAD);
         small(c, f, "e", bx - 17, ry + 5, 14, () -> { editing = m.key(); selKey = m.key(); inName = m.name(); inMc = m.mc(); host.rebuild(); }, Theme.TEXT);

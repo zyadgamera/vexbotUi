@@ -266,12 +266,12 @@ public class KitStudioPage extends Page {
         }
         ui.hit(sx1, sy1, sx2 - sx1, sy2 - sy1, () -> { lastX = Integer.MIN_VALUE; ui.startDragX(xx -> { if (lastX != Integer.MIN_VALUE) yaw = (yaw + (xx - lastX) * 1.1f) % 360f; lastX = xx; }, () -> lastX = Integer.MIN_VALUE); });
         Gfx.center(c, f, "Drag to rotate", px + pw / 2, sy2 - 11, Theme.MUTED, false);
-        int bw = (pw - 12 - 4) / 3, by = y + h - 46;
-        ui.button(c, f, spin ? "Spin: on" : "Spin: off", null, px + 6, by, bw, 18, spin ? 2 : 0, () -> spin = !spin);
-        ui.button(c, f, speed < 1f ? "Slow" : speed > 1.5f ? "Fast" : "Normal", null, px + 8 + bw, by, bw, 18, 0, () -> speed = speed < 1f ? 1f : speed < 1.5f ? 2.2f : 0.45f);
-        ui.button(c, f, "Front", null, px + 10 + bw * 2, by, bw, 18, 0, () -> { yaw = 160f; tilt = 0f; });
-        ui.button(c, f, "Tilt up", null, px + 6, by + 22, (pw - 16) / 2, 18, 0, () -> tilt = Math.min(40, tilt + 10));
-        ui.button(c, f, "Tilt down", null, px + 10 + (pw - 16) / 2, by + 22, (pw - 16) / 2, 18, 0, () -> tilt = Math.max(-40, tilt - 10));
+        int by = y + h - 46, half2 = (pw - 16 - 4) / 2, third = (pw - 16 - 8) / 3;
+        ui.button(c, f, spin ? "Auto-spin: on" : "Auto-spin: off", null, px + 8, by, half2, 18, spin ? 2 : 0, () -> spin = !spin);
+        ui.button(c, f, "Speed: " + (speed < 1f ? "slow" : speed > 1.5f ? "fast" : "normal"), null, px + 12 + half2, by, half2, 18, 0, () -> speed = speed < 1f ? 1f : speed < 1.5f ? 2.2f : 0.45f);
+        ui.button(c, f, "Front", null, px + 8, by + 22, third, 18, 0, () -> { yaw = 160f; tilt = 0f; });
+        ui.button(c, f, "Tilt -", null, px + 12 + third, by + 22, third, 18, 0, () -> tilt = Math.max(-40, tilt - 10));
+        ui.button(c, f, "Tilt +", null, px + 16 + third * 2, by + 22, third, 18, 0, () -> tilt = Math.min(40, tilt + 10));
 
         // ---------- slot grid
         Gfx.rrB(c, gx, y + 4, gw, h - 4, 6, Theme.CARD, Theme.BORDER);

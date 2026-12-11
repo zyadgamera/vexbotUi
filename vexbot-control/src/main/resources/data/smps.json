@@ -1226,7 +1226,7 @@
    "name": "Infuse SMP",
    "icon": "enchanted_book",
    "status": "partial",
-   "desc": "Effect-infusion SMP: players equip effects (Fire, Ocean, Thunder, Ender...) that grant powers. No verified roster is shipped. Add members yourself.",
+   "desc": "Effect-infusion SMP: players equip effects (Fire, Ocean, Thunder, Ender...) that grant powers. The list below is the Season 1 reference list you supplied (exact IGNs, unconfirmed membership). The account check below confirms an account exists, not that it is still in the SMP.",
    "sources": [
     "https://www.youtube.com/watch?v=TYdwLxaRwrQ",
     "https://www.curseforge.com/minecraft-bedrock/addons/infuse-revamp-addon",
@@ -1251,7 +1251,184 @@
     }
    ],
    "kits": [],
-   "members": []
+   "members": [
+    {
+     "name": "InfamousJJ",
+     "mc": "InfamousJJ",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Dione4k",
+     "mc": "Dione4k",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "RealReeon",
+     "mc": "RealReeon",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Lomedy",
+     "mc": "Lomedy",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Jqckson",
+     "mc": "Jqckson",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "minnnox",
+     "mc": "minnnox",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "SirSwagalishus",
+     "mc": "SirSwagalishus",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "McCartneyStan",
+     "mc": "McCartneyStan",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Joelertron",
+     "mc": "Joelertron",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "DylPickleYT",
+     "mc": "DylPickleYT",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Darcul",
+     "mc": "Darcul",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "CJL",
+     "mc": "CJL",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Lanfy_",
+     "mc": "Lanfy_",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "LitrlyLukas",
+     "mc": "LitrlyLukas",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "SmileyyMC",
+     "mc": "SmileyyMC",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Ember_",
+     "mc": "Ember_",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Joglee",
+     "mc": "Joglee",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Lunahhhh",
+     "mc": "Lunahhhh",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "FlameFrags",
+     "mc": "FlameFrags",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "YaBoiTae",
+     "mc": "YaBoiTae",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "MrCube3",
+     "mc": "MrCube3",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    },
+    {
+     "name": "Only_A_Squid",
+     "mc": "Only_A_Squid",
+     "tier": 0,
+     "note": "Season 1 reference list you supplied. Not confirmed as a current member.",
+     "status": "listed",
+     "src": "user-supplied Season 1 reference list"
+    }
+   ]
   },
   {
    "id": "unstable",
