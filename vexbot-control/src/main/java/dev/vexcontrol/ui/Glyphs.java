@@ -13,6 +13,7 @@ public final class Glyphs {
     static {
         G.put("Home", new String[]{"...XX...", "..X..X..", ".X....X.", "XXXXXXXX", ".X....X.", ".X.AA.X.", ".X.AA.X.", ".XXXXXX."});
         G.put("Bots", new String[]{"...A....", "...X....", ".XXXXXX.", "X.A..A.X", "X......X", "X.XXXX.X", ".XXXXXX.", "........"});
+        G.put("Weapons", new String[]{".....XXX", "....X..X", "...X..XX", "..X...XX", ".X....X.", "XA..XX..", "XA.X....", "XX......"});
         G.put("Control", new String[]{"........", ".XXXXXX.", "X.A....X", "XAAA.X.X", "X.A.X.XX", "X.....XX", ".XXXXXX.", "........"});
         G.put("Teams", new String[]{".XX..XX.", "X..XX..X", ".XX..XX.", "........", "XXXXXXXX", "X..AA..X", "X..AA..X", "XXXXXXXX"});
         G.put("SMP", new String[]{".XXXXXX.", "X..XX..X", "XXXXXXXX", "X..AA..X", "X..AA..X", "XXXXXXXX", "X..XX..X", ".XXXXXX."});

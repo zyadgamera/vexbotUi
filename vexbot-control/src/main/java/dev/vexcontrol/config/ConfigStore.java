@@ -37,6 +37,7 @@ public final class ConfigStore {
         public int openKeyCode = -1;
         public Map<String, List<String>> teamMembers = new LinkedHashMap<>();
         public List<String> controlFavs = new ArrayList<>();
+        public Weapons weapons = new Weapons();
         public List<String> serverIps = new ArrayList<>();
     public float uiScale = 1f, winScale = 1f; public boolean shotsOff, shotsAutoOff; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
         public String afterCommand = "KEEP";   // KEEP | MINIMIZE | CLOSE
@@ -81,6 +82,20 @@ public final class ConfigStore {
     }
     public static class ExtraMember { public String name = "", mc = ""; public int tier = 2; public boolean disabled = false; }
     /** A Quick Action: either a catalog operation with filled arguments (kind "op") or a jump to a tab (kind "nav"). */
+    /** Everything the Weapons tab remembers. Empty text = not set. */
+    public static class Weapons {
+        public String giveTo = "me", orbPrefix = "orbital ", orbCmd = "";
+        public List<String> orbFavs = new ArrayList<>();
+        // Call out null rod
+        public String nullCmd = "vexbot null spawn cluster", nullTeam = "", nullTarget = "", nullTrigger = "break", nullPortals = "leave";
+        public int nullDur = 2; public boolean nullAnyone = false;
+        // Storm rod
+        public String stormTrigger = "break", stormTrail = "tnt", stormTarget = "nearest", stormName = "";
+        public int stormDur = 2, stormSecs = 10; public float stormDps = 2f, stormSpeed = 0.25f; public boolean stormAnyone = true;
+        // Spawner rod
+        public String spTrigger = "cast", spKit = "", spTeam = "", spTarget = "", spPrefix = "Spawn", spPortals = "leave";
+        public int spCount = 5, spDur = 5; public boolean spAnyone = false;
+    }
     public static class QA { public String label = "", icon = "paper", kind = "op", ref = ""; public Map<String, String> args = new HashMap<>(); }
     /** Per-team behaviour kept by this window. "" = not set (nothing is sent for it). Colour/icon are local decoration only. */
     public static class TeamCfg {

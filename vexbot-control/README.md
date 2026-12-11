@@ -312,3 +312,7 @@ Download the JAR from the **Artifacts** section of a successful Actions run. The
 - **Sidebar icons**: one unified outline pixel-art set, neutral when idle and gold-accented when selected.
 - **Infuse SMP** now lists the 22 Season 1 IGNs supplied by the project owner, all marked *Unconfirmed* (membership is not verified). The Mojang account check only shows the account exists.
 - Nothing in this update has been run in-game; it is compile-checked by CI only.
+
+### Weapons tab
+- **Orbital+**: browse `/orbital` with the server's own tab-completion, star weapons, run them as you or as another player, bind to a key, add to Home.
+- **Null rod / Storm rod / Spawner rod**: fishing rods tagged with custom data and given with `/give`. Break (or cast) triggers: spawn bots into your team and send them at a target team, a yellow storm beam that chases a player (damage per second, TNT or carve trail), or spawn N bots with a kit you pick. All settings are editable. Needs command permission. Not yet tested in game: the exact null-spawn command is whatever you type or pick from the server's list.
