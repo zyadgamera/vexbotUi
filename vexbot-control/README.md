@@ -316,3 +316,5 @@ Download the JAR from the **Artifacts** section of a successful Actions run. The
 ### Weapons tab
 - **Orbital+**: browse `/orbital` with the server's own tab-completion, star weapons, run them as you or as another player, bind to a key, add to Home.
 - **Null rod / Storm rod / Spawner rod**: fishing rods tagged with custom data and given with `/give`. Break (or cast) triggers: spawn bots into your team and send them at a target team, a yellow storm beam that chases a player (damage per second, TNT or carve trail), or spawn N bots with a kit you pick. All settings are editable. Needs command permission. Not yet tested in game: the exact null-spawn command is whatever you type or pick from the server's list.
+
+The Orbital+ tab reads `/orbital` from the server, so it only lists what the server's Orbital / Orbital Strike mods register. A "Datapack rods" switch gives the Orbital Strike Cannon datapack rods through `function ...` (run as the player you pick). Weapon lists appear only when those mods or the datapack are on the server; the custom rods always work.

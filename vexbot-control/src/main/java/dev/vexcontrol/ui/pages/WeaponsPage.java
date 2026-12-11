@@ -17,6 +17,18 @@ public class WeaponsPage extends Page {
     private static final String[] TABS = {"Orbital+", "Null rod", "Storm rod", "Spawner rod"};
     private static int tab = 0;
     private final ListView list = new ListView(20);
+    private static boolean datapack = false;
+    /** Give functions found inside the Orbital Strike Cannon datapack (run as the chosen player). */
+    private static final String[][] DP = {
+        {"Everything (all rods)", "orbital_strike_cannon:get/get_everything"}, {"Nuke shot", "orbital_strike_cannon:get/get_nuke"},
+        {"Wither nuke", "orbital_strike_cannon:get/get_wither_nuke"}, {"Leowook nuke", "orbital_strike_cannon:get/get_leowook_nuke"},
+        {"Lawnuke", "orbital_strike_cannon:get/get_lawnuke"}, {"Stab", "orbital_strike_cannon:get/get_stab"},
+        {"Arrow rod", "orbital_strike_cannon:get/get_arrow_rod"}, {"Wolf rod", "orbital_strike_cannon:get/get_wolf_rod"},
+        {"Wither cannon rod (shulker)", "orbital_strike_cannon:get/get_wither_cannon_rod_shulker"}, {"Nuke (shulker)", "orbital_strike_cannon:get/get_nuke_shulker"},
+        {"Stab (shulker)", "orbital_strike_cannon:get/get_stab_shulker"}, {"Lawnuke (shulker)", "orbital_strike_cannon:get/get_lawnuke_shulker"},
+        {"Wolf rod (shulker)", "orbital_strike_cannon:get/get_wolf_rod_shulker"}, {"Arrow shot (shulker)", "orbital_strike_cannon:get/get_arrow_shot_shulker"},
+        {"Jaden rod", "jaden:get_jaden_rod"}, {"Stasis rod 1", "stasistp:get_stasis_1"}, {"Stasis rod 2", "stasistp:get_stasis_2"},
+        {"Stasis rod 3", "stasistp:get_stasis_3"}, {"Stasis rod 4", "stasistp:get_stasis_4"}, {"Stasis rod 5", "stasistp:get_stasis_5"}};
     private int lw, rw, rx, top, bodyY, bh;
 
     @Override public int minHeight() { return 400; }
@@ -120,9 +132,13 @@ public class WeaponsPage extends Page {
             List<String> ws = prefixWords(); if (ws.size() > 1) ws.remove(ws.size() - 1);
             w0.orbPrefix = String.join(" ", ws) + " "; w0.orbCmd = ""; ConfigStore.save(); host.rebuild();
         });
-        List<String> sug = Suggest.get(prefix);
-        Gfx.fit(c, f, "/" + prefix.trim(), x + 138, bodyY + 26, lw - 146, Theme.ACCENT_HI);
-        if (sug.isEmpty()) {
+        boolean dpHere = !Suggest.get("function orbital_strike_cannon:get/get_").isEmpty();
+        ui.button(c, f, datapack ? "Mod /orbital" : "Datapack rods", null, x + lw - 92, bodyY + 22, 84, 16, datapack ? 2 : 0, () -> { datapack = !datapack; host.rebuild(); });
+        List<String> sug = datapack ? new ArrayList<>() : Suggest.get(prefix);
+        if (datapack) for (String[] d : DP) sug.add(d[0]);
+        Gfx.fit(c, f, datapack ? "Orbital Strike Cannon datapack" : "/" + prefix.trim(), x + 138, bodyY + 26, lw - 238, Theme.ACCENT_HI);
+        if (datapack && !dpHere) Gfx.fit(c, f, "Datapack not found on this server (the rods are still listed).", x + 8, bodyY + 52, lw - 16, 0xFFE0A050);
+        if (sug.isEmpty() && !datapack) {
             Gfx.fit(c, f, "Nothing more to pick here. Type the rest in the box above, then Run.", x + 8, bodyY + 64, lw - 16, Theme.MUTED);
             if (!CommandTree.hasRoot("orbital"))
                 Gfx.fit(c, f, "The server did not list /orbital. Is Orbital+ installed there?", x + 8, bodyY + 76, lw - 16, 0xFFE0A050);
@@ -130,14 +146,14 @@ public class WeaponsPage extends Page {
         List<String> favs = w0.orbFavs;
         List<String> rows = new ArrayList<>(); rows.addAll(sug);
         list.render(ui, c, x + 6, bodyY + 64, lw - 12, bh - 70, rows.size(), -1, (cc, i, rx2, ry, rw2, rh, s, hv) -> {
-            String full = (prefix + rows.get(i)).trim();
+            String full = datapack ? dpId(rows.get(i)) : (prefix + rows.get(i)).trim();
             Gfx.fit(cc, f, rows.get(i), rx2 + 6, ry + (rh - 8) / 2, rw2 - 40, Theme.TEXT);
             boolean fav = favs.contains(full);
             ui.button(cc, f, fav ? "*" : "+", null, rx2 + rw2 - 26, ry + 1, 22, rh - 2, fav ? 2 : 0, () -> { if (!favs.remove(full)) favs.add(full); ConfigStore.save(); });
-        }, i -> { w0.orbPrefix = (prefix + rows.get(i)).trim() + " "; w0.orbCmd = ""; ConfigStore.save(); host.rebuild(); });
+        }, i -> { if (datapack) w0.orbCmd = "function " + dpId(rows.get(i)); else { w0.orbPrefix = (prefix + rows.get(i)).trim() + " "; w0.orbCmd = ""; } ConfigStore.save(); host.rebuild(); });
 
         String cmd = currentOrbCmd();
-        Gfx.fit(c, f, "/" + cmd, rx + 8, bodyY + 22 + 0, rw - 16, Theme.ACCENT_HI);
+        Gfx.fit(c, f, "/" + cmd, rx + 8, bodyY + 142, rw - 16, Theme.ACCENT_HI);
         ui.button(c, f, "Run it", Icons.item("lime_dye"), rx + 8, bodyY + 68, rw - 16, 24, 1, () -> VexLink.runUi(runAs(cmd)));
         ui.button(c, f, "Bind to a key", Icons.item("lever"), rx + 8, bodyY + 98, rw - 16, 18, 0, () -> {
             Binding b = new Binding(); b.actionId = "tools:Any command"; b.args.put("command", runAs(cmd)); ConfigStore.bindings().add(b); ConfigStore.save();
@@ -147,15 +163,17 @@ public class WeaponsPage extends Page {
             QuickActions.list().add(QuickActions.op("Orbital: " + cmd.replaceFirst("^orbital ?", ""), "fishing_rod", "tools:Any command", "command", runAs(cmd))); ConfigStore.save(); Toasts.push("Added to Home.", Toasts.OK);
         });
         // starred
-        Gfx.text(c, f, "Starred", rx + 8, bodyY + 148, Theme.MUTED);
-        int yy = bodyY + 160;
+        Gfx.text(c, f, "Starred", rx + 8, bodyY + 158, Theme.MUTED);
+        int yy = bodyY + 170;
         for (String s : favs) {
             if (yy > bodyY + bh - 22) break;
             ui.button(c, f, s, null, rx + 8, yy, rw - 16, 16, 0, () -> { w0.orbPrefix = s + " "; w0.orbCmd = s; ConfigStore.save(); host.rebuild(); });
             yy += 19;
         }
-        if (favs.isEmpty()) Gfx.fit(c, f, "Click + on a weapon to keep it here.", rx + 8, bodyY + 162, rw - 16, Theme.MUTED);
+        if (favs.isEmpty()) Gfx.fit(c, f, "Click + on a weapon to keep it here.", rx + 8, bodyY + 172, rw - 16, Theme.MUTED);
     }
+
+    private static String dpId(String label) { for (String[] d : DP) if (d[0].equals(label)) return d[1]; return label; }
 
     private String currentOrbCmd() { ConfigStore.Weapons w0 = wc(); String s = (w0.orbCmd.isEmpty() ? w0.orbPrefix : w0.orbCmd).trim(); return s.startsWith("/") ? s.substring(1) : s; }
 
