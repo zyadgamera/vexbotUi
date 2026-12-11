@@ -36,18 +36,30 @@ public final class Glyphs {
 
     public static boolean has(String tab) { return G.containsKey(tab); }
 
-    /** Draws a tab sprite (16x16). */
+    /** Draws a tab sprite (16x16), batching adjacent pixels into horizontal spans. */
     public static void draw(DrawContext c, String tab, int x, int y, boolean selected, float hover) {
         String[] g = G.get(tab);
         if (g == null) return;
-        float k = selected ? 1f : 0.72f + 0.28f * hover;
-        for (int r = 0; r < 16; r++) for (int q = 0; q < 16; q++) {
-            char ch = g[r].charAt(q);
-            if (ch == '.') continue;
-            int i = KEYS.indexOf(ch); if (i < 0) continue;
-            int rgb = COL[i];
-            int rr = (int) (((rgb >> 16) & 255) * (ch == 'k' ? 1f : k)), gg = (int) (((rgb >> 8) & 255) * (ch == 'k' ? 1f : k)), bb = (int) ((rgb & 255) * (ch == 'k' ? 1f : k));
-            c.fill(x + q, y + r, x + q + 1, y + r + 1, 0xFF000000 | (rr << 16) | (gg << 8) | bb);
+        float shade = selected ? 1f : 0.72f + 0.28f * hover;
+        for (int r = 0; r < 16; r++) {
+            String row = g[r];
+            int q = 0;
+            while (q < 16) {
+                char ch = row.charAt(q);
+                if (ch == '.') { q++; continue; }
+                int end = q + 1;
+                while (end < 16 && row.charAt(end) == ch) end++;
+                int i = KEYS.indexOf(ch);
+                if (i >= 0) {
+                    int rgb = COL[i];
+                    float factor = ch == 'k' ? 1f : shade;
+                    int rr = (int) (((rgb >> 16) & 255) * factor);
+                    int gg = (int) (((rgb >> 8) & 255) * factor);
+                    int bb = (int) ((rgb & 255) * factor);
+                    c.fill(x + q, y + r, x + end, y + r + 1, 0xFF000000 | (rr << 16) | (gg << 8) | bb);
+                }
+                q = end;
+            }
         }
         if (selected) c.fill(x + 1, y + 17, x + 15, y + 18, 0xFFF0A93A);
     }
