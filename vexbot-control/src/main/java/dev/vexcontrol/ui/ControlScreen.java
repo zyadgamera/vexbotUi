@@ -194,6 +194,7 @@ public class ControlScreen extends Screen {
     private void toggleMax() { maximized = !maximized; if (!maximized) { ConfigStore.Data d = ConfigStore.data; if (d.winW > 0) { ww = d.winW; wh = d.winH; wx = d.winX; wy = d.winY; } } clampRect(); saveRect(); rebuild(); }
 
     /** Window scale (0.5x - 3x). The window is drawn through a scaled matrix, so any size works, not only whole GUI scales. */
+    public static float uiScale() { return scale(); }
     private static float scale() {
         float requested = ConfigStore.data.uiScale;
         if (requested < 0.5f || requested > 3f) requested = 1f;

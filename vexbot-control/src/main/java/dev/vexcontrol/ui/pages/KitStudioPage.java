@@ -178,6 +178,7 @@ public class KitStudioPage extends Page {
         if (mc.world == null) return;
         if (stand == null || standWorld != mc.world) {
             stand = new ArmorStandEntity(EntityType.ARMOR_STAND, mc.world);
+            stand.setShowArms(true);
             standWorld = mc.world; appliedVer = -1;
         }
         if (appliedVer == ver) return;
@@ -238,11 +239,21 @@ public class KitStudioPage extends Page {
         Gfx.rr(c, sx1, sy1, sx2 - sx1, sy2 - sy1, 5, Theme.INPUT);
         if (stand != null) {
             try {
-                Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-tilt)).rotateY((float) Math.toRadians(yaw));
-                int size = Math.max(20, (sy2 - sy1) * 42 / 100);
+                Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-tilt));
                 @SuppressWarnings({"rawtypes", "unchecked"}) net.minecraft.client.render.entity.EntityRenderer r = Mc.client().getEntityRenderDispatcher().getRenderer(stand);
                 net.minecraft.client.render.entity.state.EntityRenderState st = r.getAndUpdateRenderState(stand, 1.0f);
-                c.addEntity(st, (float) size, new Vector3f(0f, 1.05f, 0f), rot, null, sx1, sy1, sx2, sy2);
+                st.light = 15728880;            // full bright, like the inventory screen (default 0 = black)
+                st.shadowPieces.clear();
+                st.outlineColor = 0;
+                float hgt = 1.975f;
+                if (st instanceof net.minecraft.client.render.entity.state.LivingEntityRenderState ls) {
+                    ls.bodyYaw = yaw; ls.relativeHeadYaw = 0f; ls.pitch = 0f;
+                    ls.width = ls.width / ls.baseScale; ls.height = ls.height / ls.baseScale; ls.baseScale = 1f;
+                    hgt = ls.height;
+                }
+                float k = dev.vexcontrol.ui.ControlScreen.uiScale();   // addEntity does not apply the window matrix to its box
+                float size = Math.max(20f, (sy2 - sy1) * 0.8f / hgt);
+                c.addEntity(st, size * k, new Vector3f(0f, hgt / 2f + 0.0625f, 0f), rot, null, Math.round(sx1 * k), Math.round(sy1 * k), Math.round(sx2 * k), Math.round(sy2 * k));
             } catch (Throwable t) { Gfx.fit(c, f, "3D preview not available here.", sx1 + 8, sy1 + 8, sx2 - sx1 - 16, Theme.MUTED); }
         }
         ui.hit(sx1, sy1, sx2 - sx1, sy2 - sy1, () -> { lastX = Integer.MIN_VALUE; ui.startDragX(xx -> { if (lastX != Integer.MIN_VALUE) yaw = (yaw + (xx - lastX) * 1.1f) % 360f; lastX = xx; }, () -> lastX = Integer.MIN_VALUE); });
