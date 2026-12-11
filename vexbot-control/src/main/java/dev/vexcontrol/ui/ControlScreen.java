@@ -438,9 +438,10 @@ public class ControlScreen extends Screen {
         Gfx.rrB(c, sx, sy, navW, sh, 6, Theme.PANEL, Theme.BORDER);
         boolean compact = navW < 60;
         int statusH = compact ? 0 : 40;
-        int rowH = Math.max(18, Math.min(ConfigStore.data.compactLayout ? 22 : 27, (sh - 12 - statusH) / Math.max(1, visibleTabs().size())));
-        int ny = sy + 6, idx = 0, selIdx = -1;
+        // Build the visible tab list once per frame; the old code rebuilt it twice.
         java.util.List<String> vis = visibleTabs();
+        int rowH = Math.max(18, Math.min(ConfigStore.data.compactLayout ? 22 : 27, (sh - 12 - statusH) / Math.max(1, vis.size())));
+        int ny = sy + 6, idx = 0, selIdx = -1;
         for (String name : vis) { if (searchQuery.isEmpty() && name.equals(currentTab)) selIdx = idx; idx++; }
         if (selIdx >= 0) {   // animated selection pill
             float yy = Anim.to(K_SEL, ny + selIdx * rowH, 200f);
@@ -448,8 +449,9 @@ public class ControlScreen extends Screen {
         }
         for (String name : vis) {
             boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(sx + 4, ny, navW - 8, rowH - 2);
-            if (!sel) { float t = ui.hover(ny * 13 + 5, hov); if (t > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, t)); }
-            if (Glyphs.has(name)) Glyphs.draw(c, name, sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2, sel, ui.hover(ny * 13 + 5, hov));
+            float hover = ui.hover(ny * 13 + 5, hov);
+            if (!sel && hover > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, hover));
+            if (Glyphs.has(name)) Glyphs.draw(c, name, sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2, sel, hover);
             else c.drawItem(Icons.item(TABS.get(name).icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
             if (!compact) Gfx.fit(c, f, name, sx + 28, ny + (rowH - 10) / 2, navW - 32, sel ? 0xFFFFFFFF : Theme.TEXT);
             String n2 = name;
