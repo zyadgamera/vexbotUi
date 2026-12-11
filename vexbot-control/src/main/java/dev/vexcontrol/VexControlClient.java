@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 
 public class VexControlClient implements ClientModInitializer {
     public static final String ID = "vexbotcontrol";
+    private static boolean openWasDown;
     public static final Logger LOG = LoggerFactory.getLogger("VexBotControl");
 
     @Override
@@ -34,13 +35,25 @@ public class VexControlClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> ControlScreen.restoreScale());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.of(ID, "overlay"), (ctx, tick) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (Mc.openKeyConsumePress() && client.currentScreen == null && client.player != null) {
+            boolean vanilla = Mc.openKeyConsumePress();
+            int ck = ConfigStore.data.openKeyCode;
+            boolean pressed = vanilla;
+            if (ck >= 0) {
+                boolean dn = client.currentScreen == null && Mc.isDown(ck);
+                pressed = dn && !openWasDown; openWasDown = dn;
+            }
+            if (pressed && !dev.vexcontrol.ServerGate.allowed()) {
+                if (ConfigStore.data.toastBlocked && client.player != null) dev.vexcontrol.ui.Toasts.push("VexBot Control is limited to your listed servers (/vexcontrol settings).", dev.vexcontrol.ui.Toasts.INFO);
+                pressed = false;
+            }
+            if (pressed && client.currentScreen == null && client.player != null) {
                 String why = dev.vexcontrol.vex.VexLink.menuBlockedReason();
                 if (why == null) client.setScreen(new ControlScreen());
                 else dev.vexcontrol.ui.Toasts.push(why, dev.vexcontrol.ui.Toasts.WARN);
             }
             KeybindManager.tick();
             FightRunner.tick();
+            dev.vexcontrol.vex.ControlTeam.tick();
             dev.vexcontrol.arena.CaveScanner.tick();
             dev.vexcontrol.arena.Locations.tick();
             dev.vexcontrol.vex.Sequence.tick();
@@ -52,6 +65,7 @@ public class VexControlClient implements ClientModInitializer {
             String raw = message.getString();
             VexState.onMessage(raw);
             FightRunner.onMessage(raw);
+            dev.vexcontrol.vex.ControlTeam.onMessage(raw);
             dev.vexcontrol.arena.Locations.onMessage(raw);
             boolean hide = VexState.swallow(raw);
             if (!hide && System.currentTimeMillis() < VexLink.expectReplyUntil) {
@@ -65,6 +79,13 @@ public class VexControlClient implements ClientModInitializer {
             }
             return !hide;
         });
-        LOG.info("VexBot Control loaded. Press J in-game.");
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, reg) ->
+            dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("vexcontrol")
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("settings").executes(ctx -> {
+                    var mc = net.minecraft.client.MinecraftClient.getInstance();
+                    mc.send(() -> mc.setScreen(new dev.vexcontrol.ui.ModSettingsScreen(null)));
+                    return 1;
+                }))));
+        LOG.info("VexBot Control loaded. Press J in-game."); 
     }
 }

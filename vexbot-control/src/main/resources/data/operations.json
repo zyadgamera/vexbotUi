@@ -2041,5 +2041,47 @@
   "advanced": false,
   "stopLabel": "",
   "id": "tools:Any command"
+ },
+ {
+  "tab": "bots",
+  "label": "Control a bot or player",
+  "desc": "Make one bot/player do an action (vexbot control).",
+  "template": "vexbot control {player} {action}",
+  "params": [
+   {
+    "name": "player",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "action",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Control a bot or player"
+ },
+ {
+  "tab": "bots",
+  "label": "Control every bot in a team",
+  "desc": "Sends the same control action to each member of a team.",
+  "template": "vexbot control {team} {action}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "action",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "bots:Control every bot in a team"
  }
 ]

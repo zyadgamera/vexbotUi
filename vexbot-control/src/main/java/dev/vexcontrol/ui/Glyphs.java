@@ -10,6 +10,7 @@ public final class Glyphs {
     static {
         G.put("Home", new String[]{"...XX...", "..XXXX..", ".XXXXXX.", "XXXXXXXX", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XXXXXX."});
         G.put("Bots", new String[]{"...XX...", "XXXXXXXX", "X.XXXX.X", "X.XXXX.X", "XXXXXXXX", "X..XX..X", "XXXXXXXX", ".X....X."});
+        G.put("Control", new String[]{"..XXXX..", ".XXXXXX.", "XXX..XXX", "X.X..X.X", "XXXXXXXX", "XX.XX.XX", ".XXXXXX.", "..XXXX.."});
         G.put("Teams", new String[]{".XX..XX.", ".XX..XX.", "XXXXXXXX", "XXXXXXXX", "X.XXXX.X", "..X..X..", "..X..X..", ".XX..XX."});
         G.put("SMP", new String[]{"..XXXX..", ".X.XX.X.", "X.XXXX.X", "XXXXXXXX", "XXXXXXXX", "X.XXXX.X", ".X.XX.X.", "..XXXX.."});
         G.put("Arena", new String[]{"X......X", ".X....X.", "..X..X..", "...XX...", "..XXXX..", ".XX..XX.", "XX....XX", "X......X"});

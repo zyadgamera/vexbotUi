@@ -39,6 +39,7 @@ public final class VexLink {
 
     /** Fills {placeholders}; returns null when a required value is blank. */
     public static String build(Operation op, Map<String, String> args) {
+        if (op.id().equals("bots:Control every bot in a team")) { String t = args.getOrDefault("team", "").trim(), a = args.getOrDefault("action", "").trim(); return t.isEmpty() || a.isEmpty() ? null : "vexbot control <each bot in " + t + "> " + a; }
         String cmd = op.template();
         for (Operation.Param p : op.params()) {
             String v = args.getOrDefault(p.name(), p.defaultValue()).trim();
@@ -50,6 +51,7 @@ public final class VexLink {
     }
 
     public static boolean run(Operation op, Map<String, String> args) {
+        if (op.id().equals("bots:Control every bot in a team")) { ControlTeam.run(args.getOrDefault("team", "").trim(), args.getOrDefault("action", "")); return true; }
         String cmd = build(op, args);
         if (cmd == null) { dev.vexcontrol.ui.Toasts.push("Missing value for: " + op.label(), dev.vexcontrol.ui.Toasts.WARN); return false; }
         return runUi(cmd);

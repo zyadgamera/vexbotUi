@@ -13,6 +13,7 @@ public final class KeybindManager {
 
     /** Called every client tick. Custom keys only fire in-game (no screen open). */
     public static void tick() {
+        if (!dev.vexcontrol.ServerGate.allowedForBinds()) return;
         var mc = Mc.client();
         boolean inGame = mc.player != null && mc.currentScreen == null;
         for (Binding b : ConfigStore.bindings()) {
