@@ -301,3 +301,14 @@ Download the JAR from the **Artifacts** section of a successful Actions run. The
 ---
 
 *Documentation reflects the `control-center-2` branch as of commit `69f3345fe52b81a21f923e332835d68d0fa69d16`. Features and limitations can change as development continues.*
+
+
+## Added after 2.2 (latest build)
+
+- **Control tab**: pick bots or a whole team, pick an action (the server's own suggestions for `/vexbot control <bot> ` plus your starred ones), press Send, bind it to a key, or add it to Home. Team control reads the team's members from the server first.
+- **Team fight (Arena tab)**: three steps (teams and members, kits and rules, place and start). Start runs a timed sequence and finishes with explicit `/vexbot attack` orders so both sides really fight.
+- **Mod settings** (`/vexcontrol settings`, or Settings > Make it yours): rebind the menu key and limit it (and optionally every keybind) to servers whose IP you type.
+- **Formation shapes** are read from the server (`Shapes >` buttons in Teams and Team fight) and can be typed by hand.
+- **Sidebar icons**: one unified outline pixel-art set, neutral when idle and gold-accented when selected.
+- **Infuse SMP** now lists the 22 Season 1 IGNs supplied by the project owner, all marked *Unconfirmed* (membership is not verified). The Mojang account check only shows the account exists.
+- Nothing in this update has been run in-game; it is compile-checked by CI only.

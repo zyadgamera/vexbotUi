@@ -190,7 +190,12 @@ public class TeamFightPage extends Page {
         int bw = (cw - 20) / 2;
         ui.button(c, f, "Style: " + style, Icons.item("iron_sword"), cx + 8, y0 + 50, bw, 18, 0, cs);
         ui.button(c, f, "Skill: " + (lv.isEmpty() ? "default" : lv), Icons.item("experience_bottle"), cx + 12 + bw, y0 + 50, bw, 18, 0, cl);
-        Gfx.text(c, f, "Formation while following / moving (optional):", cx + 10, y0 + 78 - 0, Theme.MUTED);
+        Gfx.text(c, f, "Formation (optional)", cx + 10, y0 + 80, Theme.MUTED);
+        ui.button(c, f, "Shapes >", null, cx + cw - 100, y0 + 76, 92, 14, 0, () -> {
+            List<String> sh = dev.vexcontrol.vex.Suggest.get("vexbot team " + name + " settings formation ");
+            if (sh.isEmpty()) { Toasts.push("The server listed no shapes. Type one in the box.", Toasts.INFO); return; }
+            boolean a = name.equals(nameA); String cur = a ? fmA : fmB; int i = sh.indexOf(cur); String nx = sh.get((i + 1) % sh.size());
+            if (a) fmA = nx; else fmB = nx; host.rebuild(); });
     }
 
     private void drawGear(DrawContext c, TextRenderer f, int y0, int bx) {

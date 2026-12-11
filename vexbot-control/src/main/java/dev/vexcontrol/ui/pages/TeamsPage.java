@@ -209,6 +209,10 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Stop following", null, x3 + 12 + hw, y + 96, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop"));
         int bx = x3 + c3 - 8 - 62, bwid = 62;
         Gfx.text(c, f, "Formation", x3 + 8, y + 117, Theme.MUTED);
+        ui.button(c, f, "Shapes >", null, bx - 30, y + 112, 92, 14, 0, () -> {
+            List<String> sh = dev.vexcontrol.vex.Suggest.get("vexbot team " + sel + " settings formation ");
+            if (sh.isEmpty()) { Toasts.push("The server listed no shapes. Type one in the box.", Toasts.INFO); return; }
+            int i = sh.indexOf(formation.trim()); formation = sh.get((i + 1) % sh.size()); host.rebuild(); });
         ui.button(c, f, "Set", null, bx, y + 128, bwid, 18, 0, () -> { if (!formation.isBlank()) cmd("vexbot team " + sel + " settings formation " + formation.trim()); });
         ui.button(c, f, "Add near", null, bx, y + 152, bwid, 18, 0, () -> { if (radius.trim().matches("\\d{1,3}")) cmd("vexbot team " + sel + " members addnear " + radius.trim()); else Toasts.push("Radius must be a number.", Toasts.WARN); });
         ui.button(c, f, "Ally +", null, bx, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " allies add " + allyTeam.trim()); });
