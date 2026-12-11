@@ -1,0 +1,27 @@
+name: inspect
+on:
+  push:
+    branches: [inspect-mc]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.2.0 }
+      - name: genSources
+        run: cd vexbot-control && gradle genSources --console=plain > ../gen.log 2>&1 || tail -30 ../gen.log
+      - name: dump
+        run: |
+          J=$(find ~/.gradle /home/runner -name '*sources*.jar' -path '*minecraft*' 2>/dev/null | grep -v loom-cache/remapped | head -5)
+          echo "JARS: $J"
+          for j in $J; do
+            for c in net/minecraft/client/gui/DrawContext net/minecraft/client/gui/screen/ingame/InventoryScreen net/minecraft/client/gui/ScreenRect; do
+              unzip -p "$j" $c.java 2>/dev/null > /tmp/x.java || continue
+              [ -s /tmp/x.java ] || continue
+              echo "=== $c ($j)"
+              grep -n -B1 -A14 "enableScissor\|void addEntity\|drawEntity\|ScreenRect transform" /tmp/x.java | head -150
+            done
+          done
