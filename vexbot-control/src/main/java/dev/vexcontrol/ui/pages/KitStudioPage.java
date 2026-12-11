@@ -51,6 +51,9 @@ public class KitStudioPage extends Page {
     private static final Map<String, ItemStack> stacks = new HashMap<>();
     private static ArmorStandEntity stand;
     private static Object standWorld;
+    private static net.minecraft.client.render.entity.EntityRenderer previewRenderer;
+    private static net.minecraft.client.render.entity.state.EntityRenderState previewState;
+    private static float previewHeight = 1.975f;
     private static String swapQ = "";
     private final ListView enchLv = new ListView(18), swapLv = new ListView(20);
 
@@ -188,6 +191,7 @@ public class KitStudioPage extends Page {
             stand = new ArmorStandEntity(EntityType.ARMOR_STAND, mc.world);
             stand.setShowArms(true);
             standWorld = mc.world; appliedVer = -1;
+            previewRenderer = null; previewState = null; previewHeight = 1.975f;
         }
         if (appliedVer == ver) return;
         stand.equipStack(EquipmentSlot.HEAD, stackOf("armor.head"));
@@ -196,6 +200,8 @@ public class KitStudioPage extends Page {
         stand.equipStack(EquipmentSlot.FEET, stackOf("armor.feet"));
         stand.equipStack(EquipmentSlot.OFFHAND, stackOf("weapon.offhand"));
         stand.equipStack(EquipmentSlot.MAINHAND, stackOf("hotbar.0"));
+        // Equipment and trim components changed: rebuild the expensive render state once.
+        previewState = null;
         appliedVer = ver;
     }
 
@@ -248,17 +254,25 @@ public class KitStudioPage extends Page {
         if (stand != null) {
             try {
                 Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-tilt));
-                @SuppressWarnings({"rawtypes", "unchecked"}) net.minecraft.client.render.entity.EntityRenderer r = Mc.client().getEntityRenderDispatcher().getRenderer(stand);
-                net.minecraft.client.render.entity.state.EntityRenderState st = r.getAndUpdateRenderState(stand, 1.0f);
-                st.light = 15728880;            // full bright, like the inventory screen (default 0 = black)
-                st.shadowPieces.clear();
-                st.outlineColor = 0;
-                float hgt = 1.975f;
+                if (previewState == null) {
+                    @SuppressWarnings({"rawtypes", "unchecked"})
+                    net.minecraft.client.render.entity.EntityRenderer r = Mc.client().getEntityRenderDispatcher().getRenderer(stand);
+                    previewRenderer = r;
+                    previewState = r.getAndUpdateRenderState(stand, 1.0f);
+                    previewState.light = 15728880;
+                    previewState.shadowPieces.clear();
+                    previewState.outlineColor = 0;
+                    previewHeight = 1.975f;
+                    if (previewState instanceof net.minecraft.client.render.entity.state.LivingEntityRenderState ls) {
+                        ls.width = ls.width / ls.baseScale; ls.height = ls.height / ls.baseScale; ls.baseScale = 1f;
+                        previewHeight = ls.height;
+                    }
+                }
+                net.minecraft.client.render.entity.state.EntityRenderState st = previewState;
                 if (st instanceof net.minecraft.client.render.entity.state.LivingEntityRenderState ls) {
                     ls.bodyYaw = yaw; ls.relativeHeadYaw = 0f; ls.pitch = 0f;
-                    ls.width = ls.width / ls.baseScale; ls.height = ls.height / ls.baseScale; ls.baseScale = 1f;
-                    hgt = ls.height;
                 }
+                float hgt = previewHeight;
                 float k = dev.vexcontrol.ui.ControlScreen.uiScale();   // addEntity does not apply the window matrix to its box
                 float size = Math.max(20f, (sy2 - sy1) * 0.8f / hgt);
                 c.addEntity(st, size * k, new Vector3f(0f, hgt / 2f + 0.0625f, 0f), rot, null, Math.round(sx1 * k), Math.round(sy1 * k), Math.round(sx2 * k), Math.round(sy2 * k));
