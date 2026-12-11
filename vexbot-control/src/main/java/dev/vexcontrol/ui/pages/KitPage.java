@@ -105,6 +105,10 @@ public class KitPage extends Page {
         });
         ui.button(c, f, "New", null, lx + 12 + bw * 2, by, bw, 20, 0, () -> { draft = new Kit(); selected = "hotbar.0"; host.rebuild(); });
         ui.button(c, f, "Delete", null, lx + 14 + bw * 3, by, bw, 20, 0, () -> { ConfigStore.data.kits.remove(draft.name); ConfigStore.save(); });
+        ui.button(c, f, "Preview on armor stand + trims", Icons.item("armor_stand"), lx + 8, by + 24, lw - 16, 20, 1, () -> {
+            if (draft.name.isBlank()) draft.name = "my_kit";
+            KitStudioPage.beginLocal(draft.name.trim(), draft.slots); EquipmentPage.showStudio(); host.rebuild();
+        });
         Gfx.fit(c, f, ConfigStore.data.kits.size() + " saved kits. 'Load' cycles through them.", lx + 10, by + 26, lw - 20, Theme.MUTED);
 
         // ---------- middle: picker

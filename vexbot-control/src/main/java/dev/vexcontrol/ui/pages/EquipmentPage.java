@@ -20,6 +20,8 @@ public class EquipmentPage extends Page {
     private final KitPage kit = new KitPage();
     private final KitStudioPage studio = new KitStudioPage();
     public static void showServerKits() { mode = 2; }
+    public static void showStudio() { mode = 3; }
+    public static void showBuilder() { mode = 0; }
     private final OpsPage cmds = new OpsPage("equipment", "Kit Commands", "VexBot kits, random gear, restocking");
 
     /** Opens the server kit list; choosing a kit calls back and returns to the tab you came from. */

@@ -161,11 +161,12 @@ public class AppSettingsPage extends Page {
             ui.button(c, f, "Dn", null, cx + cw - 66, ry, 28, 17, 0, () -> { d.tabOrder = new java.util.ArrayList<>(all); if (idx < all.size() - 1) java.util.Collections.swap(d.tabOrder, idx, idx + 1); ConfigStore.save(); host.rebuild(); });
             if (!fixed) ui.button(c, f, hid ? "Show" : "Hide", null, cx + cw - 36, ry, 32, 17, hid ? 1 : 0, () -> { if (!d.tabHidden.remove(n)) d.tabHidden.add(n); ConfigStore.save(); host.rebuild(); });
         }
-        card(c, f, rx, y, cw, "Make it yours", 96);
+        card(c, f, rx, y, cw, "Make it yours", 120);
         Gfx.fit(c, f, "Reorder the sidebar, hide tabs you never use.", rx + 10, y + 24, cw - 20, Theme.MUTED);
         Gfx.fit(c, f, "Home and Settings always stay.", rx + 10, y + 35, cw - 20, Theme.MUTED);
         ui.button(c, f, "Reset sidebar", null, rx + 10, y + 52, cw - 20, 18, 0, () -> { d.tabOrder = new java.util.ArrayList<>(); d.tabHidden = new java.util.ArrayList<>(); ConfigStore.save(); host.rebuild(); });
         ui.button(c, f, "Edit Home buttons", Icons.item("compass"), rx + 10, y + 72, cw - 20, 18, 1, () -> host.openTab("Home"));
+        ui.button(c, f, d.pixelIcons ? "Sidebar icons: pixel art" : "Sidebar icons: Minecraft items", null, rx + 10, y + 94, cw - 20, 18, 0, () -> { d.pixelIcons = !d.pixelIcons; ConfigStore.save(); });
     }
 
     private void controls(DrawContext c, TextRenderer f, ConfigStore.Data d, int cx, int cw, int rx) {

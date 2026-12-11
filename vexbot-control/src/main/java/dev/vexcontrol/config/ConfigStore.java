@@ -33,6 +33,7 @@ public final class ConfigStore {
         public boolean animations = true, uiSounds = true, touchMode = false, dimBackground = true;
         public float animSpeed = 1f;
         public java.util.List<String> tabOrder = new java.util.ArrayList<>(), tabHidden = new java.util.ArrayList<>(); public java.util.concurrent.ConcurrentHashMap<String, String> nameCheck = new java.util.concurrent.ConcurrentHashMap<>(); public boolean onlyVexbotServers = true; public String pickedKit = ""; public java.util.Set<String> pvpOn = new java.util.HashSet<>(), pvpOff = new java.util.HashSet<>();
+    public boolean pixelIcons = true;
     public float uiScale = 1f, winScale = 1f; public boolean shotsOff, shotsAutoOff; public float bgOpacity = 1f; public int panelGap = 0; public int accent = 0x6E6E6E; public int themeVer;
         public String afterCommand = "KEEP";   // KEEP | MINIMIZE | CLOSE
         public float uiOpacity = 1f;               // 0.3 .. 1

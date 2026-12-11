@@ -46,6 +46,8 @@ public class KitStudioPage extends Page {
     private static int lastX = Integer.MIN_VALUE;
     private static final Map<String, SlotItem> slots = new LinkedHashMap<>();
     private static Map<String, SlotItem> backup = null;
+    private static String localKit = null;   // non-null: editing one of your own saved kits, not a server kit
+    private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
     private static final Map<String, ItemStack> stacks = new HashMap<>();
     private static ArmorStandEntity stand;
     private static Object standWorld;
@@ -53,7 +55,13 @@ public class KitStudioPage extends Page {
     private final ListView enchLv = new ListView(18), swapLv = new ListView(20);
 
     /** Called from the Server Kits list. */
-    public static void begin(String kit) { kitName = kit; newName = kit + "_v2"; state = 1; confirmSave = false; sel = "hotbar.0"; tab = 0; }
+    /** Opens one of your own kits (from the Kit Builder) in the studio. */
+    public static void beginLocal(String name, Map<String, SlotItem> src) {
+        kitName = name; newName = name; localKit = name; backup = null; slots.clear();
+        for (var e : src.entrySet()) slots.put(e.getKey(), GSON.fromJson(GSON.toJson(e.getValue()), SlotItem.class));
+        sel = "hotbar.0"; tab = 0; state = 3; changed();
+    }
+    public static void begin(String kit) { localKit = null; kitName = kit; newName = kit + "_v2"; state = 1; confirmSave = false; sel = "hotbar.0"; tab = 0; }
 
     // ------------------------------------------------------------------ importing
     private static final String[] INV_SLOT = invSlots();
@@ -277,7 +285,13 @@ public class KitStudioPage extends Page {
         for (int col = 0; col < 9; col++) slotCell(c, f, "hotbar." + col, gx + 7 + col * (cs + 2), hy, String.valueOf(col + 1));
         int ay = hy + cs + 10;
         int half = (gw - 16 - 4) / 2;
-        ui.button(c, f, confirmSave ? "Click again: overwrite on server" : "Save to server kit", Icons.item(confirmSave ? "tnt" : "anvil"), gx + 8, ay, gw - 16, 20, confirmSave ? 2 : 1, () -> {
+        if (localKit != null) ui.button(c, f, "Save into my kit \"" + localKit + "\"", Icons.item("anvil"), gx + 8, ay, gw - 16, 20, 1, () -> {
+            var k = new dev.vexcontrol.config.ConfigStore.Kit(); k.name = localKit;
+            for (var e : slots.entrySet()) k.slots.put(e.getKey(), GSON.fromJson(GSON.toJson(e.getValue()), SlotItem.class));
+            dev.vexcontrol.config.ConfigStore.data.kits.put(localKit, k); dev.vexcontrol.config.ConfigStore.save();
+            Toasts.push("Saved kit " + localKit + ". Open it in the Kit Builder to use it.", Toasts.OK);
+        });
+        else ui.button(c, f, confirmSave ? "Click again: overwrite on server" : "Save to server kit", Icons.item(confirmSave ? "tnt" : "anvil"), gx + 8, ay, gw - 16, 20, confirmSave ? 2 : 1, () -> {
             if (!confirmSave) { confirmSave = true; return; }
             confirmSave = false;
             List<String> cmds = KitData.applyCommands("@s", slots, true);
@@ -285,8 +299,9 @@ public class KitStudioPage extends Page {
             VexLink.queue(cmds); Toasts.push("Writing " + kitName + " to your inventory, then updating the kit...", Toasts.INFO);
         });
         ui.button(c, f, "Re-read my inventory", Icons.item("hopper"), gx + 8, ay + 24, half, 18, 0, () -> { slots.clear(); slots.putAll(readInventory()); changed(); host.rebuild(); });
-        ui.button(c, f, backup == null ? "Back" : "Restore my items", Icons.item(backup == null ? "barrier" : "chest"), gx + 12 + half, ay + 24, half, 18, 0, () -> {
+        ui.button(c, f, backup == null ? (localKit != null ? "Back to builder" : "Back") : "Restore my items", Icons.item(backup == null ? "barrier" : "chest"), gx + 12 + half, ay + 24, half, 18, 0, () -> {
             if (backup != null) { VexLink.queue(KitData.applyCommands("@s", backup, true)); Toasts.push("Putting your old inventory back.", Toasts.INFO); backup = null; }
+            else if (localKit != null) { localKit = null; EquipmentPage.showBuilder(); host.rebuild(); }
             else { state = 0; host.rebuild(); }
         });
         Gfx.text(c, f, "Save as new:", gx + 10, y + h - 42, Theme.MUTED);

@@ -423,7 +423,8 @@ public class ControlScreen extends Screen {
         for (String name : vis) {
             boolean sel = searchQuery.isEmpty() && name.equals(currentTab), hov = ui.over(sx + 4, ny, navW - 8, rowH - 2);
             if (!sel) { float t = ui.hover(ny * 13 + 5, hov); if (t > 0.01f) Gfx.rr(c, sx + 4, ny, navW - 8, rowH - 2, 5, Gfx.alpha(Theme.CARD2, t)); }
-            c.drawItem(Icons.item(TABS.get(name).icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
+            if (ConfigStore.data.pixelIcons && Glyphs.has(name)) Glyphs.draw(c, name, sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.TEXT, Theme.ACCENT_HI, 0.35f));
+            else c.drawItem(Icons.item(TABS.get(name).icon()), sx + (compact ? (navW - 16) / 2 : 8), ny + (rowH - 2 - 16) / 2);
             if (!compact) Gfx.fit(c, f, name, sx + 28, ny + (rowH - 10) / 2, navW - 32, sel ? 0xFFFFFFFF : Theme.TEXT);
             String n2 = name;
             ui.hit(sx + 4, ny, navW - 8, rowH - 2, () -> openTab(n2));
