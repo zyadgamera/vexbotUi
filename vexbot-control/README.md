@@ -320,3 +320,9 @@ Download the JAR from the **Artifacts** section of a successful Actions run. The
 The Orbital+ tab reads `/orbital` from the server, so it only lists what the server's Orbital / Orbital Strike mods register. A "Datapack rods" switch gives the Orbital Strike Cannon datapack rods through `function ...` (run as the player you pick). Weapon lists appear only when those mods or the datapack are on the server; the custom rods always work.
 
 Sidebar icons are now 16x16 Minecraft-style coloured sprites with black outlines.
+
+### Updated for VexBot 3.3.0
+- **Null** tab: `vexbot null portalspawn` (cluster/square/tntminecart through portals), the null team, portal breaking, chances, Totem of Null, null rods and grief, all with real 3.3.0 syntax.
+- **Tactics** tab: team march (ghast/boat/horse), surround, bodyguard, wander, targets, attack, view inventory, event triggers (`vexbot when`), FFA.
+- **Team fight** now takes real players (no bots needed), gives kits to both sides, supports no-friendly-fire and per-team abilities.
+- Removed: Weapons tab, duplicate Gear tab, Extensions and Recording tabs (merged into More). Fixed wrong commands (`alliance`, `randomgear`, `namepool`).

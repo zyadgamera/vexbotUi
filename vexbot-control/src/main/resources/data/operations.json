@@ -1482,7 +1482,7 @@
   "tab": "appearance",
   "label": "Team name pool",
   "desc": "Pool for a team.",
-  "template": "vexbot team {team} names {pool}",
+  "template": "vexbot team {team} namepool {pool}",
   "params": [
    {
     "name": "team",

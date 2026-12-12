@@ -84,14 +84,14 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Create team", Icons.item("white_banner"), x + 0, top + bh - 30, (c1 - 6) / 2 + 12, 22, 1, () -> {
             String n = newName.trim();
             if (!n.matches("[A-Za-z0-9_]{1,16}")) { Toasts.push("Team names: 1-16 letters, digits or _ .", Toasts.WARN); return; }
-            cmd("vexbot team create " + n); sel = n; newName = "";
+            cmd("vexbot teamcreate " + n); sel = n; newName = "";
             if (ConfigStore.data.applyTeamDefault) ConfigStore.data.teamCfg.put(n, copy(ConfigStore.data.teamDefault));
             host.rebuild();
         });
         ui.button(c, f, confirmDelete ? "Really delete?" : "Delete", Icons.item("barrier"), x + (c1 - 6) / 2 + 16, top + bh - 30, c1 - 6 - ((c1 - 6) / 2 + 16) + 6, 22, 0, () -> {
             if (sel.isEmpty()) return;
             if (!confirmDelete) { confirmDelete = true; Toasts.push("Click again to delete team " + sel, Toasts.WARN); return; }
-            cmd("vexbot team delete " + sel + " confirm"); Activity.add("teams", "Deleted team " + sel); confirmDelete = false; sel = "";
+            cmd("vexbot teamdelete " + sel + " confirm"); Activity.add("teams", "Deleted team " + sel); confirmDelete = false; sel = "";
         });
         // ---------------- middle: members
         int x2 = x + c1 + 6;
@@ -166,7 +166,7 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Stop follow", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop")); fy += 22;
         ui.button(c, f, "Hide team", null, x3 + 8, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide"));
         ui.button(c, f, "Unhide", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " hide stop")); fy += 22;
-        ui.button(c, f, "Give random gear", null, x3 + 8, fy, bw, 18, 0, () -> cmd("vexbot team " + sel + " gear")); fy += 26;
+        ui.button(c, f, "Give random gear", null, x3 + 8, fy, bw, 18, 0, () -> cmd("vexbot team " + sel + " randomgear")); fy += 26;
         ui.button(c, f, "Apply the settings above to the team", Icons.item("redstone"), x3 + 8, fy, bw, 22, 1, () -> apply(tc)); fy += 26;
         // presets
         List<String> pn = new ArrayList<>(ConfigStore.data.teamPresets.keySet());
@@ -215,12 +215,12 @@ public class TeamsPage extends Page {
             int i = sh.indexOf(formation.trim()); formation = sh.get((i + 1) % sh.size()); host.rebuild(); });
         ui.button(c, f, "Set", null, bx, y + 128, bwid, 18, 0, () -> { if (!formation.isBlank()) cmd("vexbot team " + sel + " settings formation " + formation.trim()); });
         ui.button(c, f, "Add near", null, bx, y + 152, bwid, 18, 0, () -> { if (radius.trim().matches("\\d{1,3}")) cmd("vexbot team " + sel + " members addnear " + radius.trim()); else Toasts.push("Radius must be a number.", Toasts.WARN); });
-        ui.button(c, f, "Ally +", null, bx, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " allies add " + allyTeam.trim()); });
-        ui.button(c, f, "Ally -", null, bx + 32, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " allies remove " + allyTeam.trim()); });
+        ui.button(c, f, "Ally +", null, bx, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " alliance add " + allyTeam.trim()); });
+        ui.button(c, f, "Ally -", null, bx + 32, y + 176, 30, 18, 0, () -> { if (!allyTeam.isBlank()) cmd("vexbot team " + sel + " alliance remove " + allyTeam.trim()); });
         ui.button(c, f, "Effect", null, bx, y + 200, bwid, 18, 0, () -> { if (!effect.isBlank()) cmd("vexbot team " + sel + " effect " + effect.trim()); });
         ui.button(c, f, "Skin", null, bx, y + 224, 30, 18, 0, () -> { if (!skin.isBlank()) cmd("vexbot team " + sel + " skin " + skin.trim()); });
         ui.button(c, f, "Clear", null, bx + 32, y + 224, 30, 18, 0, () -> cmd("vexbot team " + sel + " skin clear"));
-        ui.button(c, f, "Names", null, bx, y + 248, bwid, 18, 0, () -> { if (!namesPool.isBlank()) cmd("vexbot team " + sel + " names " + namesPool.trim()); });
+        ui.button(c, f, "Names", null, bx, y + 248, bwid, 18, 0, () -> { if (!namesPool.isBlank()) cmd("vexbot team " + sel + " namepool " + namesPool.trim()); });
         var pl = dev.vexcontrol.compat.Mc.client().player;
         ui.button(c, f, "Teleport team to me", Icons.item("ender_pearl"), x3 + 8, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " tp " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
         ui.button(c, f, "Walk team to me", Icons.item("compass"), x3 + 12 + hw, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " goto " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
