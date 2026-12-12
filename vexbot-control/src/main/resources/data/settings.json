@@ -33,7 +33,7 @@
   "key": "retreattohealthreshold",
   "kind": "number",
   "enum": [],
-  "desc": "Hearts left at which the bot retreats to heal (0.5–10, default 4)"
+  "desc": "Hearts left at which the bot retreats to heal (0.5\u201310, default 4)"
  },
  {
   "key": "targetplayers",
@@ -81,7 +81,7 @@
   "key": "attackrange",
   "kind": "number",
   "enum": [],
-  "desc": "1.0–6.0 (blocks), or \"default\""
+  "desc": "1.0\u20136.0 (blocks), or \"default\""
  },
  {
   "key": "bridgemode",
@@ -105,19 +105,19 @@
   "key": "gamelogs",
   "kind": "text",
   "enum": [],
-  "desc": "How much VexBot writes to the server log: detailed (the play-by-play — every step of a regear, a status line per bot every 5s), brief (one line per thing that actually happens — the default), simple ("
+  "desc": "How much VexBot writes to the server log: detailed (the play-by-play \u2014 every step of a regear, a status line per bot every 5s), brief (one line per thing that actually happens \u2014 the default), simple ("
  },
  {
   "key": "botdontleave",
   "kind": "bool",
   "enum": [],
-  "desc": "Bots survive a world restart — gear, position and health are saved on exit and restored on the next start (GLOBAL, applies to every bot)"
+  "desc": "Bots survive a world restart \u2014 gear, position and health are saved on exit and restored on the next start (GLOBAL, applies to every bot)"
  },
  {
   "key": "botadvancements",
   "kind": "bool",
   "enum": [],
-  "desc": "Bots earn advancements like players (GLOBAL). Default OFF: each bot item swap re-checked ~1,300 advancement criteria — a big share of the server tick with many bots"
+  "desc": "Bots earn advancements like players (GLOBAL). Default OFF: each bot item swap re-checked ~1,300 advancement criteria \u2014 a big share of the server tick with many bots"
  },
  {
   "key": "lagminimizer",
@@ -135,7 +135,7 @@
   "key": "botspawnmobs",
   "kind": "bool",
   "enum": [],
-  "desc": "Mobs spawn around bots like around players (GLOBAL, default ON — bots keep mob farms running). OFF = only real players make mobs spawn: much cheaper with many bots"
+  "desc": "Mobs spawn around bots like around players (GLOBAL, default ON \u2014 bots keep mob farms running). OFF = only real players make mobs spawn: much cheaper with many bots"
  },
  {
   "key": "witherdeatheffect",
@@ -147,13 +147,13 @@
   "key": "botsimulationdistance",
   "kind": "number",
   "enum": [],
-  "desc": "0–32 (chunks)"
+  "desc": "0\u201332 (chunks)"
  },
  {
   "key": "spawnspertick",
   "kind": "number",
   "enum": [],
-  "desc": "0–20 (bots a tick)"
+  "desc": "0\u201320 (bots a tick)"
  },
  {
   "key": "enderpearl",
@@ -177,7 +177,7 @@
   "key": "kitpotiondosplash",
   "kind": "bool",
   "enum": [],
-  "desc": "Throw Kit Potions as splashes — everyone in range gets the kit (off = right-click restocks you)"
+  "desc": "Throw Kit Potions as splashes \u2014 everyone in range gets the kit (off = right-click restocks you)"
  },
  {
   "key": "gotomining",
@@ -201,7 +201,7 @@
   "key": "orbitalstrike",
   "kind": "bool",
   "enum": [],
-  "desc": "VERY DESTRUCTIVE — bots FIRE an Orbital Strike Cannon rod if their kit has one. Works with both OSC datapacks (Stepan1411's, and Orbital Strike Cannon Datapack & Mod: Nuke, Stab, Law-Nuke, Wither "
+  "desc": "VERY DESTRUCTIVE \u2014 bots FIRE an Orbital Strike Cannon rod if their kit has one. Works with both OSC datapacks (Stepan1411's, and Orbital Strike Cannon Datapack & Mod: Nuke, Stab, Law-Nuke, Wither "
  },
  {
   "key": "buildup",
@@ -213,13 +213,13 @@
   "key": "nametagcolour",
   "kind": "text",
   "enum": [],
-  "desc": "Colour of the floating nametag: a colour name (red, teal, crimson, lavender …) or none"
+  "desc": "Colour of the floating nametag: a colour name (red, teal, crimson, lavender \u2026) or none"
  },
  {
   "key": "pearlcatchtype",
   "kind": "text",
   "enum": [],
-  "desc": "Which pearl catch the bot does. smart is the default and picking anything else is NOT RECOMMENDED — smart chooses per situation and will beat a fixed choice: right on top of you and grounded it us"
+  "desc": "Which pearl catch the bot does. smart is the default and picking anything else is NOT RECOMMENDED \u2014 smart chooses per situation and will beat a fixed choice: right on top of you and grounded it us"
  },
  {
   "key": "chorusescape",
@@ -267,19 +267,19 @@
   "key": "cartdoctrine",
   "kind": "text",
   "enum": [],
-  "desc": "How the bot decides WHEN to cart. relentless (default) carts whenever the cooldown is up — the long-standing behaviour. Every cart TECHNIQUE (block cart, offhand cart, distance-scaled insta-cart, "
+  "desc": "How the bot decides WHEN to cart. relentless (default) carts whenever the cooldown is up \u2014 the long-standing behaviour. Every cart TECHNIQUE (block cart, offhand cart, distance-scaled insta-cart, "
  },
  {
   "key": "healing",
   "kind": "text",
   "enum": [],
-  "desc": "How a bot heals under pressure. advanced (default) BUYS the gap first: a short 10-12 block pearl, or a web on the opponent, or a knockback hit to shove them off — then eats. old is the long-st"
+  "desc": "How a bot heals under pressure. advanced (default) BUYS the gap first: a short 10-12 block pearl, or a web on the opponent, or a knockback hit to shove them off \u2014 then eats. old is the long-st"
  },
  {
   "key": "offhand",
   "kind": "text",
   "enum": [],
-  "desc": "What the bot keeps in its off-hand. auto (default) is the old kit-dependent rule — a pure-sword bot shields while healthy and totems low down, every other kit totems always — which is why the off-"
+  "desc": "What the bot keeps in its off-hand. auto (default) is the old kit-dependent rule \u2014 a pure-sword bot shields while healthy and totems low down, every other kit totems always \u2014 which is why the off-"
  },
  {
   "key": "offhandtotemhearts",
@@ -291,31 +291,31 @@
   "key": "strafeincombo",
   "kind": "bool",
   "enum": [],
-  "desc": "Keep strafing while comboing instead of standing square to the target. Realism — a human never stops moving mid-combo. Default ON"
+  "desc": "Keep strafing while comboing instead of standing square to the target. Realism \u2014 a human never stops moving mid-combo. Default ON"
  },
  {
   "key": "buildupminheight",
   "kind": "number",
   "enum": [],
-  "desc": "1–32 (blocks)"
+  "desc": "1\u201332 (blocks)"
  },
  {
   "key": "botping",
   "kind": "number",
   "enum": [],
-  "desc": "0–5000 (ms)"
+  "desc": "0\u20135000 (ms)"
  },
  {
   "key": "placeblocksmoving",
   "kind": "bool",
   "enum": [],
-  "desc": "On a long run to its target (over 20 blocks) the bot sprint-jumps and places a block where each jump lands, lands on it and jumps off it — until it is 7 blocks away. Uses ordinary building blocks, nev"
+  "desc": "On a long run to its target (over 20 blocks) the bot sprint-jumps and places a block where each jump lands, lands on it and jumps off it \u2014 until it is 7 blocks away. Uses ordinary building blocks, nev"
  },
  {
   "key": "chasespread",
   "kind": "bool",
   "enum": [],
-  "desc": "Bots running in on the same target spread out side by side instead of one clump — about 2 blocks apart from 17 blocks out, closing up by 7 blocks so the fight itself is unchanged. Default ON"
+  "desc": "Bots running in on the same target spread out side by side instead of one clump \u2014 about 2 blocks apart from 17 blocks out, closing up by 7 blocks so the fight itself is unchanged. Default ON"
  },
  {
   "key": "macetotem",
@@ -339,13 +339,13 @@
   "key": "lootpackradius",
   "kind": "number",
   "enum": [],
-  "desc": "0–256 (blocks)"
+  "desc": "0\u2013256 (blocks)"
  },
  {
   "key": "pickuploot",
   "kind": "bool",
   "enum": [],
-  "desc": "Bots pick items up off the ground: FFA loot runs, kill-drop hoovering, walking to a better dropped armour piece, and plain walk-over pickup. Turn it OFF and a bot takes nothing off the floor — it will"
+  "desc": "Bots pick items up off the ground: FFA loot runs, kill-drop hoovering, walking to a better dropped armour piece, and plain walk-over pickup. Turn it OFF and a bot takes nothing off the floor \u2014 it will"
  },
  {
   "key": "hitweb",
@@ -375,13 +375,13 @@
   "key": "voicelinedistance",
   "kind": "number",
   "enum": [],
-  "desc": "4–256 (blocks)"
+  "desc": "4\u2013256 (blocks)"
  },
  {
   "key": "voicelinevolume",
   "kind": "percent",
   "enum": [],
-  "desc": "How loud bots' voice lines are (GLOBAL, 0–100%, default 100%)"
+  "desc": "How loud bots' voice lines are (GLOBAL, 0\u2013100%, default 100%)"
  },
  {
   "key": "vexnav",
@@ -399,7 +399,7 @@
   "key": "shieldcooldown",
   "kind": "number",
   "enum": [],
-  "desc": "0–60 (seconds) or default"
+  "desc": "0\u201360 (seconds) or default"
  },
  {
   "key": "speardash",
@@ -411,19 +411,19 @@
   "key": "backstab",
   "kind": "bool",
   "enum": [],
-  "desc": "Beat a raised shield by getting BEHIND it instead of stunning it: spear-dash past the target, turn 180° and mace their back. The easier answer to a shield. Turning this ON turns stunslam OFF — they ar"
+  "desc": "Beat a raised shield by getting BEHIND it instead of stunning it: spear-dash past the target, turn 180\u00b0 and mace their back. The easier answer to a shield. Turning this ON turns stunslam OFF \u2014 they ar"
  },
  {
   "key": "stunslam",
   "kind": "bool",
   "enum": [],
-  "desc": "Axe-disable a raised shield, then smash through it. Turning this ON turns backstab OFF — they are alternatives"
+  "desc": "Axe-disable a raised shield, then smash through it. Turning this ON turns backstab OFF \u2014 they are alternatives"
  },
  {
   "key": "stunslamchance",
   "kind": "percent",
   "enum": [],
-  "desc": "Stun slam attempt chance (0–100%) when stun slam is enabled"
+  "desc": "Stun slam attempt chance (0\u2013100%) when stun slam is enabled"
  },
  {
   "key": "webdrain",
@@ -435,19 +435,19 @@
   "key": "webdrainchance",
   "kind": "percent",
   "enum": [],
-  "desc": "Web drain chance (0–100%) per opportunity when web drain is enabled"
+  "desc": "Web drain chance (0\u2013100%) per opportunity when web drain is enabled"
  },
  {
   "key": "jumpresetchance",
   "kind": "percent",
   "enum": [],
-  "desc": "Jump-reset chance (0–100%): jump before the opponent's hit to cut knockback taken"
+  "desc": "Jump-reset chance (0\u2013100%): jump before the opponent's hit to cut knockback taken"
  },
  {
   "key": "counterstunchance",
   "kind": "percent",
   "enum": [],
-  "desc": "Counter-stun chance (0–100%): fly out (jump + S) of a hard incoming hit"
+  "desc": "Counter-stun chance (0\u2013100%): fly out (jump + S) of a hard incoming hit"
  },
  {
   "key": "shieldmacedive",
@@ -460,12 +460,6 @@
   "kind": "bool",
   "enum": [],
   "desc": "Wind charge + pearl stack for bigger mace falls"
- },
- {
-  "key": "elytraglide",
-  "kind": "bool",
-  "enum": [],
-  "desc": "Pearl-catch glides the elytra onto far targets before smashing"
  },
  {
   "key": "usecobwebs",
@@ -490,5 +484,29 @@
   "kind": "bool",
   "enum": [],
   "desc": "Bold prefix tags on floating nametags: light-blue BOT on every bot, yellow DEV on the developers. Also toggled with /vexbot tag on|off. Default OFF"
+ },
+ {
+  "key": "shootghasts",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Bots with a bow or crossbow shoot at happy ghasts, horses and boats that carry an enemy team"
+ },
+ {
+  "key": "riptideunderwater",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Riptide trident launches while underwater"
+ },
+ {
+  "key": "shulker-regear",
+  "kind": "bool",
+  "enum": [],
+  "desc": "Break off and regear from a shulker box the bot is carrying"
+ },
+ {
+  "key": "spread-out",
+  "kind": "bool",
+  "enum": [],
+  "desc": "With more than 100 bots on a team, the team forms up in a spread-out layout"
  }
 ]

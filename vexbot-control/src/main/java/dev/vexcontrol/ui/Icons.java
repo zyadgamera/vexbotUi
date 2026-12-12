@@ -49,7 +49,7 @@ public final class Icons {
         return switch (o.tab()) {
             case "bots" -> item("armor_stand"); case "teams" -> item("white_banner"); case "behaviour" -> item("redstone");
             case "movement" -> item("leather_boots"); case "appearance" -> item("leather_chestplate"); case "equipment" -> item("chest");
-            case "extensions" -> item("piston"); default -> item("spyglass");
+            case "extensions" -> item("piston"); case "tactics" -> item("filled_map"); case "null" -> item("ender_eye"); default -> item("spyglass");
         };
     }
 }

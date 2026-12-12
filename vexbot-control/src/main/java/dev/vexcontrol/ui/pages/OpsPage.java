@@ -31,7 +31,8 @@ public class OpsPage extends Page {
         fieldHooks.clear();
         String q = query.toLowerCase(Locale.ROOT);
         shown = new ArrayList<>();
-        for (Operation o : Catalog.opsFor(tab)) {
+        List<Operation> all = new ArrayList<>(); for (String tb : tab.split(",")) all.addAll(Catalog.opsFor(tb));
+        for (Operation o : all) {
             if (o.advanced() && !ConfigStore.data.advanced) continue;
             if (!q.isEmpty() && !(o.label() + " " + o.desc()).toLowerCase(Locale.ROOT).contains(q)) continue;
             shown.add(o);

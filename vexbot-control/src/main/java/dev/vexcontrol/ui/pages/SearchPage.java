@@ -38,7 +38,7 @@ public class SearchPage extends Page {
             Object r = results.get(i);
             if (r instanceof Operation o) {
                 String tab = switch (o.tab()) { case "bots" -> "Bots"; case "teams" -> "Teams"; case "behaviour" -> "Behaviour"; case "movement" -> "Movement";
-                    case "appearance" -> "Appearance"; case "equipment" -> "Equipment"; case "extensions" -> "Extensions"; default -> "Recording & Tools"; };
+                    case "appearance" -> "Appearance"; case "equipment" -> "Equipment"; case "tactics" -> "Tactics"; case "null" -> "Null"; default -> "More"; };
                 host.openTab(tab);
             } else if (r instanceof SettingDef d) { host.openTab("Settings"); }
         });

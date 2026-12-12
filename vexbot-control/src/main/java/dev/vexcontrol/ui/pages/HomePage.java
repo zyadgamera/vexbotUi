@@ -193,7 +193,7 @@ public class HomePage extends Page {
         if (ws > 0) {
         Gfx.card(c, f, x3, y3, ws, r3, "Settings & Extensions", "Configure everything");
         ui.button(c, f, "General Settings", Icons.item("repeater"), x3 + 8, y3 + 32, ws - 16, 18, 0, () -> host.openTab("Settings"));
-        ui.button(c, f, "Extensions", Icons.item("piston"), x3 + 8, y3 + 54, ws - 16, 18, 0, () -> host.openTab("Extensions"));
+        ui.button(c, f, "More tools", Icons.item("piston"), x3 + 8, y3 + 54, ws - 16, 18, 0, () -> host.openTab("More"));
         ui.button(c, f, "Kit Editor", Icons.item("chest"), x3 + 8, y3 + 76, ws - 16, 18, 0, () -> host.openTab("Equipment"));
         }
         int wa = w33[2];

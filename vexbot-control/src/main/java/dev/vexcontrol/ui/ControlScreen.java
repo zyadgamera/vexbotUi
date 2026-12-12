@@ -34,8 +34,9 @@ public class ControlScreen extends Screen {
         TABS.put("Home", new Tab("compass", HomePage::new));
         TABS.put("Bots", new Tab("armor_stand", BotsPage::new));
         TABS.put("Control", new Tab("command_block", ControlPage::new));
-        TABS.put("Gear", new Tab("chest", EquipmentPage::new));
         TABS.put("Teams", new Tab("white_banner", TeamsHubPage::new));
+        TABS.put("Tactics", new Tab("filled_map", () -> new OpsPage("tactics", "Tactics", "March, raid, guard, surround, wander, attack and event triggers")));
+        TABS.put("Null", new Tab("ender_eye", NullPage::new));
         TABS.put("SMP", new Tab("grass_block", SmpPage::new));
         TABS.put("Arena", new Tab("iron_sword", ArenaHubPage::new));
         TABS.put("Behaviour", new Tab("redstone", () -> new OpsPage("behaviour", "Behaviour", "Difficulty, play style and team orders")));
@@ -45,9 +46,8 @@ public class ControlScreen extends Screen {
         TABS.put("Keybinds", new Tab("lever", KeybindsPage::new));
         TABS.put("Presets", new Tab("bookshelf", PresetsPage::new));
         TABS.put("Settings", new Tab("repeater", SettingsPage::new));
-        TABS.put("Extensions", new Tab("piston", () -> new OpsPage("extensions", "Extensions", "VexBot extensions and info")));
         TABS.put("Command Reference", new Tab("writable_book", ReferencePage::new));
-        TABS.put("Recording & Tools", new Tab("ender_eye", () -> new OpsPage("tools", "Recording & Tools", "POV recording and utilities")));
+        TABS.put("More", new Tab("ender_chest", () -> new OpsPage("tools,extensions", "More", "Recording, extensions, version and any command")));
     }
     public static String currentTab = "Home";
     private static String searchQuery = "";

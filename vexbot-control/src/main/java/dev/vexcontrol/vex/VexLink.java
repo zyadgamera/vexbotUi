@@ -29,12 +29,12 @@ public final class VexLink {
     /** True if the installed VexBot is a build this mod's command catalog was written for (3.2.x on MC 1.21.11). */
     public static boolean compatible() {
         String v = version();
-        return v != null && v.startsWith("3.2") && v.contains("1.21.11");
+        return v != null && (v.startsWith("3.2") || v.startsWith("3.3")) && v.contains("1.21.11");
     }
 
     public static String statusLine() {
         if (!installedLocally()) return "VexBot not found on client (OK on servers/LAN; commands still work if the server has it)";
-        return compatible() ? "VexBot " + version() + " - compatible" : "VexBot " + version() + " - untested (catalog is for 3.2.34)";
+        return compatible() ? "VexBot " + version() + " - compatible" : "VexBot " + version() + " - untested (catalog is for 3.3.0)";
     }
 
     /** Fills {placeholders}; returns null when a required value is blank. */

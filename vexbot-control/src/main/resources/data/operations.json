@@ -490,7 +490,7 @@
   "tab": "teams",
   "label": "Add ally team",
   "desc": "Make two teams allies.",
-  "template": "vexbot team {team} allies add {other}",
+  "template": "vexbot team {team} alliance add {other}",
   "params": [
    {
     "name": "team",
@@ -511,7 +511,7 @@
   "tab": "teams",
   "label": "Remove ally team",
   "desc": "End an alliance.",
-  "template": "vexbot team {team} allies remove {other}",
+  "template": "vexbot team {team} alliance remove {other}",
   "params": [
    {
     "name": "team",
@@ -1772,7 +1772,7 @@
   "tab": "equipment",
   "label": "Team random gear",
   "desc": "Random gear for a team.",
-  "template": "vexbot team {team} gear",
+  "template": "vexbot teamrandomgear {team}",
   "params": [
    {
     "name": "team",
@@ -2083,5 +2083,1294 @@
   "advanced": false,
   "stopLabel": "",
   "id": "bots:Control every bot in a team"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march to a place",
+  "desc": "Send a whole team walking to a spot.",
+  "template": "vexbot teamgoto {team} {pos}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Stop march",
+  "id": "tactics:Team march to a place"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march: stop",
+  "desc": "Cancel the march.",
+  "template": "vexbot teamgoto {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march: status",
+  "desc": "Where is the march?",
+  "template": "vexbot teamgoto {team} status",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march: status"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march, then attack",
+  "desc": "Walk there, then fight this target.",
+  "template": "vexbot teamgoto {team} {pos} then attack {target}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   },
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march, then attack"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march, then hold",
+  "desc": "Walk there, then hold the spot.",
+  "template": "vexbot teamgoto {team} {pos} then hold",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march, then hold"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march by happy ghast",
+  "desc": "Fly the team there on happy ghasts.",
+  "template": "vexbot teamgoto {team} {pos} happyghast nearby",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march by happy ghast"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march by boat",
+  "desc": "Sail the team there.",
+  "template": "vexbot teamgoto {team} {pos} boat nearby",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march by boat"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team march by horse",
+  "desc": "Ride there.",
+  "template": "vexbot teamgoto {team} {pos} horse nearby",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team march by horse"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team go to another dimension",
+  "desc": "Send a team through portals.",
+  "template": "vexbot teamdimensiongoto {team} {dimension}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "dimension",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "overworld",
+     "nether",
+     "end"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team go to another dimension"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot go to another dimension",
+  "desc": "Send one bot through portals.",
+  "template": "vexbot dimensiongoto {bot} {dimension}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "dimension",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "overworld",
+     "nether",
+     "end"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot go to another dimension"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team surround a player",
+  "desc": "Ring a target.",
+  "template": "vexbot teamsurround {team} {target}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team surround a player"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team surround: stop",
+  "desc": "",
+  "template": "vexbot teamsurround {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team surround: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team bodyguard",
+  "desc": "Guard a player.",
+  "template": "vexbot teambodyguard {team} {player}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team bodyguard"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team bodyguard: stop",
+  "desc": "",
+  "template": "vexbot teambodyguard {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team bodyguard: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot bodyguard",
+  "desc": "Guard a player with one bot.",
+  "template": "vexbot bodyguard {bot} {player}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot bodyguard"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot bodyguard: stop",
+  "desc": "",
+  "template": "vexbot bodyguard {bot} stop",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot bodyguard: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team shoot a target",
+  "desc": "Bows and crossbows at a target.",
+  "template": "vexbot teamshoot {team} {target} {mode}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "tactics:Team shoot a target"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team shoot: stop",
+  "desc": "",
+  "template": "vexbot teamshoot {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team shoot: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team raid: stop",
+  "desc": "",
+  "template": "vexbot teamraid {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team raid: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team raid: status",
+  "desc": "",
+  "template": "vexbot teamraid {team} status",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team raid: status"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team mine: stop",
+  "desc": "",
+  "template": "vexbot teammine {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team mine: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team mine: status",
+  "desc": "",
+  "template": "vexbot teammine {team} status",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team mine: status"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot wander",
+  "desc": "Roam within a radius.",
+  "template": "vexbot wander {bot} {radius}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "radius",
+    "type": "int",
+    "default": "20"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot wander"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot wander: stop",
+  "desc": "",
+  "template": "vexbot wander {bot} stop",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot wander: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot wander: show area",
+  "desc": "",
+  "template": "vexbot wander {bot} show",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot wander: show area"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team wander",
+  "desc": "A team roams within a radius.",
+  "template": "vexbot teamwander {team} {radius}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "radius",
+    "type": "int",
+    "default": "20"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team wander"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team wander: stop",
+  "desc": "",
+  "template": "vexbot teamwander {team} stop",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team wander: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot attack a target",
+  "desc": "Make a bot attack someone.",
+  "template": "vexbot attack {target} {bot}",
+  "params": [
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   },
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "Stop attacking",
+  "id": "tactics:Bot attack a target"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot stop attacking",
+  "desc": "",
+  "template": "vexbot attack stop {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot stop attacking"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team targets: list",
+  "desc": "",
+  "template": "vexbot teamtargets {team} list",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team targets: list"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team targets: mode",
+  "desc": "How the team picks targets.",
+  "template": "vexbot teamtargets {team} mode {mode}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team targets: mode"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team targets: add player",
+  "desc": "",
+  "template": "vexbot teamtargets {team} add {player}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "player",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team targets: add player"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team targets: add enemy team",
+  "desc": "",
+  "template": "vexbot teamtargets {team} addteam {other}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "other",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team targets: add enemy team"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team targets: clear",
+  "desc": "",
+  "template": "vexbot teamtargets {team} clear",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team targets: clear"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team revenge",
+  "desc": "Hit back at whoever hurts them.",
+  "template": "vexbot teamtargets {team} revenge {value}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team revenge"
+ },
+ {
+  "tab": "tactics",
+  "label": "Look at a spot",
+  "desc": "Make a bot face a place.",
+  "template": "vexbot look {bot} {target}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Look at a spot"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team look at a player",
+  "desc": "",
+  "template": "vexbot teamlook {team} {target}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "target",
+    "type": "player",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team look at a player"
+ },
+ {
+  "tab": "tactics",
+  "label": "Bot say in chat",
+  "desc": "",
+  "template": "vexbot say {bot} {message}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Bot say in chat"
+ },
+ {
+  "tab": "tactics",
+  "label": "Team say in chat",
+  "desc": "",
+  "template": "vexbot teamsay {team} {message}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Team say in chat"
+ },
+ {
+  "tab": "tactics",
+  "label": "Open bot inventory",
+  "desc": "See what a bot carries.",
+  "template": "vexbot view inventory {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Open bot inventory"
+ },
+ {
+  "tab": "tactics",
+  "label": "Open bot ender chest",
+  "desc": "",
+  "template": "vexbot view enderchest {bot}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Open bot ender chest"
+ },
+ {
+  "tab": "tactics",
+  "label": "Use potion (bot)",
+  "desc": "",
+  "template": "vexbot usepotion {bot} {effect}",
+  "params": [
+   {
+    "name": "bot",
+    "type": "bot",
+    "default": ""
+   },
+   {
+    "name": "effect",
+    "type": "text",
+    "default": "speed"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Use potion (bot)"
+ },
+ {
+  "tab": "tactics",
+  "label": "Use potion (team)",
+  "desc": "",
+  "template": "vexbot teamusepotion {team} {effect}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   },
+   {
+    "name": "effect",
+    "type": "text",
+    "default": "speed"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Use potion (team)"
+ },
+ {
+  "tab": "tactics",
+  "label": "Free-for-all: start",
+  "desc": "Everyone fights everyone.",
+  "template": "vexbot ffa start",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "Stop FFA",
+  "id": "tactics:Free-for-all: start"
+ },
+ {
+  "tab": "tactics",
+  "label": "Free-for-all: stop",
+  "desc": "",
+  "template": "vexbot ffa stop",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Free-for-all: stop"
+ },
+ {
+  "tab": "tactics",
+  "label": "Event trigger",
+  "desc": "Run a command when something happens.",
+  "template": "vexbot when {event} then {command}",
+  "params": [
+   {
+    "name": "event",
+    "type": "text",
+    "default": "botdeath"
+   },
+   {
+    "name": "command",
+    "type": "text",
+    "default": "say {player} fell to {killer}"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Event trigger"
+ },
+ {
+  "tab": "tactics",
+  "label": "Event triggers: list",
+  "desc": "",
+  "template": "vexbot when list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Event triggers: list"
+ },
+ {
+  "tab": "tactics",
+  "label": "Event triggers: clear",
+  "desc": "",
+  "template": "vexbot when clear",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "tactics:Event triggers: clear"
+ },
+ {
+  "tab": "tactics",
+  "label": "Stun-slam practice",
+  "desc": "",
+  "template": "vexbot stunslampractice {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": "PracticeBot"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "tactics:Stun-slam practice"
+ },
+ {
+  "tab": "tactics",
+  "label": "CPvP practice",
+  "desc": "",
+  "template": "vexbot cpvppractice {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "text",
+    "default": "PracticeBot"
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "tactics:CPvP practice"
+ },
+ {
+  "tab": "null",
+  "label": "Spawn the Null cluster",
+  "desc": "Spawn null bots through portals.",
+  "template": "vexbot null portalspawn {pos} {count} {portals} {shape}",
+  "params": [
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
+   },
+   {
+    "name": "portals",
+    "type": "int",
+    "default": "3"
+   },
+   {
+    "name": "shape",
+    "type": "choice",
+    "default": "cluster",
+    "choices": [
+     "cluster",
+     "square",
+     "tntminecart"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Spawn the Null cluster"
+ },
+ {
+  "tab": "null",
+  "label": "Spawn Null with a kit",
+  "desc": "Same, with a kit ID.",
+  "template": "vexbot null portalspawn {pos} {count} {portals} {shape} {kitId}",
+  "params": [
+   {
+    "name": "pos",
+    "type": "pos",
+    "default": "~ ~ ~"
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
+   },
+   {
+    "name": "portals",
+    "type": "int",
+    "default": "3"
+   },
+   {
+    "name": "shape",
+    "type": "choice",
+    "default": "cluster",
+    "choices": [
+     "cluster",
+     "square",
+     "tntminecart"
+    ]
+   },
+   {
+    "name": "kitId",
+    "type": "text",
+    "default": ""
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "",
+  "id": "null:Spawn Null with a kit"
+ },
+ {
+  "tab": "null",
+  "label": "Null settings: show",
+  "desc": "",
+  "template": "vexbot null config list",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null settings: show"
+ },
+ {
+  "tab": "null",
+  "label": "Null joins my team",
+  "desc": "",
+  "template": "vexbot null config jointeam {value}",
+  "params": [
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "true",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null joins my team"
+ },
+ {
+  "tab": "null",
+  "label": "Null team name",
+  "desc": "",
+  "template": "vexbot null config team {name}",
+  "params": [
+   {
+    "name": "name",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null team name"
+ },
+ {
+  "tab": "null",
+  "label": "Null breaks portals",
+  "desc": "",
+  "template": "vexbot null config breakportal {value}",
+  "params": [
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "true",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null breaks portals"
+ },
+ {
+  "tab": "null",
+  "label": "Null join messages",
+  "desc": "",
+  "template": "vexbot null config joinmessages {value}",
+  "params": [
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "true",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null join messages"
+ },
+ {
+  "tab": "null",
+  "label": "Null uses skins",
+  "desc": "",
+  "template": "vexbot null config skin {value}",
+  "params": [
+   {
+    "name": "value",
+    "type": "choice",
+    "default": "true",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null uses skins"
+ },
+ {
+  "tab": "null",
+  "label": "Null leader chance",
+  "desc": "",
+  "template": "vexbot null config leaderchance {percent}",
+  "params": [
+   {
+    "name": "percent",
+    "type": "number",
+    "default": "10"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null leader chance"
+ },
+ {
+  "tab": "null",
+  "label": "Null commander chance",
+  "desc": "",
+  "template": "vexbot null config commanderchance {percent}",
+  "params": [
+   {
+    "name": "percent",
+    "type": "number",
+    "default": "10"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null commander chance"
+ },
+ {
+  "tab": "null",
+  "label": "Null special chance",
+  "desc": "",
+  "template": "vexbot null config specialchance {percent}",
+  "params": [
+   {
+    "name": "percent",
+    "type": "number",
+    "default": "10"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null special chance"
+ },
+ {
+  "tab": "null",
+  "label": "Null jamatop chance",
+  "desc": "",
+  "template": "vexbot null config jamatopchance {percent}",
+  "params": [
+   {
+    "name": "percent",
+    "type": "number",
+    "default": "10"
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null jamatop chance"
+ },
+ {
+  "tab": "null",
+  "label": "Totem of Null",
+  "desc": "Carry it to become the Null boss.",
+  "template": "vexbot null totemofnull",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Totem of Null"
+ },
+ {
+  "tab": "null",
+  "label": "Pearl orbital rod",
+  "desc": "",
+  "template": "vexbot null pearlorbitalrod",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Pearl orbital rod"
+ },
+ {
+  "tab": "null",
+  "label": "Pearl cannon rod",
+  "desc": "",
+  "template": "vexbot null pearlcannonrod",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Pearl cannon rod"
+ },
+ {
+  "tab": "null",
+  "label": "Null portal rod",
+  "desc": "",
+  "template": "vexbot null nullportalrod",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null portal rod"
+ },
+ {
+  "tab": "null",
+  "label": "Null grief",
+  "desc": "Null bots blow things up.",
+  "template": "vexbot null grief {seconds} {tnt} {setfire}",
+  "params": [
+   {
+    "name": "seconds",
+    "type": "int",
+    "default": "30"
+   },
+   {
+    "name": "tnt",
+    "type": "int",
+    "default": "5"
+   },
+   {
+    "name": "setfire",
+    "type": "choice",
+    "default": "false",
+    "choices": [
+     "true",
+     "false"
+    ]
+   }
+  ],
+  "advanced": true,
+  "stopLabel": "Stop grief",
+  "id": "null:Null grief"
+ },
+ {
+  "tab": "null",
+  "label": "Null grief: stop",
+  "desc": "",
+  "template": "vexbot null grief stop",
+  "params": [],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Null grief: stop"
+ },
+ {
+  "tab": "null",
+  "label": "Team pearl orbital",
+  "desc": "",
+  "template": "vexbot teampearlorbital {team}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Team pearl orbital"
+ },
+ {
+  "tab": "null",
+  "label": "Team portal rod",
+  "desc": "",
+  "template": "vexbot teamportalrod {team}",
+  "params": [
+   {
+    "name": "team",
+    "type": "team",
+    "default": ""
+   }
+  ],
+  "advanced": false,
+  "stopLabel": "",
+  "id": "null:Team portal rod"
  }
 ]
