@@ -13,7 +13,7 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.*;
 
 /**
- * Team fight in three steps: 1 pick/create the two teams and who is in them, 2 kits and rules, 3 place and start.
+ * Team fight in four steps: 1 teams and who is in them (bots AND real players), 2 kits, 3 what each team may do, 4 place and start.
  * Starting runs a timed sequence: create teams, spawn bots, gear, teleport, read the members back, then give every
  * bot an explicit attack order against the other side so they really fight.
  */
@@ -27,7 +27,11 @@ public class TeamFightPage extends Page {
     private static int step = 0;
     private static String nameA = "red", nameB = "blue", cntA = "3", cntB = "3", kitA = "", kitB = "", fmA = "", fmB = "", dist = "20";
     private static String styleA = "aggressive", styleB = "aggressive", lvA = "", lvB = "";
-    private static int placeIdx = -1, side = 0;
+    private static int placeIdx = -1, side = 0, abTeam = 0;
+    private static boolean vanillaTeams = true;
+    private static String abQuery = "";
+    private static final Map<String, Integer> abA = new LinkedHashMap<>(), abB = new LinkedHashMap<>();
+    private final ListView abList = new ListView(24);
     private static final Set<String> asgA = new LinkedHashSet<>(), asgB = new LinkedHashSet<>();
     private int cw;
     private final ListView who = new ListView(22);
@@ -45,23 +49,37 @@ public class TeamFightPage extends Page {
         } else if (step == 1) {
             field(x + 8, y0 + 100, cw - 16, 18, "Formation shape (optional, e.g. circle)", fmA, v -> fmA = v.trim());
             field(bx + 8, y0 + 100, cw - 16, 18, "Formation shape (optional, e.g. circle)", fmB, v -> fmB = v.trim());
+        } else if (step == 2) {
+            field(x + 8, y0 + 24, cw - 16, 18, "Search abilities (e.g. mace, pearl, totem)", abQuery, v -> { abQuery = v; abList.scroll = 0; host.rebuild(); });
         } else field(x + 250, y0 + 24, 50, 18, "20", dist, v -> dist = v.trim());
     }
 
     private static int num(String s, int def) { try { return Math.max(0, Math.min(50, Integer.parseInt(s.trim()))); } catch (Exception e) { return def; } }
     private static String next(String[] a, String cur) { int i = -1; for (int k = 0; k < a.length; k++) if (a[k].equals(cur)) i = k; return a[(i + 1) % a.length]; }
 
+    private boolean isBot(String n) { return VexState.bots.contains(n); }
+    private int botsIn(boolean a) { int n = num(a ? cntA : cntB, 0); for (String p : (a ? asgA : asgB)) if (isBot(p)) n++; return n; }
+    private List<String> humansIn(boolean a) {
+        List<String> l = new ArrayList<>(); for (String p : (a ? asgA : asgB)) if (!isBot(p)) l.add(p);
+        if (side == (a ? 1 : 2) && !Mc.selfName().isEmpty()) l.add(Mc.selfName());
+        return l;
+    }
+
     private boolean valid() {
         if (nameA.isBlank() || nameB.isBlank() || nameA.equalsIgnoreCase(nameB) || nameA.contains(" ") || nameB.contains(" ")) { Toasts.push("Give both teams different one-word names (step 1).", Toasts.WARN); return false; }
-        if (num(cntA, 0) + num(cntB, 0) + asgA.size() + asgB.size() == 0) { Toasts.push("Nobody is on a team yet: spawn bots or assign some (step 1).", Toasts.WARN); return false; }
+        if (botsIn(true) + botsIn(false) + humansIn(true).size() + humansIn(false).size() == 0) { Toasts.push("Nobody is on a team yet: spawn bots or put players on a team (step 1).", Toasts.WARN); return false; }
         return true;
     }
 
     // ------------------------------------------------------------ the fight
     private List<String> setup() {
         List<String> l = new ArrayList<>();
-        l.add("vexbot team create " + nameA); l.add("vexbot team create " + nameB);
-        l.add("vexbot team " + nameA + " allies remove " + nameB); l.add("vexbot team " + nameB + " allies remove " + nameA);
+        l.add("vexbot teamcreate " + nameA); l.add("vexbot teamcreate " + nameB);
+        l.add("vexbot teamalliance " + nameA + " remove " + nameB); l.add("vexbot teamalliance " + nameB + " remove " + nameA);
+        if (vanillaTeams) for (int t = 0; t < 2; t++) {
+            String vt = "vf_" + (t == 0 ? nameA : nameB);
+            l.add("team add " + vt); l.add("team modify " + vt + " friendlyFire false"); l.add("team modify " + vt + " color " + (t == 0 ? "red" : "blue"));
+        }
         for (int i = 0; i < RULES.length; i++) if (rule[i] != 0) l.add("vexbot settings " + RULES[i][0] + " " + (rule[i] == 1));
         return l;
     }
@@ -70,21 +88,30 @@ public class TeamFightPage extends Page {
         List<String> l = new ArrayList<>();
         for (int i = 0; i < num(cntA, 0); i++) l.add("vexbot team " + nameA + " spawn");
         for (int i = 0; i < num(cntB, 0); i++) l.add("vexbot team " + nameB + " spawn");
-        if (!asgA.isEmpty()) l.add("vexbot team " + nameA + " members add " + String.join(" ", asgA));
-        if (!asgB.isEmpty()) l.add("vexbot team " + nameB + " members add " + String.join(" ", asgB));
-        if (side == 1) l.add("vexbot team join " + nameA); else if (side == 2) l.add("vexbot team join " + nameB);
+        for (int t = 0; t < 2; t++) {
+            boolean a = t == 0; String tn = a ? nameA : nameB;
+            for (String p : (a ? asgA : asgB)) l.add("vexbot teamcreate " + tn + (isBot(p) ? " addbot " : " addplayer ") + p);
+            if (side == (a ? 1 : 2) && !Mc.selfName().isEmpty()) l.add("vexbot teamcreate " + tn + " addplayer " + Mc.selfName());
+            if (vanillaTeams) { List<String> hs = humansIn(a); if (!hs.isEmpty()) l.add("team join vf_" + tn + " " + String.join(" ", hs)); }
+        }
         return l;
     }
 
     private List<String> gear() {
-        List<String> l = new ArrayList<>(); String me = Mc.selfName();
-        if (!kitA.isEmpty()) { l.add("vexbot team " + nameA + " kit " + kitA); for (String p : asgA) if (!VexState.bots.contains(p)) l.add("vexbot givekit " + kitA + " " + p); if (side == 1 && !me.isEmpty()) l.add("vexbot givekit " + kitA + " " + me); }
-        if (!kitB.isEmpty()) { l.add("vexbot team " + nameB + " kit " + kitB); for (String p : asgB) if (!VexState.bots.contains(p)) l.add("vexbot givekit " + kitB + " " + p); if (side == 2 && !me.isEmpty()) l.add("vexbot givekit " + kitB + " " + me); }
-        l.add("vexbot team " + nameA + " playstyle " + styleA); l.add("vexbot team " + nameB + " playstyle " + styleB);
-        if (!lvA.isEmpty()) l.add("vexbot teamdifficulty " + nameA + " preset " + lvA);
-        if (!lvB.isEmpty()) l.add("vexbot teamdifficulty " + nameB + " preset " + lvB);
-        if (!fmA.isEmpty()) l.add("vexbot team " + nameA + " settings formation " + fmA);
-        if (!fmB.isEmpty()) l.add("vexbot team " + nameB + " settings formation " + fmB);
+        List<String> l = new ArrayList<>();
+        for (int t = 0; t < 2; t++) {
+            boolean a = t == 0; String tn = a ? nameA : nameB, kit = a ? kitA : kitB, style = a ? styleA : styleB, lv = a ? lvA : lvB, fm = a ? fmA : fmB;
+            boolean bots = botsIn(a) > 0;
+            if (!kit.isEmpty()) {
+                if (bots) l.add("vexbot teamgivekit " + tn + " " + kit);
+                for (String p : humansIn(a)) l.add("vexbot givekit " + kit + " " + p);
+            }
+            if (!bots) continue;   // these only make sense for bots; VexBot complains about a team with no bots
+            l.add("vexbot teamplaystyle " + tn + " " + style);
+            if (!lv.isEmpty()) l.add("vexbot teamdifficulty " + tn + " preset " + lv);
+            if (!fm.isEmpty()) l.add("vexbot team " + tn + " settings formation " + fm);
+            for (var e : (a ? abA : abB).entrySet()) l.add("vexbot team " + tn + " settings " + e.getKey() + " " + (e.getValue() == 1));
+        }
         return l;
     }
 
@@ -100,7 +127,12 @@ public class TeamFightPage extends Page {
             px = p.x; py = p.y; pz = p.z;
         } else { px = (int) Math.floor(pl.getX()); py = (int) Math.floor(pl.getY()); pz = (int) Math.floor(pl.getZ()); }
         int half = Math.max(2, num(dist, 20) / 2);
-        return List.of("vexbot team " + nameA + " tp " + (px - half) + " " + py + " " + pz, "vexbot team " + nameB + " tp " + (px + half) + " " + py + " " + pz);
+        List<String> out = new ArrayList<>();
+        if (botsIn(true) > 0) out.add("vexbot teamtp " + nameA + " " + (px - half) + " " + py + " " + pz);
+        if (botsIn(false) > 0) out.add("vexbot teamtp " + nameB + " " + (px + half) + " " + py + " " + pz);
+        for (String p : humansIn(true)) out.add("tp " + p + " " + (px - half) + " " + py + " " + pz);
+        for (String p : humansIn(false)) out.add("tp " + p + " " + (px + half) + " " + py + " " + pz);
+        return out;
     }
 
     /** Orders every known bot to attack someone on the other side. */
@@ -110,15 +142,15 @@ public class TeamFightPage extends Page {
         for (String s : asgB) if (VexState.bots.contains(s) && !b.contains(s)) b.add(s);
         String me = Mc.selfName();
         List<String> pa = new ArrayList<>(), pb = new ArrayList<>();
-        for (String s : asgA) if (!VexState.bots.contains(s)) pa.add(s);
-        for (String s : asgB) if (!VexState.bots.contains(s)) pb.add(s);
-        if (side == 1 && !me.isEmpty()) pa.add(me); if (side == 2 && !me.isEmpty()) pb.add(me);
+        pa.addAll(humansIn(true)); pb.addAll(humansIn(false));
         List<String> out = new ArrayList<>();
         out.add("vexbot movement unfreeze");
+        if (botsIn(true) > 0) out.add("vexbot teamtargets " + nameA + " addteam " + nameB);
+        if (botsIn(false) > 0) out.add("vexbot teamtargets " + nameB + " addteam " + nameA);
         for (int i = 0; i < a.size(); i++) { String t = !b.isEmpty() ? b.get(i % b.size()) : !pb.isEmpty() ? pb.get(i % pb.size()) : ""; if (!t.isEmpty()) out.add("vexbot attack " + t + " " + a.get(i)); }
         for (int i = 0; i < b.size(); i++) { String t = !a.isEmpty() ? a.get(i % a.size()) : !pa.isEmpty() ? pa.get(i % pa.size()) : ""; if (!t.isEmpty()) out.add("vexbot attack " + t + " " + b.get(i)); }
         VexLink.queue(out);
-        Toasts.push("Fight! " + a.size() + " vs " + b.size() + " bots ordered to attack.", Toasts.OK);
+        Toasts.push("Fight! " + (a.size() + pa.size()) + " vs " + (b.size() + pb.size()) + ".", Toasts.OK);
     }
 
     private void start() {
@@ -138,13 +170,14 @@ public class TeamFightPage extends Page {
     // ------------------------------------------------------------ drawing
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
-        title(c, "Team fight", "Three steps: teams, gear and rules, then place and start");
-        String[] sn = {"1  Teams and who is in them", "2  Kits and rules", "3  Place and start"};
-        int tw = (w - 8) / 3;
-        for (int i = 0; i < 3; i++) { int k = i; ui.button(c, f, sn[i], null, x + i * (tw + 4), y + 28, tw, 20, step == i ? 2 : 0, () -> { step = k; host.rebuild(); }); }
+        title(c, "Team fight", "Teams (bots and real players), kits, abilities, then place and start");
+        String[] sn = {"1  Teams", "2  Kits and rules", "3  Abilities", "4  Place and start"};
+        int tw = (w - 12) / 4;
+        for (int i = 0; i < 4; i++) { int k = i; ui.button(c, f, sn[i], null, x + i * (tw + 4), y + 28, tw, 20, step == i ? 2 : 0, () -> { step = k; host.rebuild(); }); }
         int y0 = y + 54, bx = x + cw + 8;
         if (step == 0) drawTeams(c, f, y0, bx);
         else if (step == 1) drawGear(c, f, y0, bx);
+        else if (step == 2) drawAbilities(c, f, y0, bx);
         else drawStart(c, f, y0);
     }
 
@@ -164,8 +197,12 @@ public class TeamFightPage extends Page {
     private void drawTeams(DrawContext c, TextRenderer f, int y0, int bx) {
         teamCard(c, f, x, y0, "Team A", 0xFF4D6A, nameA, v -> nameA = v, true);
         teamCard(c, f, bx, y0, "Team B", 0x4D8AFF, nameB, v -> nameB = v, false);
-        int ly = y0 + 102;
-        Gfx.card(c, f, x, ly, w, h - (ly - y), "Put bots and players on a team (they join when you press Start)", null);
+        int ly = y0 + 126;
+        int qw = (w - 16) / 3;
+        ui.button(c, f, "Split online players evenly", Icons.item("player_head"), x, y0 + 100, qw, 20, 0, () -> splitPlayers());
+        ui.button(c, f, "Clear assignments", Icons.item("barrier"), x + qw + 8, y0 + 100, qw, 20, 0, () -> { asgA.clear(); asgB.clear(); });
+        ui.button(c, f, vanillaTeams ? "No friendly fire: ON" : "No friendly fire: OFF", Icons.item("shield"), x + 2 * (qw + 8), y0 + 100, qw, 20, vanillaTeams ? 2 : 0, () -> vanillaTeams = !vanillaTeams);
+        Gfx.card(c, f, x, ly, w, h - (ly - y), "Put real players and bots on a team. No bots are needed: 2v2 with friends works.", null);
         List<String> names = new ArrayList<>(VexState.bots);
         String me = Mc.selfName();
         for (String p : Mc.onlinePlayerNames()) if (!names.contains(p) && !p.equals(me)) names.add(p);
@@ -179,6 +216,37 @@ public class TeamFightPage extends Page {
             ui.button(cc, f, "B: " + f.trimToWidth(nameB, 40), null, rx + rw - 82, ry + 1, 74, rh - 2, asgB.contains(n) ? 2 : 0, () -> { asgA.remove(n); if (!asgB.remove(n)) asgB.add(n); });
         }, i -> {});
         Gfx.text(c, f, asgA.size() + " in A, " + asgB.size() + " in B", x + w - 110, ly + 8, Theme.MUTED);
+    }
+
+    private void splitPlayers() {
+        List<String> ps = new ArrayList<>(); String me = Mc.selfName();
+        for (String p : Mc.onlinePlayerNames()) if (!isBot(p) && !p.equals(me)) ps.add(p);
+        asgA.clear(); asgB.clear(); side = 0;
+        Collections.shuffle(ps);
+        if (!me.isEmpty()) side = 1;
+        for (int i = 0; i < ps.size(); i++) ((i + (me.isEmpty() ? 0 : 1)) % 2 == 0 ? asgA : asgB).add(ps.get(i));
+        Toasts.push("Split: " + (asgA.size() + (side == 1 ? 1 : 0)) + " vs " + (asgB.size() + (side == 2 ? 1 : 0)) + " players. You are on A.", Toasts.INFO);
+        host.rebuild();
+    }
+
+    private void drawAbilities(DrawContext c, TextRenderer f, int y0, int bx) {
+        Map<String, Integer> m = abTeam == 0 ? abA : abB;
+        String tn = abTeam == 0 ? nameA : nameB;
+        int tw = (cw - 16) / 1;
+        ui.button(c, f, "Editing: Team " + (abTeam == 0 ? "A" : "B") + " (" + tn + ")  - click to switch", Icons.item(abTeam == 0 ? "red_banner" : "blue_banner"), bx + 8, y0 + 24, cw - 16, 18, 1, () -> { abTeam = 1 - abTeam; host.rebuild(); });
+        Gfx.text(c, f, "Each ability: leave (server value), ON or OFF for this team only. All optional.", x + 8, y0 + 4, Theme.MUTED);
+        List<dev.vexcontrol.vex.SettingDef> all = new ArrayList<>();
+        String q = abQuery.toLowerCase(Locale.ROOT);
+        for (var d : dev.vexcontrol.vex.Catalog.settings()) if (d.kind().equals("bool") && (q.isEmpty() || (d.key() + " " + d.desc()).toLowerCase(Locale.ROOT).contains(q))) all.add(d);
+        Gfx.card(c, f, x, y0 + 48, w, h - 48 - 54, all.size() + " abilities" + (m.isEmpty() ? "" : "  -  " + m.size() + " changed for this team"), null);
+        abList.render(ui, c, x + 6, y0 + 70, w - 12, h - 48 - 54 - 28, all.size(), -1, (cc, i, rx, ry, rw, rh, sl, hv) -> {
+            var d = all.get(i); Integer v = m.get(d.key());
+            Gfx.fit(cc, f, d.key(), rx + 6, ry + 3, rw / 3 - 10, v == null ? Theme.TEXT : Theme.ACCENT_HI);
+            Gfx.fit(cc, f, d.desc(), rx + 6, ry + 13, rw - 150, Theme.MUTED);
+            ui.button(cc, f, "Leave", null, rx + rw - 140, ry + 3, 44, rh - 6, v == null ? 2 : 0, () -> m.remove(d.key()));
+            ui.button(cc, f, "ON", null, rx + rw - 92, ry + 3, 40, rh - 6, v != null && v == 1 ? 2 : 0, () -> m.put(d.key(), 1));
+            ui.button(cc, f, "OFF", null, rx + rw - 48, ry + 3, 42, rh - 6, v != null && v == 2 ? 2 : 0, () -> m.put(d.key(), 2));
+        }, i -> {});
     }
 
     private void gearCard(DrawContext c, TextRenderer f, int cx, int y0, String label, int col, String kit, String style, String lv, Runnable pick, Runnable clear, Runnable cs, Runnable cl, String name) {
@@ -221,16 +289,19 @@ public class TeamFightPage extends Page {
         Gfx.fit(c, f, "Teams are put " + num(dist, 20) + " blocks apart facing each other. Places come from Arena > Places.", x + 8, y0 + 76, w - 16, Theme.MUTED);
         int sy = y0 + 104;
         Gfx.card(c, f, x, sy, w, 112, "Summary", null);
-        Gfx.fit(c, f, nameA + ": " + num(cntA, 0) + " new bots + " + asgA.size() + " assigned" + (kitA.isEmpty() ? "" : ", kit " + kitA) + ", " + styleA, x + 10, sy + 24, w - 20, Theme.TEXT);
-        Gfx.fit(c, f, nameB + ": " + num(cntB, 0) + " new bots + " + asgB.size() + " assigned" + (kitB.isEmpty() ? "" : ", kit " + kitB) + ", " + styleB, x + 10, sy + 36, w - 20, Theme.TEXT);
-        Gfx.fit(c, f, Sequence.running() ? "Setting up... (takes about 15 seconds)" : "Order: create teams, spawn and add members, give kits, teleport, then attack orders.", x + 10, sy + 50, w - 20, Sequence.running() ? Theme.WARN : Theme.MUTED);
+        Gfx.fit(c, f, nameA + ": " + num(cntA, 0) + " new bots + " + (asgA.size() + (side == 1 ? 1 : 0)) + " assigned" + (kitA.isEmpty() ? "" : ", kit " + kitA) + ", " + styleA, x + 10, sy + 24, w - 20, Theme.TEXT);
+        Gfx.fit(c, f, nameB + ": " + num(cntB, 0) + " new bots + " + (asgB.size() + (side == 2 ? 1 : 0)) + " assigned" + (kitB.isEmpty() ? "" : ", kit " + kitB) + ", " + styleB, x + 10, sy + 36, w - 20, Theme.TEXT);
+        Gfx.fit(c, f, Sequence.running() ? "Setting up... (takes about 15 seconds)" : "Order: create teams, add bots and players, give kits, set abilities, teleport, then attack orders.", x + 10, sy + 50, w - 20, Sequence.running() ? Theme.WARN : Theme.MUTED);
         ui.button(c, f, "START THE FIGHT", Icons.item("nether_star"), x + 8, sy + 68, w - 16, 28, 1, this::start);
         int by = sy + 118, bw = (w - 12) / 3;
         ui.button(c, f, "Freeze everyone", Icons.item("blue_ice"), x, by, bw, 20, 0, () -> { Sequence.cancel(); VexLink.runUi("vexbot movement freeze"); });
         ui.button(c, f, "Send attack orders again", Icons.item("iron_sword"), x + bw + 6, by, bw, 20, 0, () -> { if (valid()) attackOrders(); });
-        ui.button(c, f, "Delete both teams", Icons.item("barrier"), x + 2 * (bw + 6), by, bw, 20, 0, () -> { if (valid()) VexLink.queue(List.of("vexbot team delete " + nameA + " confirm", "vexbot team delete " + nameB + " confirm")); });
+        ui.button(c, f, "Delete both teams", Icons.item("barrier"), x + 2 * (bw + 6), by, bw, 20, 0, () -> { if (valid()) VexLink.queue(List.of("vexbot teamdelete " + nameA + " confirm", "vexbot teamdelete " + nameB + " confirm")); });
         Gfx.fit(c, f, "Needs operator permission. Teams that are not allies fight each other.", x, by + 26, w, Theme.MUTED);
     }
 
-    @Override public boolean scrolled(double a) { return step == 0 && who.wheel(a, VexState.bots.size() + Mc.onlinePlayerNames().size(), 100); }
+    @Override public boolean scrolled(double a) {
+        if (step == 2) return abList.wheel(a, 85, h - 130);
+        return step == 0 && who.wheel(a, VexState.bots.size() + Mc.onlinePlayerNames().size(), 100);
+    }
 }
