@@ -179,7 +179,7 @@ public class TeamsPage extends Page {
         int fy = y + 204;
         ui.button(c, f, "Follow", null, x3 + 8, fy, hw, 18, 1, () -> {
             if (follow.isBlank()) { Toasts.push("Type a player name to follow.", Toasts.WARN); return; }
-            String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.selfName() : follow.trim();
+            String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.Mc.selfName() : follow.trim();
             cmd("vexbot team " + sel + " follow " + p);
         });
         ui.button(c, f, "Stop follow", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop")); fy += 22;
@@ -220,7 +220,7 @@ public class TeamsPage extends Page {
     }
 
     private void drawActions(DrawContext c, TextRenderer f, int x3, int top, int bw, int hw) {
-        String me = dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.selfName();
+        String me = dev.vexcontrol.compat.Mc.selfName();
         List<String> who = new ArrayList<>(); if (!me.isEmpty()) who.add(me); for (String n : dev.vexcontrol.compat.Mc.onlinePlayerNames()) if (!who.contains(n)) who.add(n);
         Gfx.text(c, f, "Leader = the player the team follows and guards", x3 + 8, y + 62, Theme.MUTED);
         ui.button(c, f, "Leader: " + (follow.isBlank() ? "nobody (click)" : follow), Icons.item("player_head"), x3 + 8, y + 74, bw, 18, 0, () -> { if (who.isEmpty()) return; int i = who.indexOf(follow); follow = who.get((i + 1) % who.size()); });
@@ -240,7 +240,7 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Skin", null, bx, y + 224, 30, 18, 0, () -> { if (!skin.isBlank()) cmd("vexbot team " + sel + " skin " + skin.trim()); });
         ui.button(c, f, "Clear", null, bx + 32, y + 224, 30, 18, 0, () -> cmd("vexbot team " + sel + " skin clear"));
         ui.button(c, f, "Names", null, bx, y + 248, bwid, 18, 0, () -> { if (!namesPool.isBlank()) cmd("vexbot team " + sel + " namepool " + namesPool.trim()); });
-        var pl = dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.client().player;
+        var pl = dev.vexcontrol.compat.Mc.client().player;
         ui.button(c, f, "Teleport team to me", Icons.item("ender_pearl"), x3 + 8, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " tp " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
         ui.button(c, f, "Walk team to me", Icons.item("compass"), x3 + 12 + hw, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " goto " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
         ui.button(c, f, "Stop walking", null, x3 + 8, y + 294, bw, 18, 0, () -> cmd("vexbot team " + sel + " goto stop"));
