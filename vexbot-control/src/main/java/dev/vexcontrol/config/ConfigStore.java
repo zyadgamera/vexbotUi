@@ -85,6 +85,8 @@ public final class ConfigStore {
     /** What the Null page remembers. */
     public static class NullCfg {
         public int count = 20, portals = 3, graSecs = 30, graTnt = 5;
+        public int rodCount = 20, rodPortals = 3;
+        public String rodAim = "aim", rodKit = "";
         public String shape = "cluster", kitId = "", nullTeam = "", huntTeam = "", pos = "~ ~ ~", graFire = "false";
     }
     public static class QA { public String label = "", icon = "paper", kind = "op", ref = ""; public Map<String, String> args = new HashMap<>(); }

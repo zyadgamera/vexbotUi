@@ -59,6 +59,8 @@ public final class VexLink {
 
     /** A command the user triggered from the window: toast, expect a reply, then apply the post-command window behaviour. */
     public static boolean runUi(String cmd) {
+        String why = Suggest.check(cmd);
+        if (why != null) { dev.vexcontrol.ui.Toasts.push(why, dev.vexcontrol.ui.Toasts.WARN); Mc.chat("[Control Center] /" + (cmd.startsWith("/") ? cmd.substring(1) : cmd) + "  ->  " + why); return false; }
         if (!runRaw(cmd)) { dev.vexcontrol.ui.Toasts.push("Not connected to a world.", dev.vexcontrol.ui.Toasts.BAD); return false; }
         expectReplyUntil = System.currentTimeMillis() + 2500;
         dev.vexcontrol.ui.Toasts.push("Sent /" + (cmd.startsWith("/") ? cmd.substring(1) : cmd), dev.vexcontrol.ui.Toasts.INFO);

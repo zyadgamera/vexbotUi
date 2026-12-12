@@ -46,7 +46,19 @@ public final class QuickActions {
         {"Pick up loot: on", "hopper", "vexbot settings pickuploot true"}, {"Use cobwebs: on", "cobweb", "vexbot settings usecobwebs true"},
         {"Elytra mace combo: on", "mace", "vexbot settings elytramace true"}, {"Silent messages: on", "bell", "vexbot settings silent true"},
         {"Bots ignore creative", "command_block", "vexbot settings ignorecreative true"}, {"List teams", "white_banner", "vexbot team list"},
-        {"Leave my team", "oak_door", "vexbot team leave"}, {"Wander: off", "lead", "vexbot settings wander false"}};
+        {"Leave my team", "oak_door", "vexbot team leave"}, {"Wander: off", "lead", "vexbot settings wander false"},
+        {"Null x20 cluster here", "ender_eye", "vexbot null portalspawn ~ ~ ~ 20 3 cluster"}, {"Null x10 square here", "ender_eye", "vexbot null portalspawn ~ ~ ~ 10 3 square"},
+        {"Null: join my team", "name_tag", "vexbot null config jointeam true"}, {"Null: break portals", "obsidian", "vexbot null config breakportal true"},
+        {"Null: keep portals", "crying_obsidian", "vexbot null config breakportal false"}, {"Totem of Null", "totem_of_undying", "vexbot null totemofnull"},
+        {"Null grief 30s", "tnt", "vexbot null grief 30 5 false"}, {"Stop Null grief", "barrier", "vexbot null grief stop"},
+        {"List bots", "book", "vexbot list"}, {"Kill all bots", "wither_skeleton_skull", "vexbot kill"}, {"Freeze bots", "blue_ice", "vexbot movement freeze"},
+        {"Unfreeze bots", "magma_block", "vexbot movement unfreeze"}, {"Random gear (all)", "chest", "vexbot randomgear"}, {"Show settings", "writable_book", "vexbot settings list"},
+        {"Playstyle: aggressive", "iron_sword", "vexbot playstyle aggressive"}, {"Playstyle: defensive", "shield", "vexbot playstyle defensive"},
+        {"Elytra mace: off", "elytra", "vexbot settings elytramace false"}, {"Use potions: off", "glass_bottle", "vexbot settings usepotions false"},
+        {"Mace + totem: on", "mace", "vexbot settings macetotem true"}, {"Pearls: on", "ender_pearl", "vexbot settings enderpearl true"},
+        {"Shoot ghasts: on", "ghast_tear", "vexbot settings shootghasts true"}, {"Free-for-all: start", "diamond_sword", "vexbot ffa start"},
+        {"Free-for-all: stop", "barrier", "vexbot ffa stop"}, {"Event triggers: list", "bell", "vexbot when list"}, {"Stop all attacks", "barrier", "vexbot attack stop"},
+        {"Version / info", "paper", "vexbot version"}};
     public static void addPreset(String[] p) { list().add(op(p[0], p[1], "tools:Any command", "command", p[2])); ConfigStore.save(); }
     public static List<ConfigStore.QA> list() {
         if (ConfigStore.data.quickActions == null) ConfigStore.data.quickActions = defaults();

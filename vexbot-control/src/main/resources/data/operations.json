@@ -3275,8 +3275,28 @@
   "tab": "null",
   "label": "Pearl orbital rod",
   "desc": "",
-  "template": "vexbot null pearlorbitalrod",
-  "params": [],
+  "template": "vexbot null pearlorbitalrod {count} {portals} {aim}",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
+   },
+   {
+    "name": "portals",
+    "type": "int",
+    "default": "3"
+   },
+   {
+    "name": "aim",
+    "type": "choice",
+    "default": "aim",
+    "choices": [
+     "aim",
+     "noaim"
+    ]
+   }
+  ],
   "advanced": false,
   "stopLabel": "",
   "id": "null:Pearl orbital rod"
@@ -3285,8 +3305,28 @@
   "tab": "null",
   "label": "Pearl cannon rod",
   "desc": "",
-  "template": "vexbot null pearlcannonrod",
-  "params": [],
+  "template": "vexbot null pearlcannonrod {count} {portals} {aim}",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
+   },
+   {
+    "name": "portals",
+    "type": "int",
+    "default": "3"
+   },
+   {
+    "name": "aim",
+    "type": "choice",
+    "default": "aim",
+    "choices": [
+     "aim",
+     "noaim"
+    ]
+   }
+  ],
   "advanced": false,
   "stopLabel": "",
   "id": "null:Pearl cannon rod"
@@ -3295,8 +3335,28 @@
   "tab": "null",
   "label": "Null portal rod",
   "desc": "",
-  "template": "vexbot null nullportalrod",
-  "params": [],
+  "template": "vexbot null nullportalrod {count} {portals} {aim}",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
+   },
+   {
+    "name": "portals",
+    "type": "int",
+    "default": "3"
+   },
+   {
+    "name": "aim",
+    "type": "choice",
+    "default": "aim",
+    "choices": [
+     "aim",
+     "noaim"
+    ]
+   }
+  ],
   "advanced": false,
   "stopLabel": "",
   "id": "null:Null portal rod"
@@ -3345,12 +3405,22 @@
   "tab": "null",
   "label": "Team pearl orbital",
   "desc": "",
-  "template": "vexbot teampearlorbital {team}",
+  "template": "vexbot teampearlorbital {team} {kit} {count}",
   "params": [
    {
     "name": "team",
     "type": "team",
     "default": ""
+   },
+   {
+    "name": "kit",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
    }
   ],
   "advanced": false,
@@ -3361,12 +3431,22 @@
   "tab": "null",
   "label": "Team portal rod",
   "desc": "",
-  "template": "vexbot teamportalrod {team}",
+  "template": "vexbot teamportalrod {team} {kit} {count}",
   "params": [
    {
     "name": "team",
     "type": "team",
     "default": ""
+   },
+   {
+    "name": "kit",
+    "type": "text",
+    "default": ""
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "20"
    }
   ],
   "advanced": false,

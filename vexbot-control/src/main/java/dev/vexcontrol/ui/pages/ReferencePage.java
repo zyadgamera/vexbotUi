@@ -4,6 +4,7 @@ import dev.vexcontrol.compat.Mc;
 import dev.vexcontrol.ui.*;
 import dev.vexcontrol.vex.Catalog;
 import dev.vexcontrol.vex.Operation;
+import dev.vexcontrol.vex.VexState;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 
@@ -37,6 +38,38 @@ public class ReferencePage extends Page {
         if (n.equals("amount") || n.equals("count")) return p.def() != null && !p.def().isEmpty() ? p.def() : "1";
         return p.def() == null ? "" : p.def();
     }
+    /** A complete sample command for an operation, used to test it against the server's command tree. */
+    private static String sample(Operation o) {
+        String t = o.template();
+        String me = Mc.selfName();
+        for (Operation.Param p : o.params()) {
+            String v = p.defaultValue();
+            if (v.isEmpty()) switch (p.type()) {
+                case "team" -> v = VexState.teams.isEmpty() ? "red" : VexState.teams.keySet().iterator().next();
+                case "bot" -> v = VexState.bots.isEmpty() ? "Bot" : VexState.bots.iterator().next();
+                case "player" -> v = me.isEmpty() ? "Steve" : me;
+                case "pos" -> v = "~ ~ ~";
+                case "int", "number" -> v = "1";
+                case "choice" -> v = p.choices() == null || p.choices().isEmpty() ? "x" : p.choices().get(0);
+                default -> v = "x";
+            }
+            t = t.replace("{" + p.name() + "}", v);
+        }
+        return t.trim();
+    }
+
+    /** Tests every command form against the server and lists the ones it says are incomplete or unknown. */
+    private static void checkAll() {
+        int ok = 0, bad = 0, skipped = 0;
+        for (Operation o : Catalog.ops()) {
+            String cmd = sample(o);
+            if (cmd.contains("{")) { skipped++; continue; }
+            String why = dev.vexcontrol.vex.Suggest.check(cmd);
+            if (why == null) ok++; else { bad++; if (bad <= 40) Mc.chat("[Control Center] " + o.label() + " (/" + cmd + "): " + why); }
+        }
+        Toasts.push("Checked: " + ok + " fine, " + bad + " problems" + (bad > 0 ? " (listed in chat)" : "") + ", " + skipped + " skipped.", bad > 0 ? Toasts.WARN : Toasts.OK);
+    }
+
     private static String build(Operation o) {
         String t = o.template();
         for (Operation.Param p : o.params()) { String v = vals.getOrDefault(o.id() + "/" + p.name(), "").trim(); t = t.replace("{" + p.name() + "}", v); }
@@ -45,7 +78,8 @@ public class ReferencePage extends Page {
 
     @Override protected void draw(DrawContext c, int mx, int my) {
         TextRenderer f = host.font();
-        title(c, "Command Reference", Catalog.ops().size() + " command forms and " + Catalog.settings().size() + " settings known for VexBot 3.2.34");
+        ui.button(c, f, "Check all commands on this server", Icons.item("command_block"), x + w - 240, y + 4, 236, 18, 0, ReferencePage::checkAll);
+        title(c, "Command Reference", Catalog.ops().size() + " command forms and " + Catalog.settings().size() + " settings known for VexBot 3.3.0");
         lv.render(ui, c, x, y + 52, listW, h - 52, shown.size(), sel, (cc, i, rx, ry, rw, rh, s, hv) -> {
             Operation o = shown.get(i);
             cc.drawItem(Icons.forOp(o), rx + 8, ry + (rh - 16) / 2);

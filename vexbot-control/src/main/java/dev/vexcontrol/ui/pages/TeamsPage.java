@@ -29,7 +29,25 @@ public class TeamsPage extends Page {
     private boolean confirmDelete;
     private int presetIdx;
     private int c1, c2, c3;
-    private static int rightTab = 0;
+    private static int rightTab = 0, qPage = 0;
+    /** One-click team commands. {t} = the selected team, {me} = you, {pos} = where you stand. Several commands are separated by ';'. */
+    private static final String[][] QUICK = {
+        {"Spawn 1 bot", "zombie_spawn_egg", "vexbot team {t} spawn"}, {"Spawn 5 bots", "zombie_spawn_egg", "vexbot team {t} spawn;vexbot team {t} spawn;vexbot team {t} spawn;vexbot team {t} spawn;vexbot team {t} spawn"},
+        {"Add all bots", "name_tag", "vexbot team {t} members addall"}, {"Clear members", "barrier", "vexbot team {t} members clear"},
+        {"List members", "book", "vexbot team {t} members list"}, {"Random gear", "chest", "vexbot teamrandomgear {t}"},
+        {"Follow me", "lead", "vexbot team {t} follow {me}"}, {"Stop following", "oak_door", "vexbot team {t} follow stop"},
+        {"Teleport to me", "ender_pearl", "vexbot teamtp {t} {pos}"}, {"Walk to me", "compass", "vexbot teamgoto {t} {pos}"},
+        {"Stop walking", "barrier", "vexbot teamgoto {t} stop"}, {"Hide team", "glass", "vexbot team {t} hide"},
+        {"Unhide team", "ender_eye", "vexbot team {t} hide stop"}, {"Aggressive", "iron_sword", "vexbot teamplaystyle {t} aggressive"},
+        {"Defensive", "shield", "vexbot teamplaystyle {t} defensive"}, {"Balanced", "golden_apple", "vexbot teamplaystyle {t} balanced"},
+        {"Safe", "oak_boat", "vexbot teamplaystyle {t} safe"}, {"Adaptive", "clock", "vexbot teamplaystyle {t} adaptive"},
+        {"Skill: easy", "wooden_sword", "vexbot teamdifficulty {t} preset easy"}, {"Skill: hard", "iron_sword", "vexbot teamdifficulty {t} preset hard"},
+        {"Skill: perfect", "netherite_sword", "vexbot teamdifficulty {t} preset perfect"}, {"Surround me", "target", "vexbot teamsurround {t} {me}"},
+        {"Stop surround", "barrier", "vexbot teamsurround {t} stop"}, {"Guard me", "shield", "vexbot teambodyguard {t} {me}"},
+        {"Stop guarding", "barrier", "vexbot teambodyguard {t} stop"}, {"Wander 20", "lead", "vexbot teamwander {t} 20"},
+        {"Stop wandering", "saddle", "vexbot teamwander {t} stop"}, {"Revenge on", "iron_axe", "vexbot teamtargets {t} revenge true"},
+        {"Clear targets", "barrier", "vexbot teamtargets {t} clear"}, {"Show targets", "book", "vexbot teamtargets {t} list"},
+        {"Mine status", "iron_pickaxe", "vexbot teammine {t} status"}, {"Stop mining", "barrier", "vexbot teammine {t} stop"}};
     private String formation = "", radius = "20", allyTeam = "", effect = "", skin = "", namesPool = "";
 
     @Override public int minHeight() { return 440; }
@@ -137,13 +155,14 @@ public class TeamsPage extends Page {
         }
         // ---------------- right: behaviour
         int x3 = x2 + c2 + 6;
-        Gfx.card(c, f, x3, top, c3, bh, rightTab == 0 ? "Team behaviour" : rightTab == 1 ? "Leader & actions" : "All-bot behaviour", null);
-        ui.button(c, f, rightTab == 0 ? "Leader & actions >" : rightTab == 1 ? "All-bot toggles >" : "< Team behaviour", null, x3 + c3 - 112, top + 4, 106, 16, 2, () -> { rightTab = (rightTab + 1) % 3; host.rebuild(); });
+        Gfx.card(c, f, x3, top, c3, bh, rightTab == 0 ? "Team behaviour" : rightTab == 1 ? "Leader & actions" : rightTab == 2 ? "All-bot behaviour" : "Quick actions", null);
+        ui.button(c, f, rightTab == 0 ? "Leader & actions >" : rightTab == 1 ? "All-bot toggles >" : rightTab == 2 ? "Quick actions >" : "< Team behaviour", null, x3 + c3 - 112, top + 4, 106, 16, 2, () -> { rightTab = (rightTab + 1) % 4; qPage = 0; host.rebuild(); });
         if (sel.isEmpty()) { Gfx.fit(c, f, "Select a team.", x3 + 10, top + 34, c3 - 20, Theme.MUTED); return; }
         ConfigStore.TeamCfg tc = cfg();
         int bw = c3 - 16, yy = top + 32, hw = (bw - 4) / 2;
         if (rightTab == 1) { drawActions(c, f, x3, top, bw, hw); return; }
         if (rightTab == 2) { drawGlobal(c, f, x3, top, bw); return; }
+        if (rightTab == 3) { drawQuick(c, f, x3, top, bw, hw); return; }
         ui.button(c, f, "Play style: " + (tc.playstyle.isEmpty() ? "unchanged" : tc.playstyle), null, x3 + 8, yy, bw, 18, 0, () -> { tc.playstyle = next(STYLES, tc.playstyle); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Difficulty: " + (tc.level.isEmpty() ? "unchanged" : tc.level), null, x3 + 8, yy, bw, 18, 0, () -> { tc.level = next(LEVELS, tc.level); ConfigStore.save(); }); yy += 22;
         ui.button(c, f, "Guard leader: " + lbl(tc.protectboss), null, x3 + 8, yy, hw, 18, 0, () -> { tc.protectboss = next(TRI, tc.protectboss); ConfigStore.save(); });
@@ -160,7 +179,7 @@ public class TeamsPage extends Page {
         int fy = y + 204;
         ui.button(c, f, "Follow", null, x3 + 8, fy, hw, 18, 1, () -> {
             if (follow.isBlank()) { Toasts.push("Type a player name to follow.", Toasts.WARN); return; }
-            String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.Mc.selfName() : follow.trim();
+            String p = follow.trim().equalsIgnoreCase("me") ? dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.selfName() : follow.trim();
             cmd("vexbot team " + sel + " follow " + p);
         });
         ui.button(c, f, "Stop follow", null, x3 + 12 + hw, fy, hw, 18, 0, () -> cmd("vexbot team " + sel + " follow stop")); fy += 22;
@@ -201,7 +220,7 @@ public class TeamsPage extends Page {
     }
 
     private void drawActions(DrawContext c, TextRenderer f, int x3, int top, int bw, int hw) {
-        String me = dev.vexcontrol.compat.Mc.selfName();
+        String me = dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.selfName();
         List<String> who = new ArrayList<>(); if (!me.isEmpty()) who.add(me); for (String n : dev.vexcontrol.compat.Mc.onlinePlayerNames()) if (!who.contains(n)) who.add(n);
         Gfx.text(c, f, "Leader = the player the team follows and guards", x3 + 8, y + 62, Theme.MUTED);
         ui.button(c, f, "Leader: " + (follow.isBlank() ? "nobody (click)" : follow), Icons.item("player_head"), x3 + 8, y + 74, bw, 18, 0, () -> { if (who.isEmpty()) return; int i = who.indexOf(follow); follow = who.get((i + 1) % who.size()); });
@@ -221,7 +240,7 @@ public class TeamsPage extends Page {
         ui.button(c, f, "Skin", null, bx, y + 224, 30, 18, 0, () -> { if (!skin.isBlank()) cmd("vexbot team " + sel + " skin " + skin.trim()); });
         ui.button(c, f, "Clear", null, bx + 32, y + 224, 30, 18, 0, () -> cmd("vexbot team " + sel + " skin clear"));
         ui.button(c, f, "Names", null, bx, y + 248, bwid, 18, 0, () -> { if (!namesPool.isBlank()) cmd("vexbot team " + sel + " namepool " + namesPool.trim()); });
-        var pl = dev.vexcontrol.compat.Mc.client().player;
+        var pl = dev.vexcontrol.compat.dev.vexcontrol.compat.Mc.client().player;
         ui.button(c, f, "Teleport team to me", Icons.item("ender_pearl"), x3 + 8, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " tp " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
         ui.button(c, f, "Walk team to me", Icons.item("compass"), x3 + 12 + hw, y + 272, hw, 18, 0, () -> { if (pl != null) cmd("vexbot team " + sel + " goto " + (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ())); });
         ui.button(c, f, "Stop walking", null, x3 + 8, y + 294, bw, 18, 0, () -> cmd("vexbot team " + sel + " goto stop"));
@@ -269,6 +288,24 @@ public class TeamsPage extends Page {
         VexLink.queue(out);
         Toasts.push("Applying " + out.size() + " setting(s) to " + sel, Toasts.OK);
         dev.vexcontrol.ui.ControlScreen.afterCommand();
+    }
+
+    private void drawQuick(DrawContext c, TextRenderer f, int x3, int top, int bw, int hw) {
+        int per = 14, pages = (QUICK.length + per - 1) / per; qPage = Math.max(0, Math.min(pages - 1, qPage));
+        Gfx.fit(c, f, "Runs on team " + sel + ". Page " + (qPage + 1) + "/" + pages, x3 + 10, top + 24, bw - 60, Theme.MUTED);
+        ui.button(c, f, "<", null, x3 + c3 - 52, top + 22, 20, 14, 0, () -> { qPage = (qPage + pages - 1) % pages; });
+        ui.button(c, f, ">", null, x3 + c3 - 28, top + 22, 20, 14, 0, () -> { qPage = (qPage + 1) % pages; });
+        var pl = dev.vexcontrol.compat.Mc.client().player;
+        for (int i = 0; i < per; i++) {
+            int k = qPage * per + i; if (k >= QUICK.length) break;
+            String[] q = QUICK[k]; int col = i % 2, row = i / 2;
+            ui.button(c, f, q[0], Icons.item(q[1]), x3 + 8 + col * (hw + 4), top + 42 + row * 24, hw, 20, 0, () -> {
+                String pos = pl == null ? "~ ~ ~" : (int) Math.floor(pl.getX()) + " " + (int) Math.floor(pl.getY()) + " " + (int) Math.floor(pl.getZ());
+                List<String> cmds = new ArrayList<>();
+                for (String part : q[2].split(";")) cmds.add(part.replace("{t}", sel).replace("{me}", dev.vexcontrol.compat.Mc.selfName()).replace("{pos}", pos));
+                if (cmds.size() == 1) { cmd(cmds.get(0)); } else { VexLink.queue(cmds); Toasts.push(q[0] + " on " + sel, Toasts.OK); }
+            });
+        }
     }
 
     @Override public boolean scrolled(double a) { if (rightTab == 2 && ui.mx > x + c1 + c2 + 12) return glob.wheel(a, GLOBAL.length, h - 100); return teams.wheel(a, teamNames().size(), 100); }

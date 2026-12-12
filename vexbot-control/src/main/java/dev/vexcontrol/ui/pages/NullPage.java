@@ -113,26 +113,36 @@ public class NullPage extends Page {
         ui.button(c, f, "Show settings", null, c2x + 12 + hw, row(8) + 14, hw, 18, 0, () -> VexLink.runUi("vexbot null config list"));
 
         // ---------- 3: items & chaos
-        Gfx.card(c, f, c3x, top, cw, bh, "3  Null items and chaos", null);
-        String[][] items = {{"Totem of Null", "vexbot null totemofnull", "totem_of_undying"}, {"Pearl orbital rod", "vexbot null pearlorbitalrod", "fishing_rod"},
-            {"Pearl cannon rod", "vexbot null pearlcannonrod", "fishing_rod"}, {"Null portal rod", "vexbot null nullportalrod", "fishing_rod"}};
-        for (int i = 0; i < items.length; i++) { String[] it = items[i]; ui.button(c, f, it[0], Icons.item(it[2]), c3x + 8, top + 24 + i * 24, cw - 16, 20, 0, () -> VexLink.runUi(it[1])); }
-        Gfx.text(c, f, "Rods for a whole team", c3x + 8, top + 24 + 4 * 24 + 2, Theme.MUTED);
-        ui.button(c, f, "Pearl orbital rod", Icons.item("fishing_rod"), c3x + 8, top + 24 + 4 * 24 + 14, cw - 16, 18, 0, () -> teamRod("teampearlorbital"));
-        ui.button(c, f, "Portal rod", Icons.item("fishing_rod"), c3x + 8, top + 24 + 4 * 24 + 36, cw - 16, 18, 0, () -> teamRod("teamportalrod"));
-        int gy = top + 24 + 4 * 24 + 66;
-        Gfx.text(c, f, "Grief (very destructive)", c3x + 8, gy, 0xFFE0A050);
-        Gfx.text(c, f, "Seconds", c3x + 8, gy + 14, Theme.MUTED); stepper(c, f, c3x, gy + 24, String.valueOf(cfg.graSecs), d -> cfg.graSecs = Math.max(5, Math.min(600, cfg.graSecs + d * 5)));
-        Gfx.text(c, f, "TNT each", c3x + 8, gy + 48, Theme.MUTED); stepper(c, f, c3x, gy + 58, String.valueOf(cfg.graTnt), d -> cfg.graTnt = Math.max(1, Math.min(100, cfg.graTnt + d)));
-        boolean fire = "true".equals(cfg.graFire);
-        ui.button(c, f, fire ? "Set fire: on" : "Set fire: off", null, c3x + 8, gy + 82, cw - 16, 18, fire ? 2 : 0, () -> { cfg.graFire = fire ? "false" : "true"; ConfigStore.save(); });
-        ui.button(c, f, "Start grief", null, c3x + 8, gy + 104, hw, 18, 0, () -> VexLink.runUi("vexbot null grief " + cfg.graSecs + " " + cfg.graTnt + " " + cfg.graFire));
-        ui.button(c, f, "Stop", null, c3x + 12 + hw, gy + 104, hw, 18, 0, () -> VexLink.runUi("vexbot null grief stop"));
+        Gfx.card(c, f, c3x, top, cw, bh, "3  Null items", null);
+        int iy = top + 24;
+        ui.button(c, f, "Totem of Null", Icons.item("totem_of_undying"), c3x + 8, iy, cw - 16, 20, 1, () -> VexLink.runUi("vexbot null totemofnull"));
+        iy += 30;
+        Gfx.text(c, f, "Null rods (put in YOUR inventory)", c3x + 8, iy - 4, Theme.MUTED); iy += 8;
+        Gfx.text(c, f, "Bots per throw", c3x + 8, iy, Theme.MUTED); iy += 9;
+        stepper(c, f, c3x, iy, String.valueOf(cfg.rodCount), d -> cfg.rodCount = Math.max(1, Math.min(200, cfg.rodCount + d * (cfg.rodCount >= 20 ? 5 : 1)))); iy += 24;
+        Gfx.text(c, f, "Portals", c3x + 8, iy, Theme.MUTED); iy += 9;
+        stepper(c, f, c3x, iy, String.valueOf(cfg.rodPortals), d -> cfg.rodPortals = Math.max(1, Math.min(20, cfg.rodPortals + d))); iy += 24;
+        ui.button(c, f, cfg.rodAim.equals("aim") ? "Aim at target: on" : "Aim at target: off", null, c3x + 8, iy, cw - 16, 18, cfg.rodAim.equals("aim") ? 2 : 0, () -> { cfg.rodAim = cfg.rodAim.equals("aim") ? "noaim" : "aim"; ConfigStore.save(); }); iy += 24;
+        String[][] rods = {{"Pearl orbital rod", "pearlorbitalrod"}, {"Pearl cannon rod", "pearlcannonrod"}, {"Null portal rod", "nullportalrod"}};
+        for (String[] r : rods) { ui.button(c, f, r[0], Icons.item("fishing_rod"), c3x + 8, iy, cw - 16, 18, 0, () -> VexLink.runUi(rodCmd(r[1]))); iy += 21; }
+        iy += 4;
+        Gfx.text(c, f, "Rods for a whole team (needs a kit)", c3x + 8, iy, Theme.MUTED); iy += 11;
+        ui.button(c, f, cfg.rodKit.isEmpty() ? "Pick the kit..." : "Kit: " + cfg.rodKit, Icons.item("chest"), c3x + 8, iy, cw - 16, 18, cfg.rodKit.isEmpty() ? 1 : 0, () -> { EquipmentPage.openPicker(k -> { cfg.rodKit = k; ConfigStore.save(); }, "Null"); host.openTab("Equipment"); }); iy += 21;
+        ui.button(c, f, "Team pearl orbital rod", Icons.item("fishing_rod"), c3x + 8, iy, cw - 16, 18, 0, () -> teamRod("teampearlorbital")); iy += 21;
+        ui.button(c, f, "Team portal rod", Icons.item("fishing_rod"), c3x + 8, iy, cw - 16, 18, 0, () -> teamRod("teamportalrod")); iy += 25;
+        ui.button(c, f, "Grief " + cfg.graSecs + "s", Icons.item("tnt"), c3x + 8, iy, hw, 18, 0, () -> VexLink.runUi("vexbot null grief " + cfg.graSecs + " " + cfg.graTnt + " " + cfg.graFire));
+        ui.button(c, f, "Stop grief", null, c3x + 12 + hw, iy, hw, 18, 0, () -> VexLink.runUi("vexbot null grief stop"));
+    }
+
+    private String rodCmd(String rod) {
+        ConfigStore.NullCfg c = n();
+        return "vexbot null " + rod + " " + c.rodCount + " " + c.rodPortals + " " + c.rodAim;
     }
 
     private void teamRod(String cmd) {
         String t = n().nullTeam;
         if (t.isEmpty()) { Toasts.push("Pick the null team first (column 2).", Toasts.WARN); return; }
-        VexLink.runUi("vexbot " + cmd + " " + t);
+        if (n().rodKit.isEmpty()) { Toasts.push("Pick the kit for the rods first.", Toasts.WARN); return; }
+        VexLink.runUi("vexbot " + cmd + " " + t + " " + n().rodKit + " " + n().rodCount);
     }
 }
