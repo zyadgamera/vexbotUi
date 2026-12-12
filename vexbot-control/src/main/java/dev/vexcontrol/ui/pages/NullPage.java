@@ -49,9 +49,9 @@ public class NullPage extends Page {
     }
 
     private void onOff(DrawContext c, TextRenderer f, int x0, int ry, String label, String key) {
-        Gfx.fit(c, f, label, x0 + 8, ry + 5, cw - 100, Theme.TEXT);
-        ui.button(c, f, "On", null, x0 + cw - 88, ry, 38, 18, 0, () -> VexLink.runUi("vexbot null config " + key + " true"));
-        ui.button(c, f, "Off", null, x0 + cw - 46, ry, 38, 18, 0, () -> VexLink.runUi("vexbot null config " + key + " false"));
+        Gfx.fit(c, f, label, x0 + 8, ry + 5, cw - 90, Theme.TEXT);
+        ui.button(c, f, "On", null, x0 + cw - 80, ry, 34, 18, 0, () -> VexLink.runUi("vexbot null config " + key + " true"));
+        ui.button(c, f, "Off", null, x0 + cw - 42, ry, 34, 18, 0, () -> VexLink.runUi("vexbot null config " + key + " false"));
     }
 
     private String spawnCmd() {
@@ -92,10 +92,10 @@ public class NullPage extends Page {
         Gfx.card(c, f, c2x, top, cw, bh, "2  How the Null behaves", null);
         lab(c, f, "Null team (they join it)", c2x, row(0));
         cycle(c, f, c2x, row(0), cfg.nullTeam, teamOpts(), v -> { cfg.nullTeam = v; if (!v.isEmpty()) VexLink.runUi("vexbot null config team " + v); });
-        onOff(c, f, c2x, row(1) - 6, "Join that team", "jointeam");
-        onOff(c, f, c2x, row(2) - 6, "Break portals after", "breakportal");
-        onOff(c, f, c2x, row(3) - 6, "Join messages", "joinmessages");
-        onOff(c, f, c2x, row(4) - 6, "Use null skins", "skin");
+        onOff(c, f, c2x, row(1) - 6, "Join team", "jointeam");
+        onOff(c, f, c2x, row(2) - 6, "Break portals", "breakportal");
+        onOff(c, f, c2x, row(3) - 6, "Join msgs", "joinmessages");
+        onOff(c, f, c2x, row(4) - 6, "Null skins", "skin");
         lab(c, f, "Null hunts team", c2x, row(5) - 2);
         cycle(c, f, c2x, row(5) - 2, cfg.huntTeam, teamOpts(), v -> cfg.huntTeam = v);
         int hw = (cw - 20) / 2;

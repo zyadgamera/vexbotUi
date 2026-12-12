@@ -29,6 +29,8 @@ public class TeamFightPage extends Page {
     private static String styleA = "aggressive", styleB = "aggressive", lvA = "", lvB = "";
     private static int placeIdx = -1, side = 0, abTeam = 0;
     private static boolean vanillaTeams = true;
+    private static String abCachedQ = null;
+    private static final List<dev.vexcontrol.vex.SettingDef> abCache = new ArrayList<>();
     private static String abQuery = "";
     private static final Map<String, Integer> abA = new LinkedHashMap<>(), abB = new LinkedHashMap<>();
     private final ListView abList = new ListView(24);
@@ -235,9 +237,12 @@ public class TeamFightPage extends Page {
         int tw = (cw - 16) / 1;
         ui.button(c, f, "Editing: Team " + (abTeam == 0 ? "A" : "B") + " (" + tn + ")  - click to switch", Icons.item(abTeam == 0 ? "red_banner" : "blue_banner"), bx + 8, y0 + 24, cw - 16, 18, 1, () -> { abTeam = 1 - abTeam; host.rebuild(); });
         Gfx.text(c, f, "Each ability: leave (server value), ON or OFF for this team only. All optional.", x + 8, y0 + 4, Theme.MUTED);
-        List<dev.vexcontrol.vex.SettingDef> all = new ArrayList<>();
-        String q = abQuery.toLowerCase(Locale.ROOT);
-        for (var d : dev.vexcontrol.vex.Catalog.settings()) if (d.kind().equals("bool") && (q.isEmpty() || (d.key() + " " + d.desc()).toLowerCase(Locale.ROOT).contains(q))) all.add(d);
+        if (!abQuery.equals(abCachedQ) || abCache.isEmpty()) {
+            abCachedQ = abQuery; abCache.clear();
+            String q = abQuery.toLowerCase(Locale.ROOT);
+            for (var d : dev.vexcontrol.vex.Catalog.settings()) if (d.kind().equals("bool") && (q.isEmpty() || (d.key() + " " + d.desc()).toLowerCase(Locale.ROOT).contains(q))) abCache.add(d);
+        }
+        List<dev.vexcontrol.vex.SettingDef> all = abCache;
         Gfx.card(c, f, x, y0 + 48, w, h - 48 - 54, all.size() + " abilities" + (m.isEmpty() ? "" : "  -  " + m.size() + " changed for this team"), null);
         abList.render(ui, c, x + 6, y0 + 70, w - 12, h - 48 - 54 - 28, all.size(), -1, (cc, i, rx, ry, rw, rh, sl, hv) -> {
             var d = all.get(i); Integer v = m.get(d.key());
