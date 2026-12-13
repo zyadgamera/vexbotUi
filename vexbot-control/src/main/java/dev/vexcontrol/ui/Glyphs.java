@@ -36,30 +36,43 @@ public final class Glyphs {
 
     public static boolean has(String tab) { return G.containsKey(tab); }
 
-    /** Draws a tab sprite (16x16), batching adjacent pixels into horizontal spans. */
-    public static void draw(DrawContext c, String tab, int x, int y, boolean selected, float hover) {
+    /** Each sprite is merged once into a few solid rectangles {x,y,w,h,colourIndex}: a 16x16 icon becomes ~30 fills instead of ~200. */
+    private static final Map<String, int[][]> RECTS = new HashMap<>();
+
+    private static int[][] rects(String tab) {
+        int[][] r = RECTS.get(tab);
+        if (r != null) return r;
         String[] g = G.get(tab);
-        if (g == null) return;
-        float shade = selected ? 1f : 0.72f + 0.28f * hover;
-        for (int r = 0; r < 16; r++) {
-            String row = g[r];
-            int q = 0;
-            while (q < 16) {
-                char ch = row.charAt(q);
-                if (ch == '.') { q++; continue; }
-                int end = q + 1;
-                while (end < 16 && row.charAt(end) == ch) end++;
-                int i = KEYS.indexOf(ch);
-                if (i >= 0) {
-                    int rgb = COL[i];
-                    float factor = ch == 'k' ? 1f : shade;
-                    int rr = (int) (((rgb >> 16) & 255) * factor);
-                    int gg = (int) (((rgb >> 8) & 255) * factor);
-                    int bb = (int) ((rgb & 255) * factor);
-                    c.fill(x + q, y + r, x + end, y + r + 1, 0xFF000000 | (rr << 16) | (gg << 8) | bb);
-                }
-                q = end;
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        boolean[][] used = new boolean[16][16];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            char ch = g[y].charAt(x);
+            if (ch == '.' || used[y][x] || KEYS.indexOf(ch) < 0) continue;
+            int w = 1;
+            while (x + w < 16 && g[y].charAt(x + w) == ch && !used[y][x + w]) w++;
+            int hh = 1;
+            outer:
+            while (y + hh < 16) {
+                for (int q = 0; q < w; q++) if (g[y + hh].charAt(x + q) != ch || used[y + hh][x + q]) break outer;
+                hh++;
             }
+            for (int yy = 0; yy < hh; yy++) for (int q = 0; q < w; q++) used[y + yy][x + q] = true;
+            out.add(new int[]{x, y, w, hh, KEYS.indexOf(ch)});
+        }
+        r = out.toArray(new int[0][]);
+        RECTS.put(tab, r);
+        return r;
+    }
+
+    /** Draws a tab sprite (16x16). */
+    public static void draw(DrawContext c, String tab, int x, int y, boolean selected, float hover) {
+        if (!G.containsKey(tab)) return;
+        float k = selected ? 1f : 0.72f + 0.28f * hover;
+        for (int[] q : rects(tab)) {
+            int rgb = COL[q[4]];
+            float m = q[4] == 0 ? 1f : k;
+            int col = 0xFF000000 | ((int) (((rgb >> 16) & 255) * m) << 16) | ((int) (((rgb >> 8) & 255) * m) << 8) | (int) ((rgb & 255) * m);
+            c.fill(x + q[0], y + q[1], x + q[0] + q[2], y + q[1] + q[3], col);
         }
         if (selected) c.fill(x + 1, y + 17, x + 15, y + 18, 0xFFF0A93A);
     }
